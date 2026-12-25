@@ -4,6 +4,7 @@ An Android app to learn Japanese: vocabulary and kanji reviews, kana practice, g
 
 - Android 7.0 or later.
 - Download the APK from the [Releases](../../releases) page.
+- News and updates: [subscribe to the newsletter](https://stanwickpadidly.substack.com).
 - The GitHub version and a store version are signed with different keys, so one cannot update the other. To move from one to the other, save your data to a file in the settings, then load it in the new one.
 
 ## Build

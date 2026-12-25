@@ -1,5 +1,21 @@
 package com.example.michi.update
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import com.example.michi.translate.Button
+import com.example.michi.translate.OutlinedButton
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -15,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -55,8 +72,11 @@ object UpdateFeature {
     private fun setEnabled(context: Context, on: Boolean) = prefs(context).edit().putBoolean("popup", on).apply()
 
     /** No check and no message before this day (days since 1970). */
-    private fun quietUntil(context: Context) = prefs(context).getLong("quiet_until", 0L)
-    private fun quietToday(context: Context) = prefs(context).edit().putLong("quiet_until", LocalDate.now().toEpochDay() + 1).apply()
+    // Only for the version that asked for it: after an install, the app looks again.
+    private fun quietUntil(context: Context) =
+        if (prefs(context).getString("quiet_version", null) == installed(context)) prefs(context).getLong("quiet_until", 0L) else 0L
+    private fun quietToday(context: Context) = prefs(context).edit()
+        .putLong("quiet_until", LocalDate.now().toEpochDay() + 1).putString("quiet_version", installed(context)).apply()
 
     private fun installed(context: Context): String =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
@@ -91,19 +111,61 @@ object UpdateFeature {
             ) {
                 Text("New version available", color = AppColors.TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 val maxList = (LocalConfiguration.current.screenHeightDp * 0.4f).dp
-                Column(Modifier.heightIn(max = maxList).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Everything added since the installed version, the latest first.
-                    found.forEach { Notes(it) }
+                NotesPanel(found, maxList)
+                // Without the extra room Android adds around each button, so that the space between them is the one set here.
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                    Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val button = Modifier.fillMaxWidth().heightIn(min = 46.dp)
+                        val shape = RoundedCornerShape(12.dp)
+                        // The message stays quiet for the rest of the day: the download may not be finished or installed.
+                        Button(onClick = { later(); open(context, latest.download) }, modifier = button, shape = shape) { Text("Update") }
+                        OutlinedButton(onClick = ::later, modifier = button, shape = shape,
+                            border = BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.5f))) { Text("Remind me tomorrow") }
+                        Text(
+                            "Don't show update messages again", color = AppColors.TextSecondary, fontSize = 13.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().clip(shape).clickable {
+                                setEnabled(context, false)
+                                found = emptyList()
+                                android.widget.Toast.makeText(context, com.example.michi.translate.UiText.of("You can turn this back on in Settings, under Updates."),
+                                    android.widget.Toast.LENGTH_LONG).show()
+                            }.padding(vertical = 8.dp)
+                        )
+                    }
                 }
-                // The message stays quiet for the rest of the day: the download may not be finished or installed.
-                Button(onClick = { later(); open(context, latest.download) }, modifier = Modifier.fillMaxWidth()) { Text("Update") }
-                TextButton(onClick = ::later, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Remind me tomorrow") }
-                TextButton(onClick = {
-                    setEnabled(context, false)
-                    found = emptyList()
-                    android.widget.Toast.makeText(context, com.example.michi.translate.UiText.of("You can turn this back on in Settings, under Updates."),
-                        android.widget.Toast.LENGTH_LONG).show()
-                }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Don't show update messages again") }
+            }
+        }
+    }
+
+    /** The release notes. When there are more than fit, a scroll bar and a fade at the bottom say so. */
+    @Composable
+    private fun NotesPanel(releases: List<Release>, maxHeight: Dp) {
+        val scroll = rememberScrollState()
+        val panel = AppColors.Accent.copy(alpha = 0.08f).compositeOver(AppColors.CardBackground)
+        val bar = AppColors.Accent.copy(alpha = 0.55f)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(panel)) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = maxHeight)
+                    .drawWithContent {
+                        drawContent()
+                        if (scroll.maxValue in 1 until Int.MAX_VALUE) {
+                            val margin = 6.dp.toPx()
+                            val track = size.height - 2 * margin
+                            val thumb = (track * size.height / (size.height + scroll.maxValue)).coerceAtLeast(24.dp.toPx())
+                            val top = margin + (track - thumb) * scroll.value / scroll.maxValue
+                            drawRoundRect(bar, Offset(size.width - 7.dp.toPx(), top), Size(3.dp.toPx(), thumb), CornerRadius(2.dp.toPx()))
+                        }
+                    }
+                    .verticalScroll(scroll).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Everything added since the installed version, the latest first.
+                releases.forEach { Notes(it) }
+            }
+            if (scroll.canScrollForward) {
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(40.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, panel)))
+                )
             }
         }
     }

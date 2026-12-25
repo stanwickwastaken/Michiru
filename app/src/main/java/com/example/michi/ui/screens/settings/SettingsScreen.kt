@@ -37,6 +37,16 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MailOutline
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.Info
@@ -70,7 +80,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.KeyboardType
@@ -79,8 +88,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Popup
 import android.graphics.Bitmap
 import com.example.michi.data.repository.configureMichiTts
 import com.example.michi.data.repository.PREF_VOICE_NAME
@@ -1044,49 +1051,46 @@ fun SettingsScreen(
             }
 
             }
-            SettingsSection("Backup and restore") {
-            Text(
-                "Saves everything you can change: word progress, XP and profile picture, every setting (voice, reviews, stories, kana), " +
-                    "story progress, and your music choices with their settings. Music files and the dictionary itself are not included.",
-                color = AppColors.TextSecondary,
-                fontSize = 14.sp
-            )
-            Button(onClick = { saveBackup.launch("michi_backup.json") }, enabled = dictionaryReady, modifier = Modifier.fillMaxWidth()) {
-                Text(if (dictionaryReady) "Save data to file" else "Save data to file (dictionary loading…)")
+            SettingsSection("Your data") {
+                Text(
+                    "Saves everything you can change: word progress, XP and profile picture, every setting (voice, reviews, stories, kana), " +
+                        "story progress, and your music choices with their settings.",
+                    color = AppColors.TextSecondary,
+                    fontSize = 13.sp
+                )
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingTile(if (dictionaryReady) "Save data to file" else "Save data to file (dictionary loading…)", Icons.Default.Save, enabled = dictionaryReady) { saveBackup.launch("michi_backup.json") }
+                    SettingTile("Load data from file", Icons.Default.FolderOpen, enabled = dictionaryReady) { loadBackup.launch(arrayOf("application/json", "text/json", "*/*")) }
+                }
+                Button(
+                    onClick = { showClearConfirm = true }, enabled = dictionaryReady, modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = DangerRed, contentColor = androidx.compose.ui.graphics.Color.White)
+                ) { Text("Clear all data") }
             }
-            OutlinedButton(onClick = { loadBackup.launch(arrayOf("application/json", "text/json", "*/*")) }, enabled = dictionaryReady, modifier = Modifier.fillMaxWidth()) { Text("Load data from file") }
-
+            SettingsSection("Help") {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingTile("Tutorials", Icons.Default.School, onClick = onTutorialsClick)
+                    SettingTile("FAQ", Icons.Default.QuestionMark, onClick = onFaqClick)
+                    SettingTile("Send feedback", Icons.Default.ChatBubbleOutline, onClick = onFeedbackClick)
+                }
             }
-            SettingsSection("Danger zone") {
-            Button(
-                onClick = { showClearConfirm = true }, enabled = dictionaryReady, modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = DangerRed, contentColor = androidx.compose.ui.graphics.Color.White)
-            ) { Text("Clear all data") }
-            }
-            SettingsSection("Tutorials") {
-                Text("Short tips when you open a part of the app for the first time.", color = AppColors.TextSecondary, fontSize = 13.sp)
-                androidx.compose.material3.Button(onClick = onTutorialsClick, modifier = Modifier.fillMaxWidth(), colors = softButtonColors(), border = softButtonBorder()) { Text("See tutorials settings") }
-            }
-            SettingsSection("Others") {
-            if (com.example.michi.update.UpdateFeature.available) {
-                androidx.compose.material3.Button(onClick = onUpdatesClick, modifier = Modifier.fillMaxWidth(), colors = softButtonColors(), border = softButtonBorder()) { Text("Updates") }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.Button(onClick = onFaqClick, modifier = Modifier.weight(1f), colors = softButtonColors(), border = softButtonBorder()) { Text("FAQ") }
-                androidx.compose.material3.Button(onClick = onFeedbackClick, modifier = Modifier.weight(1f), colors = softButtonColors(), border = softButtonBorder()) { Text("Send feedback", maxLines = 1) }
-            }
-            androidx.compose.material3.Button(
-                onClick = {
+            SettingsSection("About Michiru") {
+                // Opens a web page in the browser.
+                fun openPage(link: String) {
                     runCatching {
                         context.startActivity(
-                            android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/stanwickpadidly"))
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(link))
                                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFF7A8C4), contentColor = androidx.compose.ui.graphics.Color(0xFF4A1830))
-            ) { Text("Support me on Ko-fi") }
+                }
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (com.example.michi.update.UpdateFeature.available) {
+                        SettingTile("Updates", Icons.Default.SystemUpdate, onClick = onUpdatesClick)
+                    }
+                    SettingTile("Subscribe to newsletter", Icons.Default.MailOutline) { openPage("https://stanwickpadidly.substack.com") }
+                    SettingTile("Support me on Ko-fi", Icons.Default.Favorite, pink = true) { openPage("https://ko-fi.com/stanwickpadidly") }
+                }
             }
             }
             if (!ttsPage) {
@@ -1250,17 +1254,12 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { showClearFinalConfirm = false }) { Text("Cancel") } }
         )
     }
-    Popup(
-        alignment = Alignment.BottomCenter,
-        offset = IntOffset(
-            0,
-            -with(LocalDensity.current) {
-                (LocalConfiguration.current.screenHeightDp.dp * 0.25f).roundToPx()
-            }
-        )
-    ) {
+    // Drawn inside the screen, not as a window of its own: a separate window lying over the keyboard makes Android
+    // refuse the key presses under it, and some phones then offer to close the app.
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             visible = showProfileSavedPopup,
+            modifier = Modifier.padding(bottom = (LocalConfiguration.current.screenHeightDp * 0.25f).dp),
             enter = fadeIn(),
             exit = fadeOut()
         ) {
@@ -1393,6 +1392,33 @@ object SettingsFocus {
 }
 
 /** A titled white card grouping related settings. */
+/** A button with its picture above its name; the ones of a line share its width and height. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.SettingTile(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean = true,
+    pink: Boolean = false,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+        colors = if (pink) androidx.compose.material3.ButtonDefaults.buttonColors(
+            containerColor = androidx.compose.ui.graphics.Color(0xFFF7A8C4), contentColor = androidx.compose.ui.graphics.Color(0xFF4A1830)
+        ) else softButtonColors(),
+        border = if (pink) null else softButtonBorder(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 12.dp)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            Text(label, fontSize = 13.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
 @Composable
 internal fun SettingsSection(title: String, cardAlpha: Float = 1f, modifier: Modifier = Modifier, translateTitle: Boolean = true, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Column(modifier = modifier.fillMaxWidth()) {
