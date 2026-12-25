@@ -1,11 +1,31 @@
 # Michiru
 
+<p align="center">
+<img src="docs/screenshots/banner.jpg" width="100%" alt="Michiru">
+</p>
+
 An Android app to learn Japanese: vocabulary and kanji reviews, kana practice, grammar lessons, stories to read and sentences to write. Free, with no account and no ads.
 
 - Android 7.0 or later.
 - Download the APK from the [Releases](../../releases) page.
 - News and updates: [subscribe to the newsletter](https://stanwickpadidly.substack.com).
-- The GitHub version and a store version are signed with different keys, so one cannot update the other. To move from one to the other, save your data to a file in the settings, then load it in the new one.
+
+## Screenshots
+
+<picture>
+<source media="(max-width: 767px)" srcset="docs/screenshots/row1_2.webp">
+<img src="docs/screenshots/row1_4.webp" width="100%" alt="Main menu, kana practice, vocabulary levels and vocabulary review">
+</picture>
+
+<picture>
+<source media="(max-width: 767px)" srcset="docs/screenshots/row2_2.webp">
+<img src="docs/screenshots/row2_4.webp" width="100%" alt="Grammar lesson, sentence writing, story library and word meaning in a story">
+</picture>
+
+<picture>
+<source media="(max-width: 767px)" srcset="docs/screenshots/row3_2.webp">
+<img src="docs/screenshots/row3_4.webp" width="100%" alt="Similar kanji, cram, statistics and music track editor">
+</picture>
 
 ## Build
 
