@@ -1,0 +1,16 @@
+{
+  "levels": [
+    { "srs": 1, "label": "SRS 1", "duration_minutes": 240 },
+    { "srs": 2, "label": "SRS 2", "duration_minutes": 480 },
+    { "srs": 3, "label": "SRS 3", "duration_minutes": 1440 },
+    { "srs": 4, "label": "SRS 4", "duration_minutes": 2880 },
+    { "srs": 5, "label": "SRS 5", "duration_minutes": 5760 },
+    { "srs": 6, "label": "SRS 6", "duration_minutes": 11520 },
+    { "srs": 7, "label": "SRS 7", "duration_minutes": 20160 },
+    { "srs": 8, "label": "SRS 8", "duration_minutes": 43200 },
+    { "srs": 9, "label": "SRS 9", "duration_minutes": 86400 },
+    { "srs": 10, "label": "SRS 10", "duration_minutes": 172800 },
+    { "srs": 11, "label": "SRS 11", "duration_minutes": 259200 },
+    { "srs": 12, "label": "SRS 12", "duration_minutes": -1 }
+  ]
+}

@@ -1,0 +1,87 @@
+# Michiru
+Copyright (C) 2026 the author of Michiru (ko-fi.com/stanwickpadidly)
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version, with the additional permission and the additional terms below (GNU GPL version 3, section 7).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details. A copy of the license is bundled with the app and is in the LICENSE file of the source code; it is also at https://www.gnu.org/licenses/gpl-3.0.html.
+
+# Additional permission (section 7)
+If you modify this Program, or any covered work, by linking or combining it with Google ML Kit (the com.google.mlkit libraries and the Google libraries they depend on), containing parts covered by the terms of the ML Kit Terms of Service, the licensors of this Program grant you additional permission to convey the resulting work. Corresponding Source for a non-source form of such a combination shall not include the source code for the parts of those libraries.
+
+This permission covers the code of Michiru itself. Third-party code bundled with it keeps its own license.
+
+# Additional terms (section 7)
+1. Attribution (section 7b). You must keep this notice and the credits of the in-app Licenses screen, in the source code and in the app. A modified version must also show, in its in-app credits, this author attribution with its link: "Based on Michiru by its original author. Support the original author: https://ko-fi.com/stanwickpadidly". This attribution line, with its link, must be shown directly on the main settings screen of the modified version (or, if it has none, on a screen reached in one step from its main screen), as visible as the original's own support button, which sits on the Settings screen. The rest of the credits must be reachable in at most two steps from the main screen or the main settings screen, through an item clearly labelled as credits, licenses or about (in the original: Settings > FAQ > Licenses and credits). Links must be shown in full or as working links.
+
+2. Modified versions (section 7c). A modified version must be marked as different from the original: it must carry a name of its own other than "Michiru" (unless it uses the name under the permission in term 3), say in its app store listing or download page and in its in-app credits that it is a modified version of Michiru, and must not present itself as the original or official app, or as made, endorsed or supported by the author of Michiru.
+
+3. Name and icon (section 7e). This license grants no rights under trademark law to the name "Michiru" or to the app icon. The app icon files (app/src/main/res/mipmap-*/ic_launcher*, app/src/main/res/drawable/ic_launcher_*.xml and tools/icon/) are not covered by this license: all rights reserved. A distributed modified version must replace them with an icon of its own and use a name of its own, except as follows.
+
+Separately from this license, the author of Michiru permits a modified version to keep the name "Michiru" and the app icon, as long as: every donation or support link or button in it leads only to the original author's page (https://ko-fi.com/stanwickpadidly); its name still marks it as a modified version (for example "Michiru (fork by ...)"); and it follows the other terms here. A version that does not meet these conditions must use its own name and icon.
+
+# Third-party components
+These keep their own licenses, which also apply to versions built on Michiru.
+
+Signalsmith Stretch 1.3.2 and Signalsmith Linear 0.6.6 (pitch and speed in the music player)
+Copyright 2022 Geraint Luff / Signalsmith Audio Ltd., 2025 Signalsmith Audio. MIT License (full text at the end of this page).
+https://github.com/Signalsmith-Audio/signalsmith-stretch
+
+JMdict (Japanese-Multilingual Dictionary), JMnedict (Japanese names) and KANJIDIC2 (kanji): meanings and readings
+This app uses the JMdict, JMnedict and KANJIDIC2 dictionary files. These files are the property of the Electronic Dictionary Research and Development Group (EDRDG), and are used in conformance with the Group's licence.
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). The dictionary data derived from them in this app is shared under the same license.
+https://www.edrdg.org/edrdg/licence.html
+
+JLPT levels (N5 to N1) of the words and kanji
+Adapted from Jonathan Waller's JLPT Resources, http://www.tanos.co.uk/jlpt/ (Creative Commons Attribution, CC BY 4.0).
+Word list distributed by stephenmk/yomitan-jlpt-vocab, https://github.com/stephenmk/yomitan-jlpt-vocab (CC BY-SA 4.0); kanji levels taken from davidluzgouveia/kanji-data, https://github.com/davidluzgouveia/kanji-data (MIT License).
+Changed for Michiru: entries were merged, corrected and extended. The word list in this app is shared under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+The names, levels and short meanings of the grammar points come from the same downloaded list, distributed under CC BY-SA 4.0. The grammar lessons, their explanations and example sentences were made for Michiru.
+These levels are a community estimate, not official: Michiru is not affiliated with or endorsed by the organisers of the JLPT.
+
+Kuromoji 0.9.0 with the IPADIC dictionary (Japanese word splitting)
+Copyright Atilika Inc. Apache License 2.0.
+IPADIC: Copyright 2000-2007 Nara Institute of Science and Technology (NAIST), under its own permissive license (full notice at the end of this page).
+https://github.com/atilika/kuromoji
+
+Google ML Kit Translate (on-device translation)
+Closed-source library, used under the ML Kit Terms of Service.
+https://developers.google.com/ml-kit/terms
+Translations of meanings, stories and texts are powered by Google Translate: https://cloud.google.com/translate
+THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+Android Jetpack (AndroidX, Jetpack Compose, Material icons) and the Java library desugaring libraries
+Copyright The Android Open Source Project. Apache License 2.0 (full text at the end of this page).
+https://www.apache.org/licenses/LICENSE-2.0
+
+Fonts, under the SIL Open Font License 1.1 (license files bundled next to each font)
+DotGothic16: Copyright 2020 The DotGothic16 Project Authors
+Klee One: Copyright 2020 The Klee Project Authors
+Reggae One: Copyright 2020 The Reggae Project Authors
+Yomogi: Copyright 2020 The Yomogi Project Authors
+Yuji Syuku: Copyright 2021 The Yuji Project Authors
+Zen Old Mincho: Copyright 2021 The Zen Old Mincho Project Authors
+https://openfontlicense.org
+
+Background sounds (both recordings are Creative Commons 0; edited for the app)
+Day: "Cicada Insects 8_26_13 8_06 PM.wav" by harryScary, https://freesound.org/people/harryScary/sounds/268962
+Night: "crickets night heavy backyard1.flac" by kyles, https://freesound.org/people/kyles/sounds/451556
+
+Pictures
+The koi pictures were commissioned from an artist for Michiru and are used with their permission. The other pictures were made by the author of Michiru.
+
+# Privacy
+Michiru has no account, no ads and no server of its own. What you do in the app stays on your phone, except for what follows.
+
+Translation: when you choose a language other than English, or open a story you imported, Google ML Kit downloads language models from Google and translates on your phone. ML Kit may send Google technical data about the device, the app and how the library performs. See https://developers.google.com/ml-kit/android-data-disclosure
+
+Update check (GitHub version only): when the app opens, and when you ask on the Updates page, it requests the list of releases from GitHub. Nothing about you or your studies is sent; GitHub sees what any web request shows, such as your IP address. You can turn the message off in Settings.
+
+Android backup: if Google backup is turned on in your phone's settings, Android saves a copy of your Michiru progress, settings, name, profile picture and imported fonts to your Google account.
+
+Voices: texts are read aloud by the speech engine installed on your phone, which has its own privacy policy.
+
+What you send yourself: feedback e-mails, shared cards, saved files and the links you open go only where you send them.
+
+Audio files: access to them is asked only so that you can choose your own music. They never leave your phone.
+
+To delete your data, use "Clear all data" in the settings or uninstall the app; the copy in your Google account is managed in your phone's backup settings.

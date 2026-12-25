@@ -1,0 +1,18 @@
+# Baseline profile: the code ahead-of-time compiled when the app is installed, so the first screen does not run interpreted.
+# Wildcard rules (H = hot, S = startup, P = post startup) for the app and the libraries the first screens use.
+HSPLcom/example/michi/**;->**(**)**
+Lcom/example/michi/**;
+HSPLandroidx/compose/**;->**(**)**
+Landroidx/compose/**;
+HSPLandroidx/activity/**;->**(**)**
+Landroidx/activity/**;
+HSPLandroidx/lifecycle/**;->**(**)**
+Landroidx/lifecycle/**;
+HSPLandroidx/navigation/**;->**(**)**
+Landroidx/navigation/**;
+HSPLandroidx/core/**;->**(**)**
+Landroidx/core/**;
+HSPLkotlin/**;->**(**)**
+Lkotlin/**;
+HSPLkotlinx/coroutines/**;->**(**)**
+Lkotlinx/coroutines/**;

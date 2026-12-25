@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Michiru</string>
+    <string name="widget_description">Review a random word right from your home screen: tap to reveal the meaning, tap again or press Next for another.</string>
+</resources>

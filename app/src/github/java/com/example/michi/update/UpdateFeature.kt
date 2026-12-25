@@ -1,0 +1,203 @@
+package com.example.michi.update
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.example.michi.translate.Text
+import com.example.michi.translate.TextButton
+import com.example.michi.ui.components.MichiCard
+import com.example.michi.ui.components.MichiSwitch
+import com.example.michi.ui.components.SubScreenHeader
+import com.example.michi.ui.theme.AppColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+/**
+ * Looking for a newer version on GitHub (GitHub version only). Nothing about the user is sent: it is one request for the
+ * public list of releases, at most when the app opens, and when asked for on the Updates page.
+ */
+object UpdateFeature {
+    const val available = true
+
+    private fun prefs(context: Context) = context.getSharedPreferences("michi_updates", Context.MODE_PRIVATE)
+    private fun enabled(context: Context) = prefs(context).getBoolean("popup", true)
+    private fun setEnabled(context: Context, on: Boolean) = prefs(context).edit().putBoolean("popup", on).apply()
+
+    /** No check and no message before this day (days since 1970). */
+    private fun quietUntil(context: Context) = prefs(context).getLong("quiet_until", 0L)
+    private fun quietToday(context: Context) = prefs(context).edit().putLong("quiet_until", LocalDate.now().toEpochDay() + 1).apply()
+
+    private fun installed(context: Context): String =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+
+    private fun open(context: Context, link: String) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    /** Set once a check has been made since the app was started, so that returning to a screen does not make another. */
+    private var checked = false
+    private var found by mutableStateOf<List<Release>>(emptyList())
+
+    /** The message about a newer version: update, be reminded tomorrow, or never be told again. */
+    @Composable
+    fun Popup() {
+        val context = LocalContext.current
+        LaunchedEffect(Unit) {
+            if (checked || !enabled(context) || LocalDate.now().toEpochDay() < quietUntil(context)) return@LaunchedEffect
+            checked = true
+            // No connection or no answer: silently try again at the next start.
+            val releases = withContext(Dispatchers.IO) { runCatching { Releases.fetch() }.getOrNull() } ?: return@LaunchedEffect
+            val current = installed(context)
+            val newer = releases.filter { Releases.compare(it.version, current) > 0 }
+            if (newer.isEmpty()) quietToday(context) else found = newer
+        }
+        val latest = found.firstOrNull() ?: return
+        fun later() { quietToday(context); found = emptyList() }
+        Dialog(onDismissRequest = ::later) {
+            Column(
+                Modifier.fillMaxWidth().background(AppColors.CardBackground, RoundedCornerShape(20.dp)).padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("New version available", color = AppColors.TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                val maxList = (LocalConfiguration.current.screenHeightDp * 0.4f).dp
+                Column(Modifier.heightIn(max = maxList).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Everything added since the installed version, the latest first.
+                    found.forEach { Notes(it) }
+                }
+                // The message stays quiet for the rest of the day: the download may not be finished or installed.
+                Button(onClick = { later(); open(context, latest.download) }, modifier = Modifier.fillMaxWidth()) { Text("Update") }
+                TextButton(onClick = ::later, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Remind me tomorrow") }
+                TextButton(onClick = {
+                    setEnabled(context, false)
+                    found = emptyList()
+                    android.widget.Toast.makeText(context, com.example.michi.translate.UiText.of("You can turn this back on in Settings, under Updates."),
+                        android.widget.Toast.LENGTH_LONG).show()
+                }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Don't show update messages again") }
+            }
+        }
+    }
+
+    @Composable
+    private fun Notes(release: Release) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            androidx.compose.material3.Text("Michiru ${release.version}", color = AppColors.Accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            if (release.notes.isNotBlank()) Text(release.notes, color = AppColors.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+        }
+    }
+
+    private sealed interface State {
+        object Idle : State
+        object Checking : State
+        object Failed : State
+        class Done(val releases: List<Release>) : State
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var state by mutableStateOf<State>(State.Idle)
+
+    /** Asks GitHub now, unless a request is already on its way. Called as soon as the Updates button is pressed. */
+    fun check() {
+        if (state == State.Checking) return
+        state = State.Checking
+        scope.launch { state = runCatching { State.Done(Releases.fetch()) }.getOrElse { State.Failed } }
+    }
+
+    /** Settings → Updates: check on demand, get the newest or an earlier version, turn the message on or off. */
+    @Composable
+    fun Screen(onBack: () -> Unit) {
+        val context = LocalContext.current
+        val current = remember { installed(context) }
+        // Normally already started by the button that opened this page.
+        LaunchedEffect(Unit) { if (state == State.Idle) check() }
+        var popup by remember { mutableStateOf(enabled(context)) }
+        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+            SubScreenHeader("Updates", onBack)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MichiCard(Modifier.fillMaxWidth()) {
+                    Text("Installed version: $current", color = AppColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Button(onClick = ::check, enabled = state != State.Checking, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        Text("Check for updates")
+                    }
+                }
+                val done = state as? State.Done
+                val latest = done?.releases?.firstOrNull()?.takeIf { Releases.compare(it.version, current) > 0 }
+                // The answer as plain text; only a new version, which can be downloaded, gets a box.
+                if (latest == null) Text(
+                    when {
+                        done != null -> "You have the latest version."
+                        state == State.Failed -> "Could not check for updates. Check your connection and try again."
+                        else -> "Checking…"
+                    },
+                    color = AppColors.TextPrimary, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                )
+                if (done != null) {
+                    if (latest != null) MichiCard(Modifier.fillMaxWidth()) {
+                            Text("Version ${latest.version} is available", color = AppColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            if (latest.notes.isNotBlank()) Text(latest.notes, color = AppColors.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
+                                modifier = Modifier.padding(top = 6.dp))
+                            Button(onClick = { open(context, latest.download) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Download") }
+                    }
+                    val older = done.releases.filter { Releases.compare(it.version, current) < 0 }
+                    if (older.isNotEmpty()) MichiCard(Modifier.fillMaxWidth()) {
+                        Text("Earlier versions", color = AppColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Android does not install an earlier version over a newer one. Save your data to a file first, uninstall Michiru, then install the earlier version and load your file.",
+                            color = AppColors.TextSecondary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
+                        older.forEach { release ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.Text("Michiru ${release.version}  ·  ${release.date}", color = AppColors.TextPrimary,
+                                    fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { open(context, release.download) }) { Text("Download") }
+                            }
+                        }
+                    }
+                }
+                MichiCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Tell me about new versions", color = AppColors.TextPrimary, fontSize = 15.sp)
+                            Text("A message when the app opens and a newer version is out.", color = AppColors.TextSecondary, fontSize = 12.sp, lineHeight = 16.sp)
+                        }
+                        MichiSwitch(checked = popup, onCheckedChange = {
+                            popup = it
+                            setEnabled(context, it)
+                            // Turned on again: the next start looks at once.
+                            if (it) prefs(context).edit().remove("quiet_until").apply()
+                        })
+                    }
+                }
+                TextButton(onClick = { open(context, Releases.PAGE) }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Open the GitHub page") }
+            }
+        }
+    }
+}

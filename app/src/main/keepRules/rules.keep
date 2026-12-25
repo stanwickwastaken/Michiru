@@ -1,0 +1,17 @@
+# What the code shrinker must leave alone.
+
+# The source is public and readable crash reports are worth more than a slightly smaller file: nothing is renamed.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
+
+# The word splitter finds its dictionary files next to its own classes, by package name.
+-keep class com.atilika.kuromoji.** { *; }
+
+# Called from the native music library by name.
+-keepclasseswithmembers class * { native <methods>; }
+
+# Google's translator starts its parts by name (listed in the manifest) and its native library calls back into its classes.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class com.google.android.datatransport.** { *; }

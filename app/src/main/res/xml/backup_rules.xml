@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's backup to the user's Google account (Android 11 and older): only the copy of the Settings backup
+     (files/cloud_backup.json, a few KB) is saved; the app offers to restore it on first launch. -->
+<full-backup-content>
+    <include domain="file" path="cloud_backup.json"/>
+</full-backup-content>

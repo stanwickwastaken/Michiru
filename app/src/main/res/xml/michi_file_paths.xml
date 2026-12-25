@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="michi_shared_images"
+        path="shared_images/" />
+    <cache-path
+        name="michi_feedback"
+        path="feedback_attachments/" />
+</paths>
