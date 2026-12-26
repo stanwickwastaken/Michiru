@@ -16,7 +16,7 @@ enum class MusicPlaybackMode(val key: String, val label: String) {
 data class TrackLoopSettings(
     val startMs: Long = 0L,
     val endMs: Long = Long.MAX_VALUE,
-    val crossfadeMs: Long = 2_500L,
+    val crossfadeMs: Long = 0L,
     val previewContextSeconds: Int = 1,
     /** 0..3 (0-300%); above 100% the audio is amplified digitally (with a soft limiter). */
     val trackVolume: Float = 1f,
@@ -118,7 +118,7 @@ class MusicPreferences(context: Context) {
         return TrackLoopSettings(
             startMs = prefs.getLong("$key:start", 0L),
             endMs = prefs.getLong("$key:end", Long.MAX_VALUE),
-            crossfadeMs = prefs.getLong("$key:fade", 2_500L),
+            crossfadeMs = prefs.getLong("$key:fade", 0L),
             previewContextSeconds = prefs.getInt("$key:preview_context", 1).coerceIn(0, 30),
             trackVolume = prefs.getFloat("$key:volume", 1f).coerceIn(0f, MAX_TRACK_VOLUME),
             pitch = prefs.getFloat("$key:pitch", 1f).coerceIn(MIN_RATE, MAX_RATE),
@@ -188,7 +188,7 @@ class MusicPreferences(context: Context) {
                 val key = "track:$uriText"
                 editor.putLong("$key:start", values.optLong("startMs", 0L))
                     .putLong("$key:end", values.optLong("endMs", Long.MAX_VALUE))
-                    .putLong("$key:fade", values.optLong("crossfadeMs", 2_500L))
+                    .putLong("$key:fade", values.optLong("crossfadeMs", 0L))
                     .putInt("$key:preview_context", values.optInt("previewContextSeconds", 1))
                     .putFloat("$key:volume", values.optDouble("trackVolume", 1.0).toFloat())
                     .putFloat("$key:pitch", values.optDouble("pitch", 1.0).toFloat())

@@ -105,10 +105,11 @@ class GrammarRepository(private val context: Context) {
     }
 
     /** Same rules as vocabulary: Again costs two levels, Hard keeps the level, Good +1, Easy +2. */
-    fun rate(id: String, rating: com.example.michi.data.model.ReviewRating) {
+    /** [penalise]: false for another "Again" on the same one in a session, which costs nothing more. */
+    fun rate(id: String, rating: com.example.michi.data.model.ReviewRating, penalise: Boolean = true) {
         val current = srs(id).coerceAtLeast(1)
         val next = when (rating) {
-            com.example.michi.data.model.ReviewRating.AGAIN -> (current - 2).coerceAtLeast(1)
+            com.example.michi.data.model.ReviewRating.AGAIN -> if (penalise) (current - 2).coerceAtLeast(1) else current
             com.example.michi.data.model.ReviewRating.HARD -> current
             com.example.michi.data.model.ReviewRating.GOOD -> (current + 1).coerceAtMost(MAX_SRS)
             com.example.michi.data.model.ReviewRating.EASY -> (current + 2).coerceAtMost(MAX_SRS)

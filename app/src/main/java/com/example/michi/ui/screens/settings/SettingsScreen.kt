@@ -309,7 +309,7 @@ fun SettingsScreen(
                     context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use { it.write(text) }
                         ?: error("Could not open the selected file for writing")
                 }
-            }.onSuccess { message = "Backup saved" }.onFailure { message = "Could not save backup: ${it.message}" }
+            }.onSuccess { message = null }.onFailure { message = "Could not save backup: ${it.message}" }
         }
     }
     val loadBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -854,6 +854,19 @@ fun SettingsScreen(
                 com.example.michi.ui.components.MichiSwitch(checked = speakAnswer, onCheckedChange = {
                     speakAnswer = it
                     reviewPrefs.edit().putBoolean("speak_answer", it).apply()
+                })
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Read entries automatically", color = AppColors.TextPrimary)
+                    Text("In reviews and cram, a word tapped in a sentence is read aloud.",
+                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+                var readTapped by remember { mutableStateOf(reviewPrefs.getBoolean("auto_read_entries", false)) }
+                com.example.michi.ui.components.MichiSwitch(checked = readTapped, onCheckedChange = {
+                    readTapped = it
+                    reviewPrefs.edit().putBoolean("auto_read_entries", it).apply()
                 })
             }
 

@@ -1,5 +1,8 @@
 package com.example.michi.ui.screens.review
 
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.PlaylistAddCheck
+import kotlinx.coroutines.launch
 import android.graphics.Paint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -58,6 +61,11 @@ fun ReviewSentenceAnalysisScreen(
                 Text("Sentence analysis", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
                 Text(subtitle, fontSize = 13.sp, color = AppColors.TextSecondary, maxLines = 1)
             }
+            val english = analysis?.translation ?: sentence.translationEn
+            if (!english.isNullOrBlank()) AddToWritingButton(
+                (analysis?.originalSentence?.takeIf { it.isNotBlank() } ?: sentence.text).filterNot { it == '\r' || it == '\n' },
+                english, wordRepository
+            )
             Text("あ", fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 color = if (showFurigana) AppColors.HighlightText else AppColors.TextSecondary,
                 modifier = Modifier.clickable { showFurigana = !showFurigana }.padding(8.dp))
@@ -105,7 +113,7 @@ fun ReviewSentenceAnalysisScreen(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 chunk.reading?.takeIf { it.isNotBlank() }?.let { FuriganaDetailLine("Reading", it, showFurigana) }
-                                chunk.meaning?.let { FuriganaDetailLine("Meaning", it, showFurigana) }
+                                chunk.meaning?.let { FuriganaDetailLine(null, it, showFurigana) }
                                 chunk.baseForm?.let { FuriganaDetailLine("Base form", it, showFurigana) }
                                 chunk.conjugation?.let { FuriganaDetailLine("Conjugation", it, showFurigana) }
                                 chunk.grammar?.let { FuriganaDetailLine("Grammar", it, showFurigana) }
@@ -256,10 +264,40 @@ private fun InteractiveJapaneseSentence(
 }
 
 
+/** Puts the sentence in the "Added" set of the writing practice, or takes it out again. */
 @Composable
-private fun FuriganaDetailLine(label: String, value: String, showFurigana: Boolean) {
+private fun AddToWritingButton(japanese: String, english: String, wordRepository: WordRepository) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val practice = remember { com.example.michi.data.repository.SentencePracticeRepository(context.applicationContext) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var kept by remember(japanese) { mutableStateOf(practice.has(japanese)) }
+    fun say(text: String) = android.widget.Toast.makeText(context, com.example.michi.translate.UiText.of(text), android.widget.Toast.LENGTH_SHORT).show()
+    androidx.compose.material3.IconButton(onClick = {
+        if (!practice.has(japanese)) scope.launch {
+            val vocab = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { wordRepository.sentenceVocabulary("", japanese) }
+            practice.add(japanese, english, vocab)
+            kept = true
+            say("Added to writing practice")
+        } else {
+            // Out of wherever it is, the added ones and "My list".
+            practice.removeFromAdded(japanese)
+            practice.removeFromMyList(japanese)
+            kept = false
+            say("Removed from writing practice")
+        }
+    }) {
+        androidx.compose.material3.Icon(
+            if (kept) androidx.compose.material.icons.Icons.Default.PlaylistAddCheck else androidx.compose.material.icons.Icons.Default.PlaylistAdd,
+            com.example.michi.translate.UiText.of("Add to writing practice"),
+            tint = if (kept) AppColors.Header else AppColors.TextSecondary
+        )
+    }
+}
+
+@Composable
+private fun FuriganaDetailLine(label: String?, value: String, showFurigana: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextSecondary)
+        if (label != null) Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextSecondary)
         FuriganaText(value, showFurigana, 14.sp, 20.sp, color = AppColors.TextPrimary)
     }
 }

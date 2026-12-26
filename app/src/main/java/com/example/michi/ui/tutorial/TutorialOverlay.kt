@@ -60,7 +60,7 @@ fun TutorialOverlay() {
         when (Tutorials.welcomeStep) {
             1 -> WelcomeDialog()
             2 -> Spotlight(
-                Tip("home.kana", "Start here! Kana practice teaches hiragana and katakana, the two Japanese alphabets. Everything else in the app builds on them.", hidden = false),
+                Tip("home.kana", "Start here! Kana practice teaches hiragana and katakana, the two Japanese alphabets: hiragana writes Japanese words and grammar, katakana mostly foreign words and names. With daily practice you can learn them all in 2 to 3 weeks, then move on to real words to make them stick.", hidden = false),
                 0, 1, origin, onNext = Tutorials::kanaPointerDone, onSkip = Tutorials::kanaPointerDone, showSkip = false
             )
             3 -> GuidanceDialog()

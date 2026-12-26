@@ -3,7 +3,9 @@ package com.example.michi.data.repository
 import android.content.Context
 
 /** One element of a look-alike group: a kanji alone (火) or a word made of one kanji and its kana ending (待つ). [id]: its dictionary entry, or "kanji:X". */
-data class LookalikeKanji(val id: String, val text: String, val reading: String, val meaning: String, val level: String?)
+data class LookalikeKanji(val id: String, val text: String, val reading: String, val meaning: String, val level: String?,
+    /** The one to learn of a group the user built or changed. */
+    val own: Boolean = false)
 
 /**
  * Kanji that look alike, and which saved list each one is in. A kanji written with a kana ending is shown with it and only
@@ -23,7 +25,12 @@ class KanjiLookalikeRepository(private val context: Context, private val wordRep
      * Every element of the dataset with the ones it looks like (itself included), the closest first.
      * Hits the database: call off the main thread.
      */
-    val allItems: List<Pair<LookalikeKanji, List<LookalikeKanji>>> by lazy {
+    val allItems: List<Pair<LookalikeKanji, List<LookalikeKanji>>>
+        get() = itemsCache ?: synchronized(this) { itemsCache ?: withOwnGroups(builtIn).also { itemsCache = it } }
+
+    @Volatile private var itemsCache: List<Pair<LookalikeKanji, List<LookalikeKanji>>>? = null
+
+    private val builtIn: List<Pair<LookalikeKanji, List<LookalikeKanji>>> by lazy {
         val similar = similar(context)
         val details = details(context)
         val words = wordRepository.getElementsByText(similar.keys)
@@ -38,6 +45,95 @@ class KanjiLookalikeRepository(private val context: Context, private val wordRep
             val group = listOf(e) + similar.getValue(e.text).mapNotNull(elements::get)
             if (group.size >= 2) e to group else null
         }
+    }
+
+    // ---- Groups the user built ----
+    private fun ownGroups(): List<List<LookalikeKanji>> = runCatching {
+        val all = org.json.JSONArray(prefs.getString(OWN_GROUPS, "[]"))
+        List(all.length()) { g ->
+            val group = all.getJSONArray(g)
+            List(group.length()) { i ->
+                group.getJSONObject(i).let { LookalikeKanji(it.getString("id"), it.getString("t"), it.optString("r"), it.optString("m"), null, own = true) }
+            }
+        }
+    }.getOrDefault(emptyList())
+
+    private fun writeOwnGroups(groups: List<List<LookalikeKanji>>) {
+        val all = org.json.JSONArray(groups.map { group ->
+            org.json.JSONArray(group.map { org.json.JSONObject().put("id", it.id).put("t", it.text).put("r", it.reading).put("m", it.meaning) })
+        })
+        prefs.edit().putString(OWN_GROUPS, all.toString()).apply()
+        itemsCache = null
+    }
+
+    /**
+     * The built-in data with the user's groups. A kanji has one group: the user's takes the place of the built-in one,
+     * and the first kanji chosen is the one to learn.
+     */
+    private fun withOwnGroups(base: List<Pair<LookalikeKanji, List<LookalikeKanji>>>): List<Pair<LookalikeKanji, List<LookalikeKanji>>> {
+        val groups = ownGroups().filter { it.size >= 2 }
+        if (groups.isEmpty()) return base
+        val items = LinkedHashMap<String, Pair<LookalikeKanji, List<LookalikeKanji>>>()
+        base.forEach { items[it.first.text] = it }
+        groups.forEach { group ->
+            val self = (items[group.first().text]?.first ?: group.first()).copy(own = true)
+            items[self.text] = self to (listOf(self) + group.drop(1))
+        }
+        return items.values.toList()
+    }
+
+    /** The group [text] has now, itself first: the user's, or else the built-in one. Null when it has none. */
+    fun groupOf(text: String): List<LookalikeKanji>? = allItems.firstOrNull { it.first.text == text }?.second
+
+    private fun builtInGroup(text: String) = builtIn.firstOrNull { it.first.text == text }?.second
+
+    /** Whether the user's group for [text] stands in place of a built-in one. */
+    fun changesBuiltIn(text: String) = builtInGroup(text) != null
+
+    /** Keeps [elements] as the group of the first one, which goes to Struggling. */
+    fun saveOwnGroup(elements: List<LookalikeKanji>) {
+        val group = elements.distinctBy { it.text }
+        if (group.size < 2) return
+        val reference = group.first().text
+        // Left as the built-in one is: nothing of the user's to keep.
+        if (builtInGroup(reference)?.map { it.text }?.toSet() == group.map { it.text }.toSet()) { resetGroup(reference); return }
+        writeOwnGroups(ownGroups().filterNot { it.firstOrNull()?.text == reference } + listOf(group.map { it.copy(own = true) }))
+        prefs.edit().putInt("list_$reference", Box.STRUGGLING.ordinal).apply()
+    }
+
+    /** Takes away the user's group for [text]: the built-in one is back, or, without one, the kanji leaves the lists. */
+    fun resetGroup(text: String) {
+        writeOwnGroups(ownGroups().filterNot { it.firstOrNull()?.text == text })
+        if (builtInGroup(text) == null) prefs.edit().remove("list_$text").remove("ok_$text").remove("miss_$text").apply()
+    }
+
+    /**
+     * Kanji (alone, or with their kana ending) read [kana], or meaning [english], to build a group with: those of the
+     * look-alike data and of the dictionary, exact answers first. Call off the UI thread.
+     */
+    fun find(english: String, kana: String): List<LookalikeKanji> {
+        fun hira(s: String) = s.map { if (it.code in 0x30A1..0x30F6) (it.code - 0x60).toChar() else it }.joinToString("")
+        val raw = english.trim().lowercase()
+        val reading = hira(kana.trim())
+        if (raw.isEmpty()) return emptyList()
+        fun isKanji(c: Char) = Character.UnicodeScript.of(c.code) == Character.UnicodeScript.HAN
+        fun oneKanji(text: String) = text.length in 1..4 && isKanji(text[0]) && text.drop(1).all { it in 'ぁ'..'ヿ' }
+        // Whole words of a meaning: "stone" finds "stone" and "stones", not "milestone".
+        val word = if (raw.length >= 2 && raw.all { it in 'a'..'z' || it == ' ' || it == '-' }) Regex("\\b" + Regex.escape(raw)) else null
+        fun means(meaning: String) = word?.containsMatchIn(meaning.lowercase()) == true
+        fun reads(text: String) = reading.isNotEmpty() && reading.all { it in 'ぁ'..'ヿ' } && hira(text).startsWith(reading)
+        val data = builtIn.map { it.first }.filter { reads(it.reading) || means(it.meaning) }
+        val words = (wordRepository.searchJlptOnlyWords(raw, reading, 120) + wordRepository.searchSpWords(raw, reading, 60))
+            .filter { oneKanji(it.text) }
+            .mapNotNull { w ->
+                val group = w.readingMeanings.firstOrNull { reads(it.reading.substringBefore('.')) }
+                    ?: w.readingMeanings.firstOrNull { g -> g.meanings.any(::means) }
+                val shown = group?.reading ?: w.reading.orEmpty()
+                val meaning = group?.meanings?.take(3)?.joinToString("; ")?.takeIf { it.isNotBlank() } ?: w.meaningEn.orEmpty()
+                if (!reads(shown) && !means(meaning)) null else LookalikeKanji(w.id, w.text, shown, meaning, w.jlptLevel?.name)
+            }
+        fun exact(k: LookalikeKanji) = hira(k.reading) == reading || k.meaning.lowercase().split(';', ',').any { it.trim().removePrefix("to ") == raw }
+        return (data + words).distinctBy { it.text }.sortedBy { if (exact(it)) 0 else 1 }.take(60)
     }
 
     fun box(char: String): Box? = when (prefs.getInt("list_$char", legacy(char))) {
@@ -116,6 +212,7 @@ class KanjiLookalikeRepository(private val context: Context, private val wordRep
 
     companion object {
         const val PREFS = "michi_kanji_lookalike"
+        private const val OWN_GROUPS = "own_groups"
         private const val REVIEWED_ONLY = "encountered_reviewed_only"
         @Volatile private var similarCache: Map<String, List<String>>? = null
         @Volatile private var detailsCache: Map<String, Pair<String, String>>? = null

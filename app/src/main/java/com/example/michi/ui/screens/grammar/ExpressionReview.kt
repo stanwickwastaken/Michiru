@@ -86,20 +86,23 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
     val lesson = queue.firstOrNull()?.let { repository.byId(it) }
     val due = mode == "due"
     var history by rememberSaveable(ids) { mutableStateOf(ArrayList<ReviewStep>()) }
-    fun record(id: String) {
+    // Those already answered "Again" in this session.
+    var missed by rememberSaveable(ids) { mutableStateOf(ArrayList<String>()) }
+    fun record(id: String, firstAgain: Boolean = false) {
         val (level, dueAt) = repository.schedulingOf(id)
-        history = history.plusStep(ReviewStep(id, level, dueAt, queue))
+        history = history.plusStep(ReviewStep(id, level, dueAt, queue, firstAgain))
     }
     fun undo() {
-        val last = history.lastOrNull() ?: return
+        val last = history.lastOrNull() ?: run { shown = false; step++; return }
         repository.restoreScheduling(last.id, last.srs, last.due)
         history = ArrayList(history.dropLast(1))
+        if (last.firstAgain) missed = ArrayList(missed - last.id)
         queue = last.queue; shown = false; step++
     }
 
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         SubScreenHeader(if (due) "Expression review" else "Expression cram", onBack) {
-            if (history.isNotEmpty()) UndoAnswerButton(::undo)
+            if (history.isNotEmpty() || (shown && lesson != null)) UndoAnswerButton(::undo)
             if (lesson != null) Text("${(total - queue.size + 1).coerceAtMost(total)}/$total", Modifier.padding(end = 16.dp),
                 fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
             FuriganaButton(furigana) { furigana = !furigana; prefs.edit().putBoolean("expression_furigana", furigana).apply() }
@@ -183,8 +186,10 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Button(onClick = {
                                     val rating = ReviewRating.values()[i]
-                                    record(lesson.id)
-                                    repository.rate(lesson.id, rating)
+                                    val first = rating == ReviewRating.AGAIN && lesson.id !in missed
+                                    record(lesson.id, first)
+                                    repository.rate(lesson.id, rating, penalise = first)
+                                    if (first) missed = ArrayList(missed + lesson.id)
                                     if (rating == ReviewRating.AGAIN) requeueAgain() else next()
                                 }, modifier = btn.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
                                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),

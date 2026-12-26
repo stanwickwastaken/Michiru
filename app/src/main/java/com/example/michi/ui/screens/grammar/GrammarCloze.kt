@@ -72,6 +72,7 @@ import com.example.michi.translate.TextButton
 import com.example.michi.ui.components.PrimaryButton
 import com.example.michi.ui.components.SecondaryButton
 import com.example.michi.ui.components.SubScreenHeader
+import com.example.michi.ui.components.rememberAnswerBox
 import com.example.michi.ui.theme.AppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -80,6 +81,41 @@ import kotlinx.coroutines.withContext
 private val Green = Color(0xFF2E9E5B)
 private val Red = Color(0xFFD14B4B)
 private val TargetTint = Color(0xFF2F8A83)
+
+/** The translation, the part that stands for the tested grammar marked (in English only: the marks are on it). */
+@Composable
+private fun TestedEnglish(example: GrammarExample) {
+    val context = LocalContext.current
+    val english = com.example.michi.translate.TranslationService.targetCode == "en"
+    val parts = remember(example, english) { if (english) GrammarEnglishMarks.of(context, example) else emptyList() }
+    if (parts.isEmpty()) {
+        Text(example.en, color = AppColors.TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center)
+        return
+    }
+    androidx.compose.material3.Text(
+        buildAnnotatedString {
+            append(example.en)
+            parts.forEach { part ->
+                // A whole word where there is one ("a" in "a cat", not the one inside "cat").
+                val at = Regex("(?<![A-Za-z])" + Regex.escape(part) + "(?![A-Za-z])").find(example.en)?.range?.first ?: example.en.indexOf(part)
+                if (at >= 0) addStyle(SpanStyle(color = TargetTint, fontWeight = FontWeight.Bold), at, at + part.length)
+            }
+        },
+        color = AppColors.TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center
+    )
+}
+
+/** assets/grammar_english.json: "sentence|tested part" to the parts of its translation, separated by |. */
+private object GrammarEnglishMarks {
+    private var marks: org.json.JSONObject? = null
+
+    fun of(context: android.content.Context, example: GrammarExample): List<String> {
+        val all = marks ?: runCatching {
+            org.json.JSONObject(context.assets.open("grammar_english.json").bufferedReader().use { it.readText() })
+        }.getOrDefault(org.json.JSONObject()).also { marks = it }
+        return all.optString(example.ja + "|" + example.target).split('|').filter { it.isNotEmpty() }
+    }
+}
 
 /** Practice of one lesson: complete each of its sentences with the missing part. */
 @Composable
@@ -302,7 +338,7 @@ internal fun GrammarCloze(
                 Spacer(Modifier.height(8.dp))
             }
             // The translation is always shown: for some points a wrong choice is still grammatical.
-            Text(example.en, color = AppColors.TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center)
+            TestedEnglish(example)
             Spacer(Modifier.height(4.dp))
             if (!solved || revealed) Text(
                 when {
@@ -339,18 +375,23 @@ internal fun GrammarCloze(
                         }
                     }
                 } else {
-                    OutlinedTextField(
-                        value = typed,
-                        onValueChange = { v ->
-                            typed = if (liveKana) liveKanaInput(typed, v) else v
-                        },
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) onTyping() },
-                        label = { Text(if (liveKana) "Type romaji, it turns into kana" else "Kana or romaji") },
-                        textStyle = TextStyle(fontFamily = com.example.michi.ui.theme.JapaneseFont.family, fontSize = 20.sp, color = AppColors.TextPrimary, textAlign = TextAlign.Center),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { if (readings != null) answer(typed.text) })
-                    )
+                    val box = rememberAnswerBox()
+                    with(box) {
+                        OutlinedTextField(
+                            value = typed,
+                            onValueChange = { v ->
+                                typed = if (liveKana) liveKanaInput(typed, v) else v
+                            },
+                            modifier = Modifier.fillMaxWidth().outline().focusRequester(focus).onFocusChanged { if (it.isFocused) onTyping() },
+                            shape = shape, colors = colors(), interactionSource = source,
+                            placeholder = { Text(if (liveKana) "Type romaji, it turns into kana" else "Kana or romaji",
+                                color = AppColors.TextSecondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                            textStyle = TextStyle(fontFamily = com.example.michi.ui.theme.JapaneseFont.family, fontSize = 20.sp, color = AppColors.TextPrimary, textAlign = TextAlign.Center),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { if (readings != null) answer(typed.text) })
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
                     PrimaryButton("Check", { answer(typed.text) }, enabled = readings != null && typed.text.isNotBlank())
                 }

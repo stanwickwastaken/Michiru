@@ -47,7 +47,23 @@ internal object AmbientMusicController {
     private var trackReverb = 0f
 
     /** Share of the player's own volume (it cannot exceed 100%); the rest of a >100% setting comes from the enhancer. */
-    private fun scale() = outputVolume * trackVolume * builtinGain
+    private fun scale() = outputVolume * trackVolume * builtinGain * switchGain
+
+    // The change between the day and the night sound: the one playing fades out, the other fades in.
+    private const val SWITCH_FADE_MS = 4_000f
+    private var switchGain = 1f
+    private var switchOutAt = 0L
+    private var switchInAt = 0L
+    private var startSilent = false
+    private var lastPeriodCheck = 0L
+
+    /** True when "Day / night" now asks for another sound than the one playing. */
+    private fun periodChanged(context: Context): Boolean {
+        val prefs = MusicPreferences(context)
+        if (scheduledMode || prefs.mode() != com.example.michi.music.MusicPlaybackMode.DAY_NIGHT) return false
+        val next = prefs.resolveSelection().first
+        return next != customUri || (next == null && prefs.resolveBuiltinAsset() != builtinAsset)
+    }
 
     /** The built-in day track is mastered about 23 dB louder than the night one (-13.8 vs -37.2 LUFS): it plays as loud as the night. */
     private const val DAY_TRACK_GAIN = 0.0676f
@@ -208,6 +224,25 @@ internal object AmbientMusicController {
                 }
             }
             val nowTick = SystemClock.elapsedRealtime()
+            val context = appContext
+            if (switchInAt > 0L) {
+                switchGain = ((nowTick - switchInAt) / SWITCH_FADE_MS).coerceIn(0f, 1f)
+                if (!isCrossfading) runCatching { pair[activeIndex].setVolume(scale(), scale()) }
+                if (switchGain >= 1f) switchInAt = 0L
+            } else if (switchOutAt > 0L && context != null) {
+                switchGain = 1f - ((nowTick - switchOutAt) / SWITCH_FADE_MS).coerceIn(0f, 1f)
+                if (!isCrossfading) runCatching { pair[activeIndex].setVolume(scale(), scale()) }
+                if (switchGain <= 0f) {
+                    startSilent = true
+                    val started = startFromPreferences(context, keep = true)
+                    startSilent = false
+                    if (started) switchInAt = SystemClock.elapsedRealtime()
+                    return   // the new start has its own tick
+                }
+            } else if (context != null && nowTick - lastPeriodCheck > 1_000L) {
+                lastPeriodCheck = nowTick
+                if (periodChanged(context)) switchOutAt = nowTick
+            }
             if (nowTick - lastSync > 1_000L) { lastSync = nowTick; com.example.michi.music.MusicService.syncPosition() }
             handler.postDelayed(this, TICK_MS)
         }
@@ -341,6 +376,9 @@ internal object AmbientMusicController {
         endPlayers(keep)
         appContext = context.applicationContext
         scheduledMode = false
+        switchOutAt = 0L
+        switchInAt = 0L
+        switchGain = if (startSilent) 0f else 1f
         var first: StretchPlayer? = null
         var second: StretchPlayer? = null
         return try {

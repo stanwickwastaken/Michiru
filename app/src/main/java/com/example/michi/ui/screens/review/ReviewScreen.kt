@@ -220,7 +220,8 @@ fun ReviewScreen(
                 word.srs in 1 until WordRepository.MAX_SRS &&
                 word.rawReviewLevel != VocabularyLevel.GHOSTED
 
-        val eligibleIds = words.asSequence()
+        // The repository's list itself: the screen's copy can lag behind an "undo" by a frame.
+        val eligibleIds = wordRepository.words.value.asSequence()
             .filter(::isReviewEligible)
             .map { it.id }
             .toHashSet()
@@ -287,6 +288,8 @@ fun ReviewScreen(
                 words.firstOrNull {
                     it.id == id
                 }
+                    // Just brought back by "undo": the list catches up a frame later.
+                    ?: wordRepository.words.value.firstOrNull { it.id == id }
             }
     var sentenceAnalysisOpen by remember(currentWord?.id) { mutableStateOf(false) }
 
@@ -377,7 +380,7 @@ fun ReviewScreen(
         val word = currentWord ?: return@LaunchedEffect
         if (!answerShown || ttsEngine == null) return@LaunchedEffect
         if (!context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE).getBoolean("speak_answer", true)) return@LaunchedEffect
-        com.example.michi.data.repository.safeSpeakMichiTts(ttsEngine, word.reading?.takeIf { it.isNotBlank() } ?: word.text, "answer-${word.id}", context)
+        com.example.michi.data.repository.safeSpeakMichiTts(ttsEngine, word.reading?.takeIf { it.isNotBlank() }?.let { com.example.michi.data.repository.firstPronunciation(it) } ?: word.text, "answer-${word.id}", context)
     }
 
     fun showNextAfterAction(
@@ -482,10 +485,41 @@ fun ReviewScreen(
         answerShown = false
     }
 
+    /**
+     * Ghost, removal or level change made on the card's own entry. When it takes the card out of the reviews, the box
+     * closes, the next card shows and "undo" brings everything back; the count goes on as for an answer.
+     */
+    fun changeCurrentEntry(change: () -> Unit) {
+        val word = currentWord ?: return change()
+        val entry = ReviewHistoryEntry(word, profileRepository.profile.value, queue, againQueue, currentIndex, answerShown)
+        change()
+        val after = wordRepository.getWordById(word.id)
+        if (after != null && after.inReview && after.srs in 1 until WordRepository.MAX_SRS &&
+            after.rawReviewLevel != VocabularyLevel.GHOSTED) return
+        history.add(entry)
+        showWordInfo = false
+
+        val remaining = queue.toMutableList()
+        remaining.remove(word.id)
+        if (remaining.isNotEmpty()) {
+            queue = remaining
+            currentIndex = min(currentIndex, remaining.lastIndex)
+        } else if (againQueue.isNotEmpty()) {
+            val deferred = againQueue.toMutableList()
+            queue = listOf(deferred.removeAt(Random.nextInt(deferred.size)))
+            againQueue = deferred
+            currentIndex = 0
+        } else {
+            queue = emptyList()
+            currentIndex = 0
+        }
+        answerShown = false
+    }
+
     fun undoLastAction() {
         val previous =
             history.removeLastOrNull()
-                ?: return
+                ?: run { answerShown = false; return }
 
         wordRepository.restoreWord(
             previous.word
@@ -543,7 +577,7 @@ fun ReviewScreen(
                     textAlign = TextAlign.Center
                 )
 
-                if (history.isNotEmpty()) {
+                if (history.isNotEmpty() || answerShown) {
                     IconButton(
                         onClick = {
                             undoLastAction()
@@ -732,8 +766,14 @@ fun ReviewScreen(
         EntryInformationDialog(
             word = infoWord,
             onDismiss = { showWordInfo = false },
-            onSrsChange = { wordRepository.setSrs(infoWord.id, it) },
-            onToggleGhost = { wordRepository.toggleGhosted(infoWord.id) }
+            onSrsChange = { value ->
+                if (infoWord.id == currentWord?.id) changeCurrentEntry { wordRepository.setSrs(infoWord.id, value) }
+                else wordRepository.setSrs(infoWord.id, value)
+            },
+            onToggleGhost = {
+                if (infoWord.id == currentWord?.id) changeCurrentEntry { wordRepository.toggleGhosted(infoWord.id) }
+                else wordRepository.toggleGhosted(infoWord.id)
+            }
         )
         }
     }
@@ -1013,6 +1053,11 @@ internal fun ReviewExampleSentenceItem(
                     selectedEntryPopupOffsetPx = glyphBottomPx.toInt() + with(density) { 8.dp.roundToPx() }
                     showEntryDetails = false
                     onPopupActivate()
+                    if (selectedAnnotation != null && reviewPrefs.getBoolean("auto_read_entries", false)) {
+                        val word = annotation.entryId?.let(wordRepository::getWordById)?.text
+                            ?: annotation.spProposal?.text ?: annotation.surface
+                        onPlayEntry(word, "review-entry-${elementId}-${sentenceIndex}-${annotation.start}")
+                    }
                 },
                 onSentenceLongPress = onSentenceLongPress
             )
@@ -1147,7 +1192,7 @@ private fun ReviewJapaneseSentence(
                     effectiveLevel in wordRepository.highlightLevels()
                 val spanStyle = when {
                     isSelected -> SpanStyle(color = AppColors.HighlightText, background = AppColors.Highlight)
-                    highlightReviewVocabulary && isVocabulary && wordRepository.isEntryInReview(annotation.entryId, annotation.spProposal?.id) -> SpanStyle(color = AppColors.InReviewGreen)
+                    highlightReviewVocabulary && isVocabulary && wordRepository.isEntryInReview(annotation.entryId, annotation.spProposal?.id, annotation.spProposal?.text ?: annotation.matchedText ?: annotation.lemma) -> SpanStyle(color = AppColors.InReviewGreen)
                     highlightReviewVocabulary && isVocabulary -> SpanStyle(color = AppColors.LinkBlue)
                     else -> SpanStyle()
                 }

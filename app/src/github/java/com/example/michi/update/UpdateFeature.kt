@@ -85,22 +85,29 @@ object UpdateFeature {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    /** Set once a check has been made since the app was started, so that returning to a screen does not make another. */
-    private var checked = false
     private var found by mutableStateOf<List<Release>>(emptyList())
 
     /** The message about a newer version: update, be reminded tomorrow, or never be told again. */
     @Composable
     fun Popup() {
         val context = LocalContext.current
-        LaunchedEffect(Unit) {
-            if (checked || !enabled(context) || LocalDate.now().toEpochDay() < quietUntil(context)) return@LaunchedEffect
-            checked = true
-            // No connection or no answer: silently try again at the next start.
+        // Looks at every opening of the app, also when it comes back from the background.
+        var opening by remember { mutableStateOf(0) }
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        androidx.compose.runtime.DisposableEffect(owner) {
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_START) opening++
+            }
+            owner.lifecycle.addObserver(observer)
+            onDispose { owner.lifecycle.removeObserver(observer) }
+        }
+        LaunchedEffect(opening) {
+            if (opening == 0 || found.isNotEmpty() || !enabled(context) || LocalDate.now().toEpochDay() < quietUntil(context)) return@LaunchedEffect
+            // No connection or no answer: silently try again at the next opening.
             val releases = withContext(Dispatchers.IO) { runCatching { Releases.fetch() }.getOrNull() } ?: return@LaunchedEffect
             val current = installed(context)
             val newer = releases.filter { Releases.compare(it.version, current) > 0 }
-            if (newer.isEmpty()) quietToday(context) else found = newer
+            found = newer
         }
         val latest = found.firstOrNull() ?: return
         fun later() { quietToday(context); found = emptyList() }

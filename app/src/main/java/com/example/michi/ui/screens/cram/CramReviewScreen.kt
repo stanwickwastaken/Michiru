@@ -53,7 +53,9 @@ data class CramHistory(
     val queue: List<String>,
     val answerShown: Boolean,
     val completed: Boolean,
-    val priorityOrder: List<String>
+    val priorityOrder: List<String>,
+    /** The word as it was before a ghost or removal took it out of the run. */
+    val restore: MichiWord? = null
 )
 
 /** What to put back when the last ghosted / mastered review action is undone. */
@@ -232,7 +234,7 @@ fun CramReviewScreen(
         val word = currentWord ?: return@LaunchedEffect
         if (!answerShown || ttsEngine == null) return@LaunchedEffect
         if (!context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE).getBoolean("speak_answer", true)) return@LaunchedEffect
-        com.example.michi.data.repository.safeSpeakMichiTts(ttsEngine, word.reading?.takeIf { it.isNotBlank() } ?: word.text, "answer-${word.id}", context)
+        com.example.michi.data.repository.safeSpeakMichiTts(ttsEngine, word.reading?.takeIf { it.isNotBlank() }?.let { com.example.michi.data.repository.firstPronunciation(it) } ?: word.text, "answer-${word.id}", context)
     }
 
     LaunchedEffect(availableWordIds) {
@@ -266,7 +268,7 @@ fun CramReviewScreen(
     }
 
     fun undoLastAction() {
-        val previous = history.removeLastOrNull() ?: return
+        val previous = history.removeLastOrNull() ?: run { answerShown = answerAtOnce; return }
         queue = previous.queue
         answerShown = answerAtOnce
         completed = previous.completed
@@ -278,6 +280,7 @@ fun CramReviewScreen(
                 archiveTick++
             }
         } else wordRepository.restoreCramPriorityOrder(previous.priorityOrder)
+        previous.restore?.let(wordRepository::restoreWordState)
     }
 
     // Success consumes one repetition; Again puts the card back after 70% of the cards still waiting.
@@ -287,6 +290,20 @@ fun CramReviewScreen(
         queue = if (consumeRepetition) rest else rest.toMutableList().also {
             it.add((rest.size * 0.7).let { x -> kotlin.math.ceil(x).toInt() }.coerceIn(0, rest.size), id)
         }
+        answerShown = answerAtOnce
+        completed = queue.isEmpty()
+    }
+
+    // Ghost or removal of the card's own entry: it leaves the run, the box closes, and "undo" brings it back.
+    fun changeCurrentEntry(change: () -> Unit) {
+        val word = currentWord ?: return change()
+        val entry = CramHistory(queue, answerShown, completed, wordRepository.getCramPriorityOrderSnapshot(), word)
+        change()
+        val after = wordRepository.getWordById(word.id)
+        if (archive != null || (after != null && after.inReview && after.rawReviewLevel.name != "GHOSTED")) return
+        history.add(entry)
+        showWordInfo = false
+        queue = queue.filter { it != word.id }
         answerShown = answerAtOnce
         completed = queue.isEmpty()
     }
@@ -328,7 +345,7 @@ fun CramReviewScreen(
                     modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp)
                 )
             }
-            if (history.isNotEmpty()) {
+            if (history.isNotEmpty() || (answerShown && !answerAtOnce)) {
                 IconButton(onClick = { undoLastAction() }, modifier = Modifier.align(Alignment.CenterStart)) {
                     Icon(Icons.Default.Undo, contentDescription = com.example.michi.translate.UiText.of("Return"), tint = AppColors.TextPrimary)
                 }
@@ -472,8 +489,14 @@ fun CramReviewScreen(
             EntryInformationDialog(
                 word = infoWord,
                 onDismiss = { showWordInfo = false },
-                onSrsChange = { wordRepository.setSrs(infoWord.id, it) },
-                onToggleGhost = { wordRepository.toggleGhosted(infoWord.id) }
+                onSrsChange = { value ->
+                    if (infoWord.id == currentId) changeCurrentEntry { wordRepository.setSrs(infoWord.id, value) }
+                    else wordRepository.setSrs(infoWord.id, value)
+                },
+                onToggleGhost = {
+                    if (infoWord.id == currentId) changeCurrentEntry { wordRepository.toggleGhosted(infoWord.id) }
+                    else wordRepository.toggleGhosted(infoWord.id)
+                }
             )
         }
     }

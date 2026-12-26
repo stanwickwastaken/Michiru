@@ -184,14 +184,17 @@ fun GrammarReviewScreen(
     }
     val point = queue.firstOrNull()?.let { repository.byId(it) }
     var history by rememberSaveable(ids) { mutableStateOf(ArrayList<ReviewStep>()) }
-    fun record(id: String) {
+    // Those already answered "Again" in this session.
+    var missed by rememberSaveable(ids) { mutableStateOf(ArrayList<String>()) }
+    fun record(id: String, firstAgain: Boolean = false) {
         val (level, due) = repository.schedulingOf(id)
-        history = history.plusStep(ReviewStep(id, level, due, queue))
+        history = history.plusStep(ReviewStep(id, level, due, queue, firstAgain))
     }
     fun undo() {
-        val last = history.lastOrNull() ?: return
+        val last = history.lastOrNull() ?: run { shown = false; step++; return }
         repository.restoreScheduling(last.id, last.srs, last.due)
         history = ArrayList(history.dropLast(1))
+        if (last.firstAgain) missed = ArrayList(missed - last.id)
         queue = last.queue; shown = false; step++
     }
     // Same furigana choice as the grammar lessons.
@@ -200,7 +203,7 @@ fun GrammarReviewScreen(
     fun speak(text: String) = safeSpeakMichiTts(tts, text, "grammar-review-${text.hashCode()}", context)
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         SubScreenHeader(if (mode == "due") "Grammar review" else "Grammar cram", onBack) {
-            if (history.isNotEmpty()) UndoAnswerButton(::undo)
+            if (history.isNotEmpty() || (shown && point != null && point.examples.isNotEmpty())) UndoAnswerButton(::undo)
             if (point != null) Text("${(total - queue.size + 1).coerceAtMost(total)}/$total", Modifier.padding(end = 16.dp),
                 fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
             FuriganaButton(furigana) { furigana = !furigana; prefs.edit().putBoolean("lesson_furigana", furigana).apply() }
@@ -237,7 +240,8 @@ fun GrammarReviewScreen(
                     }
                 }
             }
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            // The pattern holds the answer: it shows once answered (or when there is no sentence to complete).
+            if (shown || example == null) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                 LessonText(point.shownPattern, furigana, 20f, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, translate = false)
             }
             if (example != null) {
@@ -283,8 +287,10 @@ fun GrammarReviewScreen(
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Button(onClick = {
                                     val rating = ReviewRating.values()[i]
-                                    record(point.id)
-                                    repository.rate(point.id, rating)
+                                    val first = rating == ReviewRating.AGAIN && point.id !in missed
+                                    record(point.id, first)
+                                    repository.rate(point.id, rating, penalise = first)
+                                    if (first) missed = ArrayList(missed + point.id)
                                     if (rating == ReviewRating.AGAIN) requeueAgain() else next()
                                 }, modifier = btn.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
                                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),

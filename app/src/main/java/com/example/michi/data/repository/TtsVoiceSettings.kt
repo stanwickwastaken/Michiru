@@ -518,3 +518,6 @@ private fun transliterateForFrench(text: String): String {
             .replace(Regex("\\s+"), " ").trim()
     }.getOrDefault("")
 }
+
+/** The first of a word's pronunciations, when it lists several ("ほ / ぽ", "こう、ただす"): the one read aloud in reviews. */
+fun firstPronunciation(reading: String): String = reading.split('/', '／', '、', ',', '・').first().trim().ifBlank { reading }

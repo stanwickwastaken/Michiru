@@ -52,6 +52,7 @@ class WordRepository(private val context: Context) {
         private const val DICTIONARY_PREFS = "michi_dictionary_settings"
         private const val PREF_INCLUDE_LOW_RELEVANCE = "include_low_relevance"
         const val MIN_SRS = 1
+        private const val EXTRA_PREFIX = "sw_lex:"
         const val MAX_SRS = 12
         private const val PREF_REVIEW_CLOCK_OFFSET_MS = "clock_offset_ms"
         private const val PREF_REVIEW_CLOCK_FROZEN_AT = "clock_frozen_at"
@@ -896,6 +897,8 @@ class WordRepository(private val context: Context) {
             if (index >= 0) {
                 _words.value = current.toMutableList().also { if (visible) it[index] = word else it.removeAt(index) }
             } else if (visible) {
+                // In the list at once (a word brought back by "undo" must not be missing for a moment), then re-sorted.
+                _words.value = current + word
                 refreshVisibleWordsAsync()
             }
         }
@@ -906,8 +909,24 @@ class WordRepository(private val context: Context) {
         searchWords(query, kanaQuery, limitPerLevel, listOf("N5", "N4", "N3", "N2", "N1"))
 
     /** Searches non-JLPT vocabulary/kanji entries only; call off the UI thread. */
-    fun searchSpWords(query: String, kanaQuery: String, limitPerLevel: Int = 120): List<MichiWord> =
-        searchWords(query, kanaQuery, limitPerLevel, listOf("SP"))
+    fun searchSpWords(query: String, kanaQuery: String, limitPerLevel: Int = 120): List<MichiWord> {
+        val dictionary = searchWords(query, kanaQuery, limitPerLevel, listOf("SP"))
+        val raw = query.trim()
+        val kana = kanaQuery.trim()
+        val katakana = kana.map { if (it.code in 0x3041..0x3096) (it.code + 0x60).toChar() else it }.joinToString("")
+        // A word already saved from a sentence shows as it was saved, with its level.
+        val saved = loadContextReviewWords().associateBy { it.text }
+        val extra = DictionaryExtra.search(listOf(raw, kana, katakana), limitPerLevel)
+            .map { saved[it.text] ?: extraEntry(it) }
+        val taken = extra.mapTo(HashSet()) { it.text }
+        val savedReadings = saved.values.mapTo(HashSet()) { it.reading }
+        val others = saved.values.filter { w ->
+            w.text !in taken && listOf(raw, kana, katakana).any { q -> q.isNotEmpty() &&
+                (w.text.contains(q) || w.reading.orEmpty().contains(q) || w.meaningEn.orEmpty().contains(q, ignoreCase = true)) }
+        }
+        return (others + dictionary + extra.filterNot { it.id.startsWith(EXTRA_PREFIX) && it.reading in savedReadings && others.any { o -> o.reading == it.reading } })
+            .distinctBy { it.id }.take(limitPerLevel)
+    }
 
     private fun searchWords(
         query: String,
@@ -981,8 +1000,66 @@ class WordRepository(private val context: Context) {
 
     private fun loadContextReviewWords(): List<MichiWord> {
         contextWordsCache?.let { return it }
-        return parseContextReviewWords().also { contextWordsCache = it }
+        // Entries saved by earlier versions may hold the form of the sentence they came from: corrected as they are
+        // read, their progress untouched. (Not kept until the dictionary is open, which the correction needs.)
+        val parsed = parseContextReviewWords()
+        val taken = parsed.mapTo(HashSet()) { it.text }
+        // One saved under the other spelling of a word takes the kept one, unless that is saved too.
+        val words = parsed.map { word ->
+            val kept = DictionaryExtra[word.text]?.keptAs
+            inDictionaryForm(if (kept != null && taken.add(kept)) word.copy(text = kept) else word)
+        }
+        if (dbOrNull() != null) contextWordsCache = words
+        return words
     }
+
+    private fun inDictionaryForm(word: MichiWord): MichiWord {
+        val (reading, meaning) = dictionaryForm(word.text, word.reading, word.meaningEn)
+        if (reading == word.reading && meaning == word.meaningEn) return word
+        return word.copy(reading = reading, meaningEn = meaning, readingMeanings = readingGroups(reading, meaning))
+    }
+
+    private fun readingGroups(reading: String?, meaning: String?): List<WordReadingMeaning> =
+        if (reading.isNullOrBlank()) emptyList()
+        else listOf(WordReadingMeaning(reading, meaning.orEmpty().split(Regex("""\s*[;；]\s*""")).filter { it.isNotBlank() }))
+
+    /** The word's own reading and meaning, where those given are the ones of a conjugated form in a sentence. */
+    private fun dictionaryForm(text: String, reading: String?, meaning: String?): Pair<String?, String?> {
+        DictionaryExtra[text]?.let { own ->
+            return if (DictionaryExtra.isInflected(own, reading, meaning)) own.reading to own.meaning else reading to meaning
+        }
+        val entry = getElementsByText(listOf(text))[text] ?: return reading to meaning
+        val known = entry.readingMeanings.map { it.reading } + listOfNotNull(entry.reading)
+        return if (reading.isNullOrBlank() || entry.reading == null || known.any { reading in it.split(" / ", "、") })
+            reading to meaning else entry.reading to entry.meaningEn
+    }
+
+    private val keptRows = java.util.concurrent.ConcurrentHashMap<String, String>()   // other spelling -> dictionary id ("" = none)
+
+    /**
+     * The entry that stands for a sentence's word [headword] which has no dictionary entry of its own there: the one
+     * already saved under it, or, for another spelling of a word, the version kept. Null when the sentence's own applies.
+     */
+    fun keptVersion(headword: String?): MichiWord? {
+        if (headword.isNullOrBlank()) return null
+        val own = DictionaryExtra[headword]
+        val kept = own?.keptAs ?: headword
+        val saved = loadContextReviewWords()
+        (saved.firstOrNull { it.text == kept } ?: saved.firstOrNull { it.text == headword })?.let { return it }
+        if (own?.keptAs == null) return null
+        val id = keptRows.getOrPut(headword) {
+            val rows = queryWords("text = ? AND kind IN ('vocab','kanji')", arrayOf(kept), "sort_order")
+            (rows.firstOrNull { it.reading == own.reading } ?: rows.firstOrNull())?.id.orEmpty()
+        }
+        return if (id.isNotEmpty()) getWordById(id) else DictionaryExtra[kept]?.let(::extraEntry)
+    }
+
+    private fun extraEntry(word: DictionaryExtra.Word) = MichiWord(
+        id = EXTRA_PREFIX + word.text, text = word.text, reading = word.reading, kind = MichiWordKind.VOCAB,
+        jlptLevel = JlptLevel.SP, meaningEn = word.meaning, rawReviewLevel = VocabularyLevel.UNLEARNED,
+        readingLevel = VocabularyLevel.UNLEARNED, srs = 0, reviewTimeout = null, inReview = false, reviewCount = 0,
+        readingMeanings = readingGroups(word.reading, word.meaning), isContextEntry = true
+    )
 
     private fun parseContextReviewWords(): List<MichiWord> {
         val array = runCatching {
@@ -1052,6 +1129,7 @@ class WordRepository(private val context: Context) {
     fun addContextEntryToReview(id: String?, text: String?, reading: String?, meaningEn: String?): Boolean {
         val sourceId = id?.takeIf { it.isNotBlank() } ?: return false
         val headword = text?.takeIf { it.isNotBlank() } ?: return false
+        val (ownReading, ownMeaning) = dictionaryForm(headword, reading, meaningEn)
         val ctxId = if (sourceId.startsWith("sw_")) sourceId else "sw_$sourceId"
         val existing = loadContextReviewWords().firstOrNull { it.id == ctxId }
         if (existing != null) {
@@ -1070,19 +1148,17 @@ class WordRepository(private val context: Context) {
             MichiWord(
                 id = ctxId,
                 text = headword,
-                reading = reading,
+                reading = ownReading,
                 kind = MichiWordKind.VOCAB,
                 jlptLevel = JlptLevel.SP,
-                meaningEn = meaningEn,
+                meaningEn = ownMeaning,
                 rawReviewLevel = VocabularyLevel.BEGINNER,
                 readingLevel = VocabularyLevel.UNLEARNED,
                 srs = 1,
                 reviewTimeout = now,
                 inReview = true,
                 reviewCount = 0,
-                readingMeanings = if (!reading.isNullOrBlank()) {
-                    listOf(WordReadingMeaning(reading, meaningEn.orEmpty().split(Regex("""\s*[;；]\s*""")).filter { it.isNotBlank() }))
-                } else emptyList(),
+                readingMeanings = readingGroups(ownReading, ownMeaning),
                 isContextEntry = true
             )
         )
@@ -1114,7 +1190,9 @@ class WordRepository(private val context: Context) {
     }
 
     /** True when the entry is in review, whether it is a dictionary entry or one saved from a sentence. */
-    fun isEntryInReview(entryId: String?, proposalId: String? = null): Boolean =
+    fun isEntryInReview(entryId: String?, proposalId: String? = null, headword: String? = null): Boolean =
+        keptVersion(headword.takeIf { entryId.isNullOrBlank() || getWordById(entryId) == null })
+            ?.let { it.inReview || it.rawReviewLevel == VocabularyLevel.GHOSTED } == true ||
         (!entryId.isNullOrBlank() && (getWordById(entryId)?.let { it.inReview || it.rawReviewLevel == VocabularyLevel.GHOSTED } == true ||
             isContextEntryInReview(entryId))) ||
             (!proposalId.isNullOrBlank() && isContextEntryInReview(proposalId))
@@ -1149,6 +1227,7 @@ class WordRepository(private val context: Context) {
         synchronized(wordCache) { wordCache[wordId]?.let { return it } }
         if (wordId in missingWordIds) return null
         loadContextReviewWords().firstOrNull { it.id == wordId }?.let { return it }
+        if (wordId.startsWith(EXTRA_PREFIX)) return DictionaryExtra[wordId.removePrefix(EXTRA_PREFIX)]?.let(::extraEntry)
         val db = dbOrNull() ?: return null
         val rawWord = db.query(
             "words", WORD_COLUMNS.split(", ").toTypedArray(), "id = ? AND ${relevanceWhere()}", arrayOf(wordId),
@@ -1349,6 +1428,24 @@ class WordRepository(private val context: Context) {
         }
         refreshReviewClock()
         refreshVisibleWordsAsync()
+    }
+
+    /** For the writing practice limited to studied words. Call off the UI thread. */
+    fun studiedWords(): StudiedWords {
+        val sets = List(6) { HashSet<String>() }
+        fun note(text: String, reading: String?, inReview: Boolean, ghosted: Boolean) {
+            sets[0].add(text)
+            reading?.let { sets[1].add(it) }
+            if (inReview) { sets[2].add(text); reading?.let { sets[3].add(it) } }
+            else if (ghosted) { sets[4].add(text); reading?.let { sets[5].add(it) } }
+        }
+        dbOrNull()?.query("words", arrayOf("text", "reading", "in_review", "raw_review_level"),
+            "kind IN ('vocab','kanji')", null, null, null, null)?.use { c ->
+            while (c.moveToNext()) note(c.getString(0), if (c.isNull(1)) null else c.getString(1),
+                c.getInt(2) != 0, c.getString(3) == VocabularyLevel.GHOSTED.name)
+        }
+        loadContextReviewWords().forEach { note(it.text, it.reading, it.inReview, it.rawReviewLevel == VocabularyLevel.GHOSTED) }
+        return StudiedWords(sets[0], sets[1], sets[2], sets[3], sets[4], sets[5])
     }
 
     /** Toggle review-list membership and return the persisted target state, or null if unavailable. */

@@ -1,5 +1,6 @@
 package com.example.michi.ui.screens.kana
 
+import androidx.compose.material.icons.filled.SwapHoriz
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -90,6 +91,8 @@ fun KanaPracticeScreen(profileRepository: ProfileRepository, onBack: () -> Unit)
     var variant by remember { mutableStateOf(lists.variant) }      // one kind of kana at a time
     var selected by remember(tab, variant) { mutableStateOf(lists.selection(tab, variant)) }
     var quizPool by remember { mutableStateOf<List<Kana>?>(null) }
+    // Off: a kana is shown, pick its romaji. On: the romaji is shown, pick the kana.
+    var inverted by remember { mutableStateOf(prefs.getBoolean("practice_inverted", false)) }
 
     val pool = quizPool
     if (pool == null) {
@@ -100,6 +103,8 @@ fun KanaPracticeScreen(profileRepository: ProfileRepository, onBack: () -> Unit)
             onSelectionChange = { selected = it; lists.save(tab, variant, it) },
             variant = variant,
             onVariantChange = { variant = it; lists.variant = it },
+            inverted = inverted,
+            onInvertedChange = { inverted = it; prefs.edit().putBoolean("practice_inverted", it).apply() },
             onStart = { quizPool = lists.shown(tab, variant).filter { it.id in selected } },
             onBack = onBack
         )
@@ -107,6 +112,7 @@ fun KanaPracticeScreen(profileRepository: ProfileRepository, onBack: () -> Unit)
         BackHandler { quizPool = null }
         KanaQuiz(
             pool = pool,
+            inverted = inverted,
             profileRepository = profileRepository,
             onBackToSelection = { quizPool = null }
         )
@@ -158,6 +164,8 @@ private fun KanaSelection(
     onSelectionChange: (Set<String>) -> Unit,
     variant: KanaVariant,
     onVariantChange: (KanaVariant) -> Unit,
+    inverted: Boolean,
+    onInvertedChange: (Boolean) -> Unit,
     onStart: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -182,14 +190,15 @@ private fun KanaSelection(
                 variant.ordinal,
                 { onVariantChange(KanaVariant.entries[it]) }
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                SoftButton("Select all", Icons.Default.DoneAll, { onSelectionChange(selected + visible) })
-                SoftButton("Clear all", Icons.Default.Close, { onSelectionChange(selected - visible) })
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                SelectionTool("Select all", Icons.Default.DoneAll, false, Modifier.weight(1f)) { onSelectionChange(selected + visible) }
+                SelectionTool(if (inverted) "a → あ" else "あ → a", Icons.Default.SwapHoriz, inverted, Modifier.weight(1f)) { onInvertedChange(!inverted) }
+                SelectionTool("Clear all", Icons.Default.Close, false, Modifier.weight(1f)) { onSelectionChange(selected - visible) }
             }
             scripts.forEach { script ->
                 if (scripts.size > 1) SectionTitle(script.label, Modifier.padding(top = 4.dp))
                 KanaData.rows(script).filter { it.variant == variant }.forEach { row ->
-                    KanaRowCard(row, selected, onSelectionChange)
+                    KanaRowCard(row, inverted, selected, onSelectionChange)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -222,8 +231,24 @@ private fun SoftButton(text: String, icon: ImageVector, onClick: () -> Unit) {
     }
 }
 
+/** One of the three tools over the rows: its icon above its name, lit up while [on]. */
 @Composable
-private fun KanaRowCard(row: KanaRow, selected: Set<String>, onSelectionChange: (Set<String>) -> Unit) {
+private fun SelectionTool(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier.clip(shape)
+            .background(if (on) AppColors.Accent.copy(alpha = 0.16f) else Color.Transparent, shape)
+            .border(if (on) 2.dp else 1.dp, if (on) AppColors.Accent else AppColors.CardBorder, shape)
+            .clickable(onClick = onClick).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(icon, null, tint = AppColors.Accent, modifier = Modifier.size(20.dp))
+        Text(label, fontSize = 13.sp, color = AppColors.TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun KanaRowCard(row: KanaRow, inverted: Boolean, selected: Set<String>, onSelectionChange: (Set<String>) -> Unit) {
     val ids = row.kana.map { it.id }
     val all = ids.all { it in selected }
     val shape = RoundedCornerShape(14.dp)
@@ -263,7 +288,9 @@ private fun KanaRowCard(row: KanaRow, selected: Set<String>, onSelectionChange: 
                         .clickable { onSelectionChange(if (on) selected - kana.id else selected + kana.id) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(kana.text, fontSize = 22.sp, color = if (on) Color.White else AppColors.TextPrimary)
+                    // Reversed practice: the rows show what the questions will show.
+                    Text(if (inverted) kana.answer else kana.text, fontSize = if (inverted) 18.sp else 22.sp,
+                        maxLines = 1, color = if (on) Color.White else AppColors.TextPrimary)
                 }
             }
             // Keep cell sizes equal in short rows (Y, W, digraphs).
@@ -294,7 +321,7 @@ internal fun CheckSquare(checked: Boolean, partial: Boolean = false) {
  * again. A kana that needed a retry comes back three cards later.
  */
 @Composable
-private fun KanaQuiz(pool: List<Kana>, profileRepository: ProfileRepository, onBackToSelection: () -> Unit) {
+private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: ProfileRepository, onBackToSelection: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var round by remember { mutableIntStateOf(0) }
@@ -322,13 +349,13 @@ private fun KanaQuiz(pool: List<Kana>, profileRepository: ProfileRepository, onB
     }
 
     val options = remember(current, round, queue.size) {
-        current?.let { makeOptions(it, pool) }.orEmpty()
+        current?.let { if (inverted) makeKanaOptions(it, pool) else makeOptions(it, pool) }.orEmpty()
     }
 
     fun answer(option: String) {
         val kana = current ?: return
         if (rightChoice != null || option in wrongChoices) return
-        if (option == kana.answer) {
+        if (option == if (inverted) kana.text else kana.answer) {
             rightChoice = option
             val firstTry = wrongChoices.isEmpty()
             if (firstTry && kana.id !in missed) correctFirstTry++
@@ -415,10 +442,11 @@ private fun KanaQuiz(pool: List<Kana>, profileRepository: ProfileRepository, onB
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(12.dp))
-                Text("What is the romaji for this character?", color = AppColors.TextSecondary, fontSize = 15.sp)
+                Text(if (!inverted) "What is the romaji for this character?"
+                    else if (current.script == KanaScript.HIRAGANA) "Which hiragana is this?" else "Which katakana is this?", color = AppColors.TextSecondary, fontSize = 15.sp)
                 Spacer(Modifier.weight(0.6f))
                 Text(
-                    current.text,
+                    if (inverted) current.answer else current.text,
                     modifier = Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) },
                     fontSize = if (current.text.length > 1) 84.sp else 110.sp,
                     color = when {
@@ -464,7 +492,7 @@ private fun KanaQuiz(pool: List<Kana>, profileRepository: ProfileRepository, onB
                             ) {
                                 Text(
                                     option,
-                                    fontSize = 20.sp,
+                                    fontSize = if (inverted) 30.sp else 20.sp,
                                     color = if (isWrong) WrongRed.copy(alpha = 0.7f) else AppColors.TextPrimary,
                                     textDecoration = if (isWrong) TextDecoration.LineThrough else null
                                 )
@@ -495,6 +523,16 @@ private fun KanaQuiz(pool: List<Kana>, profileRepository: ProfileRepository, onB
             }
         }
     }
+}
+
+/** The kana asked for and three others of the same writing and kind, none read the same. */
+private fun makeKanaOptions(kana: Kana, pool: List<Kana>): List<String> {
+    val others = (pool.shuffled() + KanaData.all.shuffled())
+        .filter { it.script == kana.script && it.variant == kana.variant && it.answer != kana.answer }
+        .distinctBy { it.answer }
+        .take(3)
+        .map { it.text }
+    return (others + kana.text).shuffled()
 }
 
 /** The right answer plus three wrong ones, preferring look-alikes from the same kind of kana. */

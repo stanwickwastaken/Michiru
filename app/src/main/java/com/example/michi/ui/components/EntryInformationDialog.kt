@@ -1,5 +1,9 @@
 package com.example.michi.ui.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import com.example.michi.translate.translated
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +82,33 @@ fun EntryInformationDialog(
     var analysisSentence by androidx.compose.runtime.remember(shown.id) { androidx.compose.runtime.mutableStateOf<com.example.michi.data.repository.ReadingSentence?>(null) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
 
+    // For the button beside each reading.
+    var voice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<android.speech.tts.TextToSpeech?>(null) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        var engine: android.speech.tts.TextToSpeech? = null
+        engine = android.speech.tts.TextToSpeech(context) { status ->
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) engine?.let {
+                runCatching { com.example.michi.data.repository.configureMichiTts(context, it) }
+                voice = it
+            }
+        }
+        onDispose { engine?.stop(); engine?.shutdown(); voice = null }
+    }
+    @androidx.compose.runtime.Composable
+    fun ReadingLine(label: String, reading: String) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, fontWeight = FontWeight.SemiBold)
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.VolumeUp,
+                com.example.michi.translate.UiText.of("Play"),
+                tint = com.example.michi.ui.theme.AppColors.TextSecondary,
+                modifier = Modifier.padding(start = 6.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .clickable { com.example.michi.data.repository.safeSpeakMichiTts(voice, reading, "entry-${shown.id}-${reading.hashCode()}", context) }
+                    .padding(4.dp).size(16.dp)
+            )
+        }
+    }
     var pickingLevel by androidx.compose.runtime.remember(shown.id) { androidx.compose.runtime.mutableStateOf(false) }
     // One window for both the entry and the sentence analysis: opening a second dialog window on top of the
     // first one blinked for a few frames, while changing what one window shows is immediate.
@@ -142,11 +173,8 @@ fun EntryInformationDialog(
                                           } else {
                                               groups.forEachIndexed { index, group ->
                                                   Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                      Text(
-                                                          if (groups.size > 1) "Reading ${index + 1}: ${group.reading}"
-                                                          else "Reading: ${group.reading}",
-                                                          fontWeight = FontWeight.SemiBold
-                                                      )
+                                                      ReadingLine(if (groups.size > 1) "Reading ${index + 1}: ${group.reading}"
+                                                          else "Reading: ${group.reading}", group.reading)
                                                       if (group.meanings.isEmpty()) {
                                                           Text("Meaning: —")
                                                       } else {

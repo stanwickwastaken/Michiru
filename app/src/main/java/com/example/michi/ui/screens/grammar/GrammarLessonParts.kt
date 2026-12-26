@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -62,7 +63,6 @@ import com.example.michi.data.repository.GrammarRepository
 import com.example.michi.data.repository.JapaneseReadingAnalyzer
 import com.example.michi.data.repository.TypicalExample
 import com.example.michi.translate.Text
-import com.example.michi.ui.components.PrimaryButton
 import com.example.michi.ui.components.SectionTitle
 import com.example.michi.ui.components.SubScreenHeader
 import com.example.michi.ui.components.srsLevelColor
@@ -313,13 +313,9 @@ internal fun GrammarLessonPage(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val best = repository.bestScore(point.id)
-                PrimaryButton(
-                    if (best >= 0) "Practice (best $best/5)" else "Practice",
-                    onPractice,
-                    modifier = Modifier.weight(1f),
-                    enabled = point.examples.isNotEmpty()
-                )
+                // Same shape as "Add to review", filled: the main thing to do here.
+                if (point.examples.isNotEmpty()) PillButton("Practice", Icons.Default.PlayArrow, onPractice, Modifier.weight(1f),
+                    fill = AppColors.Header, accent = Color.White)
                 val inList = srs in 1 until GrammarRepository.MAX_SRS
                 val mastered = srs >= GrammarRepository.MAX_SRS
                 com.example.michi.ui.tutorial.TutorialPlace("grammar.lesson")

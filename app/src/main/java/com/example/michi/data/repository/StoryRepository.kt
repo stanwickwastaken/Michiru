@@ -622,7 +622,7 @@ class StoryRepository(private val context: Context) {
         defaultSurface: String? = null,
         contextualOnly: Boolean = false
     ): StorySpEntry {
-        return StorySpEntry(
+        val entry = StorySpEntry(
             id = json.optNullableString("id") ?: json.optNullableString("custom_id"),
             text = json.optNullableString("text") ?: json.optNullableString("tesxt")
                 ?: json.optNullableString("surface") ?: json.optNullableString("source_text"),
@@ -639,6 +639,8 @@ class StoryRepository(private val context: Context) {
                 ((json.optNullableString("source_story_id") != null || json.optNullableString("story_id") != null || json.optNullableString("story_key") != null) &&
                     (json.optNullableString("sentence_id") != null || json.optNullableString("target_sentence_id") != null))
         )
+        val own = entry.text?.let { DictionaryExtra[it] } ?: return entry
+        return if (DictionaryExtra.isInflected(own, entry.reading, entry.meaningEn)) entry.copy(reading = own.reading, meaningEn = own.meaning) else entry
     }
 
     private fun locationKey(storyId: String, sentenceId: String, surface: String) =

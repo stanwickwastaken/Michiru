@@ -23,6 +23,18 @@ object ConjugationText {
         }
     }.getOrDefault(emptyMap()).also { table = it }
 
+    /** Some steps of these helper verbs name the word in romaji ("to Kuru") instead of giving its meaning. */
+    private val romajiLeft = mapOf(
+        "くる" to ("Kuru" to "come"), "いく" to ("Iku" to "go"), "おく" to ("Oku" to "put; do in advance"),
+        "みる" to ("Miru" to "see; try"), "かける" to ("Kakeru" to "hang; be about to"), "きく" to ("Kiku" to "listen; ask")
+    )
+
+    private fun inEnglish(base: String?, meaning: String): String {
+        val (romaji, english) = romajiLeft[base] ?: return meaning
+        val found = Regex("^(to )?$romaji\\b").find(meaning) ?: return meaning
+        return (if (found.value.startsWith("to ")) "to " else "") + english + meaning.substring(found.value.length)
+    }
+
     private val pastForm = Regex("(た|んだ|いだ)$")
     private val negativeForm = Regex("(ない|ません|なかった|ませんでした)$")
 
@@ -70,6 +82,8 @@ object ConjugationText {
      */
     @Composable
     fun step(baseWord: String?, first: String?, form: String, meaning: String, isFirst: Boolean): String {
+        @Suppress("NAME_SHADOWING") val meaning = inEnglish(baseWord, meaning)
+        @Suppress("NAME_SHADOWING") val first = first?.let { inEnglish(baseWord, it) }
         if (!TranslationService.isTranslating) return meaning
         val context = LocalContext.current
         val labels = remember(form, meaning, TranslationService.targetCode) {

@@ -23,6 +23,7 @@ class MichiApp : Application() {
         runCatching { deleteDatabase("com.google.android.datatransport.events") }
         com.example.michi.translate.TranslationService.init(this)
         com.example.michi.data.repository.Stats.init(this)
+        com.example.michi.data.repository.DictionaryExtra.init(this)
         com.example.michi.ui.tutorial.Tutorials.init(this)
         com.example.michi.ui.tutorial.WhatsNew.init(this)
         registerTranslationSources()
@@ -42,6 +43,7 @@ class MichiApp : Application() {
             step("analyzer") { com.example.michi.data.repository.JapaneseReadingAnalyzer.warmUp() }
             step("grammar") { grammarRepository.points }
             step("look-alike kanji") { kanjiLookalikeRepository.preload() }
+            step("extra words") { com.example.michi.data.repository.DictionaryExtra.preload() }
             step("expressions") { com.example.michi.data.repository.ExpressionRepository(this@MichiApp).lessons }
         }
 

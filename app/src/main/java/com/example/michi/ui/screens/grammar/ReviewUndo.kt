@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import com.example.michi.ui.theme.AppColors
 
 /** What one answer of a grammar or expression session changed: the lesson's level and due time, and the queue before it. */
-internal data class ReviewStep(val id: String, val srs: Int, val due: Long, val queue: ArrayList<String>) : java.io.Serializable
+internal data class ReviewStep(val id: String, val srs: Int, val due: Long, val queue: ArrayList<String>, val firstAgain: Boolean = false) : java.io.Serializable
 
 /**
  * Adds a step, keeping only the latest ones in long sessions: each holds the whole queue, and Android closes the app

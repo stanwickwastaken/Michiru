@@ -95,7 +95,7 @@ private enum class HayakanaPhase { SETUP, PLAYING, DONE }
  * Hayakana (早かな, "fast kana"): every chosen kana appears once, in random order; type its
  * romaji as fast as possible. A correct answer reads the kana aloud and throws the card away;
  * a wrong letter shakes the card red and clears the field. Tapping the card turns it over to show
- * the reading. Only runs without a slip or a turned card set a best time.
+ * the reading. Only runs without a turned card set a best time (typing slips are allowed: they cost time).
  */
 @Composable
 @Suppress("UNUSED_PARAMETER") // no back button here: the system back gesture leaves the screen
@@ -120,6 +120,7 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
     var input by remember { mutableStateOf("") }          // letters typed so far for the current card
     var turned by remember { mutableIntStateOf(-1) }      // index of the card turned over
     var slips by remember { mutableIntStateOf(0) }
+    var peeked by remember { mutableStateOf(false) }      // a card was turned over to see its reading
     var slipped by remember { mutableStateOf(setOf<String>()) }
     var startedAt by remember { mutableLongStateOf(0L) }
     var elapsed by remember { mutableLongStateOf(0L) }
@@ -163,7 +164,7 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
             .putStringSet("haya_variants", variants.map { it.name }.toSet())
             .apply()
         deck = KanaData.select(scripts, variants).shuffled()
-        index = 0; input = ""; turned = -1; slips = 0; slipped = emptySet(); newBest = false
+        index = 0; input = ""; turned = -1; slips = 0; slipped = emptySet(); peeked = false; newBest = false
         finishing = false; flying = emptyList(); flashWrong = 0
         startedAt = SystemClock.elapsedRealtime(); elapsed = 0L
         phase = HayakanaPhase.PLAYING
@@ -171,8 +172,8 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
 
     fun finish() {
         elapsed = SystemClock.elapsedRealtime() - startedAt
-        // Only a clean run (no slip, no card turned over) counts as a best time.
-        if (slips == 0 && slipped.isEmpty() && (best < 0 || elapsed < best)) {
+        // A run where a card was turned over does not count as a best time.
+        if (!peeked && (best < 0 || elapsed < best)) {
             prefs.edit().putLong(configKey, elapsed).apply()
             newBest = true
         }
@@ -256,7 +257,7 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                 Spacer(Modifier.height(24.dp))
                 val count = KanaData.select(scripts, variants).size
                 Text(
-                    if (best >= 0) "$count kana  ·  best ${formatTime(best)}" else "$count kana",
+                    if (best >= 0) "$count kana  ·  ${count * 60_000L / best.coerceAtLeast(1)} per minute  ·  best ${formatTime(best)}" else "$count kana",
                     color = GameDim,
                     fontSize = 14.sp
                 )
@@ -350,6 +351,7 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                                             if (turned == index) turned = -1
                                             else {
                                                 turned = index
+                                                peeked = true
                                                 slipped = slipped + current.id
                                             }
                                         },
@@ -416,7 +418,7 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                     Text(
                         when {
                             newBest -> "New best time!"
-                            slipped.isNotEmpty() -> "Only mistake-free runs count for the best time"
+                            peeked -> "Runs with a turned card do not count for the best time"
                             best >= 0 -> "Best: ${formatTime(best)}"
                             else -> ""
                         },

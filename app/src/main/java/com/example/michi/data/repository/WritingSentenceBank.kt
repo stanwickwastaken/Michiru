@@ -60,18 +60,30 @@ object WritingSentenceBank {
             .edit().putString(PREF_PRACTISED, next.toString()).apply()
     }
 
+    /** The sentences of [levels] that only use words the user studies, with how each fits. */
+    fun studied(context: Context, levels: List<String>, words: StudiedWords): List<Pair<PracticeSentence, StudiedWords.Fit>> =
+        levels.flatMap { levels(context)[it].orEmpty() }.map { it to words.fit(it.vocab) }.filter { it.second != StudiedWords.Fit.NO }
+
     /**
      * Up to [count] sentences of [levels], each on a different element: elements never practised come first,
      * in random order, then those practised longest ago. The session itself is shuffled.
+     * With [only] (see [studied]), from those sentences alone: the ones with ghosted words only once the others
+     * run out, and several on one element when there are not enough elements.
      */
-    fun pick(context: Context, levels: List<String>, count: Int): List<PracticeSentence> {
-        val all = levels(context)
-        val byElement = levels.flatMap { all[it].orEmpty() }.groupBy { it.element }
+    fun pick(context: Context, levels: List<String>, count: Int, only: List<Pair<PracticeSentence, StudiedWords.Fit>>? = null): List<PracticeSentence> {
         val recency = history(context).withIndex().associate { it.value to it.index }
-        return byElement.keys.shuffled()
-            .sortedBy { recency[it] ?: -1 }     // stable: the shuffle holds among the never practised
-            .take(count)
-            .map { byElement.getValue(it).random() }
-            .shuffled()
+        fun order(sentences: List<PracticeSentence>): List<PracticeSentence> {
+            val byElement = sentences.groupBy { it.element }.mapValues { it.value.shuffled() }
+            val elements = byElement.keys.shuffled().sortedBy { recency[it] ?: -1 }   // stable: the shuffle holds among the never practised
+            val rounds = byElement.values.maxOfOrNull { it.size } ?: 0
+            return (0 until rounds).flatMap { round -> elements.mapNotNull { byElement.getValue(it).getOrNull(round) } }
+        }
+        val picked = if (only == null) {
+            order(levels.flatMap { levels(context)[it].orEmpty() }).distinctBy { it.element }
+        } else {
+            order(only.filter { it.second == StudiedWords.Fit.YES }.map { it.first }) +
+                order(only.filter { it.second == StudiedWords.Fit.WITH_GHOST }.map { it.first })
+        }
+        return picked.take(count).shuffled()
     }
 }

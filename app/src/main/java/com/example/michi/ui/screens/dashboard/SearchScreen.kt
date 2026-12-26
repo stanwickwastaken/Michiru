@@ -213,10 +213,9 @@ fun SearchScreen(
                                         onToggleReview = if (pick != null) { { pick.onToggle(word) } } else {
                                             {
                                                 wordRepository.toggleReview(word.id)
-                                                results = results.map { current ->
-                                                    if (current.id == word.id) {
-                                                        current.copy(inReview = !current.inReview)
-                                                    } else current
+                                                // Read back: adding a new word also gives it its first level (and colour).
+                                                wordRepository.getWordById(word.id)?.let { updated ->
+                                                    results = results.map { if (it.id == updated.id) updated else it }
                                                 }
                                             }
                                         },
@@ -245,8 +244,8 @@ fun SearchScreen(
                                 onToggleReview = if (pick != null) { { pick.onToggle(word) } } else {
                                     {
                                         wordRepository.toggleReview(word.id)
-                                        spResults = spResults.map { current ->
-                                            if (current.id == word.id) current.copy(inReview = !current.inReview) else current
+                                        wordRepository.getWordById(word.id)?.let { updated ->
+                                            spResults = spResults.map { if (it.id == updated.id) updated else it }
                                         }
                                     }
                                 },

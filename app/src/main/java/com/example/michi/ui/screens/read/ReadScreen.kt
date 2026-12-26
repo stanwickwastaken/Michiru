@@ -1186,7 +1186,7 @@ private fun StoryReaderScreen(
                         ).then(if (sentence.id == story.sentences.firstOrNull()?.id) Modifier.tutorialTarget("reader.play") else Modifier),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                    StoryInlineControl(kind = when {
+                    ExactTouch { StoryInlineControl(kind = when {
                         loopRequest?.second == sentence.id -> "loop"
                         playingUtteranceId == sentence.id -> "pause"
                         else -> "play"
@@ -1212,7 +1212,7 @@ private fun StoryReaderScreen(
                             ?.let { com.example.michi.data.repository.SpeechColor(it.gender, it.tone, it.speaker, story.categoryName ?: story.title) }
                         partsOf(sentence)?.let { loopParts[sentence.id] = it } ?: loopParts.remove(sentence.id)
                         loopRequest = text to sentence.id
-                    })
+                    }) }
                     }
                 })
                 val meaningId = meaningControlId(sentence.id)
@@ -1229,7 +1229,7 @@ private fun StoryReaderScreen(
                         ).then(if (sentence.id == story.sentences.firstOrNull()?.id) Modifier.tutorialTarget("reader.translate") else Modifier),
                         contentAlignment = Alignment.Center
                     ) {
-                    StoryInlineControl(
+                    ExactTouch { StoryInlineControl(
                         kind = "meaning",
                         // In a voice zone the zone colour shows through, as behind the text and the play button.
                         backgroundColor = if (meaningHighlighted) Color.Transparent else null,
@@ -1247,7 +1247,7 @@ private fun StoryReaderScreen(
                             selectedMeaning = SelectedStoryMeaning(sentence, range?.start ?: 0)
                             showTitleMeaning = false
                         }
-                    })
+                    }) }
                     }
                 })
             }
@@ -2118,6 +2118,21 @@ private fun parseWordTag(value: String, story: ReadingStory): SelectedStoryWord?
 private fun playControlId(sentenceId: String) = "play_control_$sentenceId"
 private fun meaningControlId(sentenceId: String) = "meaning_control_$sentenceId"
 
+/**
+ * For a button inside running text: it answers only where it is. (Android otherwise widens a small button's touch
+ * area to 48 dp, which covered the first character of the sentence.)
+ */
+@Composable
+private fun ExactTouch(content: @Composable () -> Unit) {
+    val base = androidx.compose.ui.platform.LocalViewConfiguration.current
+    val exact = remember(base) {
+        object : androidx.compose.ui.platform.ViewConfiguration by base {
+            override val minimumTouchTargetSize: androidx.compose.ui.unit.DpSize get() = androidx.compose.ui.unit.DpSize.Zero
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides exact, content = content)
+}
+
 @Composable
 internal fun StoryInlineControl(
     kind: String,
@@ -2252,7 +2267,7 @@ private fun buildTitleAnnotatedString(
         val color = when {
             isSelected -> AppColors.HighlightText
             // On a dark title box (forest) the same colours, lightened so they stay readable.
-            shouldHighlight && wordRepository.isEntryInReview(annotation.entryId, annotation.spProposal?.id) -> if (onDark) Color(0xFFB9EFA2) else AppColors.InReviewGreen
+            shouldHighlight && wordRepository.isEntryInReview(annotation.entryId, annotation.spProposal?.id, annotation.spProposal?.text ?: annotation.matchedText ?: annotation.lemma) -> if (onDark) Color(0xFFB9EFA2) else AppColors.InReviewGreen
             shouldHighlight -> if (onDark) Color(0xFFAFD8FF) else AppColors.LinkBlue
             else -> if (onDark) Color(0xFFF2F8E6) else AppColors.Ink
         }
@@ -2331,7 +2346,7 @@ private fun buildStoryText(
             val jlptHighlight = !isName && highlightJlpt && annotation.contextVocab == true && allowedHighlightLevel
             val style = when {
                 chosen -> SpanStyle(color = AppColors.HighlightText, background = selection)
-                jlptHighlight && wordRepository.isEntryInReview(entryId, annotation.spProposal?.id) -> SpanStyle(color = AppColors.InReviewGreen)
+                jlptHighlight && wordRepository.isEntryInReview(entryId, annotation.spProposal?.id, annotation.spProposal?.text ?: annotation.matchedText ?: annotation.lemma) -> SpanStyle(color = AppColors.InReviewGreen)
                 jlptHighlight -> SpanStyle(color = AppColors.LinkBlue)
                 else -> SpanStyle()
             }
@@ -2627,6 +2642,8 @@ internal fun EntryInformationCard(
     onDoublePlay: (String) -> Unit = onPlay,
     onOpenDetails: () -> Unit = {}
 ) {
+    @Suppress("NAME_SHADOWING") val regularWord = regularWord
+        ?: wordRepository.keptVersion(spEntry?.text ?: annotation.matchedText ?: annotation.lemma ?: annotation.surface)
     val headword = regularWord?.text ?: spEntry?.text ?: annotation.matchedText ?: annotation.lemma ?: annotation.surface
     val allReadingGroups = regularWord?.readingMeanings.orEmpty()
     val contextReadingIndex =
