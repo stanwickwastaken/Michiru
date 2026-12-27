@@ -10,6 +10,18 @@ An Android app to learn Japanese: vocabulary and kanji reviews, kana practice, g
 - Download the APK from the [Releases](../../releases) page.
 - News and updates: [subscribe to the newsletter](https://stanwickpadidly.substack.com).
 
+## Help bring Michiru to Google Play
+
+Before Michiru can appear on Google Play, Google requires at least 12 testers to stay in a closed test for 14 days in a row. If you have an Android phone, you can help in a few minutes:
+
+1. [Join the tester group](https://groups.google.com/g/michiru-testers) with the Google account you use on the Play Store.
+2. [Accept the test invitation](https://play.google.com/apps/testing/com.stanwickpadidly.michiru) with the same account.
+3. [Install Michiru from Google Play](https://play.google.com/store/apps/details?id=com.stanwickpadidly.michiru). If it says "Item not found", try again later.
+
+Then stay in the test for at least 14 days and use the app when you like. Feedback is very welcome.
+
+If you already have the app from GitHub, first save your data to a file (in the app's settings), uninstall it, install it from Google Play and load your file.
+
 ## Screenshots
 
 <picture>
