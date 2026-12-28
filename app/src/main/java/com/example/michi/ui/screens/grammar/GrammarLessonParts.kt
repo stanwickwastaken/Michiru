@@ -1,5 +1,6 @@
 package com.example.michi.ui.screens.grammar
 
+import androidx.compose.ui.layout.layout
 import com.example.michi.ui.tutorial.tutorialTarget
 import android.graphics.Paint
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -152,6 +153,8 @@ internal fun LessonText(
     reading: String? = null,   // checked kana of the whole text; the analyser is used without it
     textAlign: androidx.compose.ui.text.style.TextAlign? = null
 ) {
+    // The app's Text does this too, but the text is drawn here with Material's own (see below).
+    @Suppress("NAME_SHADOWING") val text = remember(text) { com.example.michi.translate.joinedBlanks(text) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val shown = layout?.layoutInput?.text?.text.orEmpty()
     val readings by produceState(emptyList<Ruby>() to "", shown, furigana, reading, text.text) {
@@ -218,23 +221,34 @@ private fun marked(text: String, part: String, ignoreCase: Boolean = false) = bu
     val start = if (part.isEmpty()) -1 else text.indexOf(part, ignoreCase = ignoreCase)
     if (start < 0) { append(text); return@buildAnnotatedString }
     append(text.substring(0, start))
-    withStyle(SpanStyle(color = LessonTint, fontWeight = FontWeight.Bold)) { append(text.substring(start, start + part.length)) }
+    withStyle(SpanStyle(color = AppColors.StudiedPart, fontWeight = FontWeight.Bold)) { append(text.substring(start, start + part.length)) }
     append(text.substring(start + part.length))
 }
+
+/** Title of a group of sentences: clearly nearer to them (each keeps some room above it for its readings) than to what is above. */
+@Composable
+private fun SentencesTitle(text: String) = Text(text.uppercase(), Modifier.padding(start = 4.dp, top = 18.dp),
+    color = AppColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
 
 @Composable
 private fun Divider() = Box(Modifier.fillMaxWidth().height(1.dp).background(AppColors.CardBorder))
 
 @Composable
-private fun SentenceRow(ja: AnnotatedString, en: String, note: String, furigana: Boolean, onPlay: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun SentenceRow(ja: AnnotatedString, en: String, note: String, furigana: Boolean, target: String = "", speak: (String) -> Unit, english: @Composable () -> Unit = { Text(en, fontSize = 14.sp, color = AppColors.TextSecondary) }) {
+    val onPlay = { speak(ja.text) }
+    AnalysedSentence(ja.text, en, target, furigana, Modifier.trimTop(if (furigana) 0.dp else 8.dp).padding(bottom = 6.dp), speak, plain = { Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             LessonText(ja, furigana, 17f)
-            Text(en, fontSize = 14.sp, color = AppColors.TextSecondary)
+            english()
             if (note.isNotBlank()) LessonText(note, furigana, 13f, LessonTint)
         }
         Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play"), tint = AppColors.TextSecondary,
             modifier = Modifier.padding(start = 8.dp).size(22.dp))
+    } }) {
+        Column(Modifier.padding(start = 44.dp)) {
+            english()
+            if (note.isNotBlank()) LessonText(note, furigana, 13f, LessonTint)
+        }
     }
 }
 
@@ -250,6 +264,13 @@ internal fun FuriganaButton(on: Boolean, onToggle: () -> Unit) {
             .padding(horizontal = 10.dp, vertical = 7.dp)
     )
 }
+
+/** Takes [amount] off the empty room at the top of the element. */
+private fun Modifier.trimTop(amount: androidx.compose.ui.unit.Dp): Modifier = this.then(Modifier.layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val cut = amount.roundToPx().coerceAtMost(placeable.height)
+    layout(placeable.width, placeable.height - cut) { placeable.place(0, -cut) }
+})
 
 /** The lesson itself: one full-width page, no nested boxes. */
 @Composable
@@ -293,7 +314,7 @@ internal fun GrammarLessonPage(
                 if (typical != null) {
                     val shape = RoundedCornerShape(8.dp)
                     Box(Modifier.padding(top = 8.dp).fillMaxWidth().background(AppColors.Surface2, shape).padding(horizontal = 10.dp)) {
-                        Box(Modifier.tutorialTarget("lesson.example")) { SentenceTypical(typical, furigana) { speak(typical.ja) } }
+                        Box(Modifier.tutorialTarget("lesson.example")) { SentenceTypical(typical, furigana, speak) }
                     }
                 }
             }
@@ -336,17 +357,17 @@ internal fun GrammarLessonPage(
                 )
             }
             if (point.examples.isNotEmpty()) Column {
-                SectionTitle("Examples")
+                SentencesTitle("Examples")
                 point.examples.forEachIndexed { i, example ->
                     if (i > 0) Divider()
-                    SentenceRow(marked(example.ja, example.target), example.en, "", furigana) { speak(example.ja) }
+                    SentenceRow(marked(example.ja, example.target), example.en, "", furigana, example.target, speak, english = { GrammarEnglish(example, 14f) })
                 }
             }
             if (point.particularCases.isNotEmpty()) Column {
-                SectionTitle("Particular cases")
+                SentencesTitle("Particular cases")
                 point.particularCases.forEachIndexed { i, case ->
                     if (i > 0) Divider()
-                    SentenceRow(AnnotatedString(case.ja), case.en, case.note, furigana) { speak(case.ja) }
+                    SentenceRow(AnnotatedString(case.ja), case.en, case.note, furigana, speak = speak)
                 }
             }
         }
@@ -354,13 +375,13 @@ internal fun GrammarLessonPage(
 }
 
 @Composable
-private fun SentenceTypical(typical: TypicalExample, furigana: Boolean, onPlay: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun SentenceTypical(typical: TypicalExample, furigana: Boolean, speak: (String) -> Unit) {
+    val english = @Composable { MarkedEnglish(typical.en, 14f) { listOf(typical.boldEn).filter { it.isNotBlank() } } }
+    AnalysedSentence(typical.ja, typical.en, typical.boldJa, furigana, Modifier.padding(bottom = 6.dp), speak, plain = { Row(Modifier.fillMaxWidth().clickable { speak(typical.ja) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             LessonText(marked(typical.ja, typical.boldJa), furigana, 19f)
-            // The English stays plain: only the Japanese shows the grammar point in colour.
-            Text(typical.en, fontSize = 14.sp, color = AppColors.TextSecondary)
+            english()
         }
         Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play"), tint = LessonTint, modifier = Modifier.padding(start = 8.dp).size(22.dp))
-    }
+    } }) { Box(Modifier.padding(start = 44.dp)) { english() } }
 }

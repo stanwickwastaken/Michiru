@@ -166,12 +166,25 @@ fun GrammarReviewScreen(
         ExpressionReviewScreen(mode.removePrefix("exp-"), ids, onBack, onOpenExpression)
         return
     }
+    com.example.michi.ui.components.ScreenGlow { GrammarReviewSession(repository, mode, ids, onBack, onOpenLesson) }
+}
+
+@Composable
+private fun GrammarReviewSession(
+    repository: GrammarRepository,
+    mode: String,
+    ids: List<String>,
+    onBack: () -> Unit,
+    onOpenLesson: (String) -> Unit
+) {
     val total = remember(ids) { ids.size }
     var queue by rememberSaveable(ids) { mutableStateOf(ArrayList(ids)) }
     var shown by rememberSaveable(ids) { mutableStateOf(false) }   // answered: the lesson and the ratings are visible
     var step by rememberSaveable(ids) { mutableIntStateOf(0) }     // one per question, so each starts clean
     // The keyboard does not open by itself; once the user has opened it, the next questions do.
     var typing by rememberSaveable(ids) { mutableStateOf(false) }
+    // Draws the example sentence of the question on screen; it stays the same when going back to it.
+    var pick by rememberSaveable(ids) { mutableIntStateOf(kotlin.random.Random.nextInt(1_000_000)) }
     var version by remember { mutableIntStateOf(0) }   // refreshes the list/mastered state of the card
     val context = LocalContext.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
@@ -188,19 +201,22 @@ fun GrammarReviewScreen(
     var missed by rememberSaveable(ids) { mutableStateOf(ArrayList<String>()) }
     fun record(id: String, firstAgain: Boolean = false) {
         val (level, due) = repository.schedulingOf(id)
-        history = history.plusStep(ReviewStep(id, level, due, queue, firstAgain))
+        history = history.plusStep(ReviewStep(id, level, due, queue, firstAgain, pick))
     }
     fun undo() {
-        val last = history.lastOrNull() ?: run { shown = false; step++; return }
+        // From the answer: back to its own question first, then to the one before.
+        if (shown && point?.examples?.isNotEmpty() == true) { shown = false; step++; return }
+        val last = history.lastOrNull() ?: return
         repository.restoreScheduling(last.id, last.srs, last.due)
         history = ArrayList(history.dropLast(1))
         if (last.firstAgain) missed = ArrayList(missed - last.id)
-        queue = last.queue; shown = false; step++
+        queue = last.queue; pick = last.pick; shown = false; step++
     }
     // Same furigana choice as the grammar lessons.
     val prefs = remember { context.getSharedPreferences("michi_grammar", android.content.Context.MODE_PRIVATE) }
     var furigana by remember { mutableStateOf(prefs.getBoolean("lesson_furigana", false)) }
     fun speak(text: String) = safeSpeakMichiTts(tts, text, "grammar-review-${text.hashCode()}", context)
+    androidx.activity.compose.BackHandler(enabled = shown && point?.examples?.isNotEmpty() == true) { undo() }
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         SubScreenHeader(if (mode == "due") "Grammar review" else "Grammar cram", onBack) {
             if (history.isNotEmpty() || (shown && point != null && point.examples.isNotEmpty())) UndoAnswerButton(::undo)
@@ -219,12 +235,12 @@ fun GrammarReviewScreen(
             val rest = ArrayList(queue.drop(1))
             val at = kotlin.math.ceil(rest.size * 0.7).toInt().coerceIn(0, rest.size)   // back after 70% of the rest
             rest.add(at, point.id)
-            queue = rest; shown = false; step++
+            queue = rest; pick = kotlin.random.Random.nextInt(1_000_000); shown = false; step++
         }
-        fun next() { queue = ArrayList(queue.drop(1)); shown = false; step++ }
+        fun next() { queue = ArrayList(queue.drop(1)); pick = kotlin.random.Random.nextInt(1_000_000); shown = false; step++ }
         key(step) {
             // Another sentence of the lesson each time it comes up.
-            val exampleIndex = rememberSaveable { if (point.examples.isEmpty()) -1 else point.examples.indices.random() }
+            val exampleIndex = rememberSaveable { if (point.examples.isEmpty()) -1 else pick % point.examples.size }
             val example = point.examples.getOrNull(exampleIndex)
             val lesson: @Composable ColumnScope.() -> Unit = {
                 MichiCard(Modifier.fillMaxWidth()) {
@@ -241,9 +257,7 @@ fun GrammarReviewScreen(
                 }
             }
             // The pattern holds the answer: it shows once answered (or when there is no sentence to complete).
-            if (shown || example == null) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                LessonText(point.shownPattern, furigana, 20f, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, translate = false)
-            }
+            if (shown || example == null) SolvedPattern(point, furigana)
             if (example != null) {
                 GrammarCloze(
                     repository = repository,
@@ -253,8 +267,9 @@ fun GrammarReviewScreen(
                     onSolved = { shown = true },
                     furigana = furigana,
                     autoFocus = typing,
-                    onTyping = { typing = true }
-                ) { solved -> if (solved && mode == "due") lesson() }
+                    onTyping = { typing = true },
+                    optionSeed = pick
+                ) { }
             } else {
                 // A lesson without sentences: just recall it.
                 LaunchedEffect(Unit) { shown = true }
@@ -314,6 +329,22 @@ fun GrammarReviewScreen(
             }
         }
         }
+    }
+}
+
+/** The lesson an answered sentence belongs to: its pattern on a soft band, the meaning under it. */
+@Composable
+private fun SolvedPattern(point: com.example.michi.data.repository.GrammarPoint, furigana: Boolean) {
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(shape)
+            .background(AppColors.GrammarAccent.copy(alpha = 0.10f)).padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        LessonText(point.shownPattern, furigana, 17f, color = AppColors.GrammarAccent, fontWeight = FontWeight.SemiBold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, translate = false)
+        Text(point.meaning, fontSize = 13.sp, color = AppColors.TextSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 2.dp))
     }
 }
 

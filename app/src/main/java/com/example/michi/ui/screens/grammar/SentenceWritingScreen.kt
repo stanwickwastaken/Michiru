@@ -110,7 +110,8 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val addedCount = remember(version) { practice.added().size }
         val mineCount = remember(version) { practice.saved().size }
-        SegmentedTabs(listOf("New sentences", "Added ($addedCount)", "My list ($mineCount)"), tab, { tab = it; writePrefs.edit().putInt("write_tab_v2", it).apply() })
+        val tabs = listOf("New sentences", "Added ($addedCount)", "My list ($mineCount)")
+        SegmentedTabs(tabs, tab, { tab = it; writePrefs.edit().putInt("write_tab_v2", it).apply() })
         val countRow: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 10.dp)) {
                 Text("Sentences", color = AppColors.TextPrimary, modifier = Modifier.weight(1f))
@@ -296,9 +297,15 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
     }
     val prefs = remember { context.getSharedPreferences("michi_sentence_practice", android.content.Context.MODE_PRIVATE) }
     var furigana by remember { mutableStateOf(prefs.getBoolean("write_furigana", false)) }
-    // Back leaves the practice for the menu of the sentences.
-    BackHandler(onBack = onExit)
     val sentence = sentences[index]
+    // The answer is hidden again, what was written kept; the try taken back is not counted.
+    fun backToQuestion() {
+        before.remove(index)?.let(practice::restoreScore)
+        checked = false
+        tts?.stop()
+    }
+    // Back returns from the answer to its question, then leaves the practice for the menu of the sentences.
+    BackHandler { if (checked) backToQuestion() else onExit() }
     val wordings by produceState<List<Wording>?>(null, index) {
         value = null
         value = withContext(Dispatchers.Default) { AlternateWordings.of(sentence.ja) }
@@ -362,10 +369,7 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${index + 1}/${sentences.size}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
             if (index > 0 || checked) UndoAnswerButton {
-                // What is taken back is not counted as a try. On the first sentence there is none to return to:
-                // its answer is hidden again.
-                before.remove(index)?.let(practice::restoreScore)
-                if (index == 0) checked = false
+                if (checked) backToQuestion()
                 else {
                     index--
                     before.remove(index)?.let(practice::restoreScore)
@@ -413,6 +417,7 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
             if (!checked) {
                 Button(onClick = {
                     checked = true
+                    if (com.example.michi.data.repository.readsAnswersAloud(context)) safeSpeakMichiTts(tts, sentence.ja, "write-${sentence.ja.hashCode()}", context)
                     WritingSentenceBank.practised(context, sentence.element)
                     practice.find(sentence.ja)?.let { before[index] = it; practice.record(sentence.ja, accepted) }
                 },

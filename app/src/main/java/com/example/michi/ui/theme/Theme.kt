@@ -26,17 +26,19 @@ fun MichiTheme(content: @Composable () -> Unit) {
     ThemeState.systemDark = systemDark
 
     val p = ThemeState.palette
-    // The navigation bar is one opaque cream colour on every screen (also drawn here, as newer Android ignores the window's bar colour).
+    // The navigation bar is one opaque cream colour on every screen (also drawn here, as newer Android ignores the window's bar colour),
+    // or transparent when chosen in the settings.
+    val transparentBar = ThemeState.navBarTransparent
     val view = androidx.compose.ui.platform.LocalView.current
     SideEffect {
         val window = (view.context as? android.app.Activity)?.window
         if (window != null) {
             @Suppress("DEPRECATION")
-            window.navigationBarColor = NAV_BAR_COLOR.toArgb()
+            window.navigationBarColor = if (transparentBar) android.graphics.Color.TRANSPARENT else NAV_BAR_COLOR.toArgb()
             if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(p.backdropBottom.toArgb()))
-            // The bar is light in both modes: dark buttons.
-            androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = true   // dark buttons on the light bar (light in both modes)
+            // The cream bar is light in both modes: dark buttons. A transparent one follows what is under it.
+            androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !transparentBar || !p.dark
         }
     }
     val colorScheme = if (p.dark) {
@@ -86,7 +88,7 @@ fun MichiTheme(content: @Composable () -> Unit) {
         ) {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                 content()
-                androidx.compose.foundation.layout.Box(
+                if (!transparentBar) androidx.compose.foundation.layout.Box(
                     androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth()
                         .windowInsetsBottomHeight(androidx.compose.foundation.layout.WindowInsets.navigationBars)
                         .background(NAV_BAR_COLOR)

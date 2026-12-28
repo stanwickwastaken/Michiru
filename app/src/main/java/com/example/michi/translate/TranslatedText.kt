@@ -98,10 +98,27 @@ fun Text(
             }
         }
     }
-    MaterialText(text = shown, modifier = effModifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
+    MaterialText(text = joinedBlanks(shown), modifier = effModifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
         fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration,
         textAlign = textAlign, lineHeight = lineHeight, overflow = if (effSoftWrap == softWrap) overflow else TextOverflow.Clip, softWrap = effSoftWrap, maxLines = effMaxLines,
         minLines = minLines, onTextLayout = onTextLayout, style = style)
+}
+
+private val blank = Regex("_{2,}")
+
+/**
+ * A blank ("not as ___ as") as one line: a row of _ leaves gaps between the characters, underlined spaces do not. One
+ * space (as wide as a digit, never broken over two lines) for each _, so positions in the text stay the same.
+ */
+private fun joinedBlanks(text: String): AnnotatedString = joinedBlanks(AnnotatedString(text))
+
+/** The same for text that has colours or bold of its own, which stay where they are. */
+fun joinedBlanks(text: AnnotatedString): AnnotatedString {
+    if ("__" !in text.text) return text
+    val line = blank.findAll(text.text).map {
+        AnnotatedString.Range(androidx.compose.ui.text.SpanStyle(textDecoration = TextDecoration.Underline), it.range.first, it.range.last + 1)
+    }.toList()
+    return AnnotatedString(text.text.replace(blank) { "\u2007".repeat(it.value.length) }, text.spanStyles + line, text.paragraphStyles)
 }
 
 /** Measures the text at its natural width, then scales it horizontally to [target] px (same height). */

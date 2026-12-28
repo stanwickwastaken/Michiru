@@ -55,7 +55,9 @@ data class CramHistory(
     val completed: Boolean,
     val priorityOrder: List<String>,
     /** The word as it was before a ghost or removal took it out of the run. */
-    val restore: MichiWord? = null
+    val restore: MichiWord? = null,
+    /** The words failed in the last review as they were, when "Move to end" took this one out of them. */
+    val lastFailed: List<String>? = null
 )
 
 /** What to put back when the last ghosted / mastered review action is undone. */
@@ -123,7 +125,7 @@ fun CramReviewScreen(
     var queue by session.queue
     var answerShown by session.answerShown
     // Replaying the reviews tutorial: the card opens with its answer and example sentences shown.
-    LaunchedEffect(Unit) { if (com.example.michi.ui.tutorial.Tutorials.replayPending("review")) answerShown = true }
+    LaunchedEffect(Unit) { if (com.example.michi.ui.tutorial.Tutorials.let { it.replayPending("review") || it.replayPending("analysis") }) answerShown = true }
     var sentenceAnalysisOpen by session.sentenceAnalysisOpen
     var exampleDisplaySession by session.exampleDisplaySession
     var completed by session.completed
@@ -164,7 +166,7 @@ fun CramReviewScreen(
     LaunchedEffect(exampleLoopRequest) {
         val request = exampleLoopRequest ?: return@LaunchedEffect
         val repeatDelay = context.getSharedPreferences("michi_tts", android.content.Context.MODE_PRIVATE)
-            .getInt("repeat_delay_ms", 1000).coerceIn(0, 10000).toLong()
+            .getInt("repeat_delay_ms", 0).coerceAtLeast(0).toLong()
         while (exampleLoopRequest == request) {
             completedExampleId = null
             activeExampleId = request.second
@@ -268,6 +270,8 @@ fun CramReviewScreen(
     }
 
     fun undoLastAction() {
+        // From the answer: back to its own question first, then to the card before.
+        if (answerShown && !answerAtOnce) { answerShown = false; return }
         val previous = history.removeLastOrNull() ?: run { answerShown = answerAtOnce; return }
         queue = previous.queue
         answerShown = answerAtOnce
@@ -281,6 +285,7 @@ fun CramReviewScreen(
             }
         } else wordRepository.restoreCramPriorityOrder(previous.priorityOrder)
         previous.restore?.let(wordRepository::restoreWordState)
+        previous.lastFailed?.let(wordRepository::setLastReviewFailedIds)
     }
 
     // Success consumes one repetition; Again puts the card back after 70% of the cards still waiting.
@@ -472,7 +477,9 @@ fun CramReviewScreen(
                         val id = currentId
                         if (id != null) {
                             saveHistory()
+                            history[history.lastIndex] = history.last().copy(lastFailed = wordRepository.getLastReviewFailedIds())
                             wordRepository.moveCramWordToEnd(id)
+                            wordRepository.removeFromLastReviewFailed(id)
                             queue = queue.filter { it != id }
                             completed = queue.isEmpty()
                             answerShown = false

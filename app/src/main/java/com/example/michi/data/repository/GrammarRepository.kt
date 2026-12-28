@@ -7,6 +7,16 @@ import org.json.JSONObject
 
 data class GrammarExample(val ja: String, val en: String, val target: String, val distractors: List<String>)
 
+/**
+ * Another valid answer for the blank of an example (assets/grammar_answers.json). [kind]: OK = counted right (a contraction or
+ * variant of the same form); P / K / F = right but polite / casual / formal instead of what is expected; N = another
+ * construction, [hint] being a piece of the expected one.
+ */
+class OtherAnswer(val kind: String, val text: String, val reading: String, val hint: String)
+
+/** The register expected in an example ("polite", "casual", "formal") and its other valid answers. */
+class AnswerGuide(val register: String, val others: List<OtherAnswer>)
+
 /** The very simple example shown with the lesson summary; the bold parts mark the grammar. */
 data class TypicalExample(val ja: String, val en: String, val boldJa: String, val boldEn: String)
 
@@ -167,6 +177,20 @@ class GrammarRepository(private val context: Context) {
         runCatching {
             val o = JSONObject(context.assets.open("grammar_verb_hints.json").bufferedReader().use { it.readText() })
             o.keys().asSequence().associateWith(o::getString)
+        }.getOrDefault(emptyMap())
+    }
+
+    /** What is known of [example]'s blank besides its answer, or null. */
+    fun answerGuide(example: GrammarExample): AnswerGuide? = answerGuides["${example.ja}|${example.target}"]
+
+    private val answerGuides: Map<String, AnswerGuide> by lazy {
+        runCatching {
+            val o = JSONObject(context.assets.open("grammar_answers.json").bufferedReader().use { it.readText() })
+            o.keys().asSequence().associateWith { key ->
+                // [register, kind, text, reading, hint, kind, text, reading, hint...]
+                val a = o.getJSONArray(key)
+                AnswerGuide(a.getString(0), (1 until a.length() step 4).map { OtherAnswer(a.getString(it), a.getString(it + 1), a.getString(it + 2), a.getString(it + 3)) })
+            }
         }.getOrDefault(emptyMap())
     }
 

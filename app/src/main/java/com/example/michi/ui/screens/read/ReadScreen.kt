@@ -723,7 +723,7 @@ private fun StoryReaderScreen(
     LaunchedEffect(loopRequest) {
         val request = loopRequest ?: return@LaunchedEffect
         val delayMs = context.getSharedPreferences("michi_tts", Context.MODE_PRIVATE)
-            .getInt("repeat_delay_ms", 1000).coerceIn(0, 10000).toLong()
+            .getInt("repeat_delay_ms", 0).coerceAtLeast(0).toLong()
         while (loopRequest == request) {
             completedUtteranceId = null
             val parts = loopParts[request.second]
@@ -1795,7 +1795,7 @@ private fun StoryReaderScreen(
                                                 popupOffsetPx = (textOriginInRoot.y - storyBoxOriginInRoot.y).toInt() + bounds.bottom.toInt() + with(density) { 8.dp.roundToPx() }
                                                 selectedWord = data.copy(globalStart = annotationTag.start, globalEnd = annotationTag.end)
                                                 if (storySettingsPrefs.getBoolean("auto_read_entries", false)) {
-                                                    safeSpeakMichiTts(ttsEngine, regular?.text ?: sp?.text ?: data.annotation.surface, "story-entry-${story.id}-${data.sentence.id}", context)
+                                                    safeSpeakMichiTts(ttsEngine, com.example.michi.data.repository.SpokenForm.of(data.annotation), "story-entry-${story.id}-${data.sentence.id}", context)
                                                 }
                                                 selectedMeaning = null
                                                 showTitleMeaning = false
@@ -2647,7 +2647,7 @@ internal fun EntryInformationCard(
     val headword = regularWord?.text ?: spEntry?.text ?: annotation.matchedText ?: annotation.lemma ?: annotation.surface
     val allReadingGroups = regularWord?.readingMeanings.orEmpty()
     val contextReadingIndex =
-        (annotation.dictionaryReadingIndex - 1).coerceIn(0, (allReadingGroups.size - 1).coerceAtLeast(0))
+        com.example.michi.data.repository.SpokenForm.readingIndex(allReadingGroups.map { it.reading }, annotation.contextualReading, annotation.dictionaryReadingIndex - 1)
     // With "show only one reading" the entry keeps just the reading used in this sentence.
     val readingGroups = if (com.example.michi.ui.components.singleReadingSetting())
         allReadingGroups.drop(contextReadingIndex).take(1) else allReadingGroups
@@ -2666,9 +2666,11 @@ internal fun EntryInformationCard(
         regularWord?.meaningEn ?: spEntry?.meaningEn ?: annotation.meaningEn ?: "Meaning unavailable"
     }
     val useContext = useContextGlosses && !browsingOtherReading
-    val reading = if (useContext) annotation.contextualReading?.takeIf { it.isNotBlank() } ?: dictionaryReading else dictionaryReading
+    val reading = if (useContext) com.example.michi.data.repository.SpokenForm.readingAsWritten(annotation) ?: annotation.contextualReading?.takeIf { it.isNotBlank() } ?: dictionaryReading else dictionaryReading
     val meaning = if (useContext) annotation.contextualMeaningEn?.takeIf { it.isNotBlank() } ?: dictionaryMeaning else dictionaryMeaning
-    val ttsReading = dictionaryReading?.takeIf { it.isNotBlank() } ?: headword
+    // Said as it stands in the sentence; another reading of the entry, picked with the arrow, is said in its dictionary form.
+    val ttsReading = if (!browsingOtherReading) com.example.michi.data.repository.SpokenForm.of(annotation)
+        else dictionaryReading?.takeIf { it.isNotBlank() } ?: headword
     val kind = when (regularWord?.kind) {
         MichiWordKind.VOCAB -> "Vocabulary"
         MichiWordKind.KANJI -> "Kanji"

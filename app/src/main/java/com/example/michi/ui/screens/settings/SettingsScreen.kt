@@ -227,9 +227,9 @@ fun SettingsScreen(
     var selectedTts by remember { mutableStateOf(ttsPrefs.getString(TTS_STYLE_KEY, "default") ?: "default") }
     var selectedVoice by remember { mutableStateOf(ttsPrefs.getString(PREF_VOICE_NAME, "") ?: "") }
     var speechSpeed by remember { mutableStateOf(ttsPrefs.getFloat("speech_speed", 1.0f).coerceIn(0.25f, 2.0f)) }
-    var repeatDelayMs by remember { mutableStateOf(ttsPrefs.getInt("repeat_delay_ms", 1000).coerceIn(0, 10000)) }
+    var repeatDelayMs by remember { mutableStateOf(ttsPrefs.getInt("repeat_delay_ms", 0).coerceAtLeast(0)) }
     var repeatDelaySecondsText by remember {
-        mutableStateOf(String.format(java.util.Locale.ROOT, "%.2f", repeatDelayMs / 1000f).trimEnd('0').trimEnd('.'))
+        mutableStateOf(String.format(java.util.Locale.ROOT, "%.2f", repeatDelayMs / 1000.0).trimEnd('0').trimEnd('.'))
     }
     LaunchedEffect(Unit) { ttsPrefs.edit().remove("gender").apply() }
     var pendingBackup by remember { mutableStateOf<JSONObject?>(null) }
@@ -350,7 +350,11 @@ fun SettingsScreen(
     var pendingKoi by remember { mutableStateOf<Int?>(null) }   // a koi picked while the user's own picture is set: confirm first
     var revealed by remember { mutableStateOf(focusSection == null || knownTop != null) }
     Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
-        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = {}, onSearchClick = onSearchClick)
+        // The gear leads to the top of the main settings, from a page of theirs as from further down.
+        val mainSettings = com.example.michi.navigation.LocalTopBarActions.current?.settings
+        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = {
+            if (ttsPage) mainSettings?.invoke() else backupScope.launch { settingsScroll.scrollTo(0) }
+        }, onSearchClick = onSearchClick)
         Column(
             modifier = Modifier.fillMaxSize().weight(1f).alpha(if (revealed) 1f else 0f).verticalScroll(settingsScroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -578,7 +582,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.weight(1f).padding(end = 12.dp)) {
-                    SettingLabel("Repeat delay", "Pause between repeats when a sentence loops (0–10 s).")
+                    SettingLabel("Repeat delay", "Pause between repeats when a sentence loops.")
                 }
                 OutlinedTextField(
                     value = repeatDelaySecondsText,
@@ -588,16 +592,17 @@ fun SettingsScreen(
                             raw.forEach { character ->
                                 when {
                                     character.isDigit() -> append(character)
-                                    character == '.' && !decimalSeen -> {
-                                        append(character)
+                                    // The decimal key of many keyboards is a comma.
+                                    (character == '.' || character == ',') && !decimalSeen -> {
+                                        append('.')
                                         decimalSeen = true
                                     }
                                 }
                             }
-                        }.take(5)
+                        }.take(10)
                         repeatDelaySecondsText = filtered
-                        filtered.toFloatOrNull()?.takeIf { it in 0f..10f }?.let { seconds ->
-                            repeatDelayMs = (seconds * 1000f).toInt()
+                        filtered.toDoubleOrNull()?.let { seconds ->
+                            repeatDelayMs = (seconds * 1000.0).toInt()   // as long as wanted (a number too big becomes the largest there is)
                             ttsPrefs.edit().putInt("repeat_delay_ms", repeatDelayMs).apply()
                         }
                     },
@@ -608,8 +613,23 @@ fun SettingsScreen(
                 )
             }
 
+            var expressive by remember { mutableStateOf(ttsPrefs.getBoolean("expressive", true)) }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text("Expressive intonation", color = AppColors.TextPrimary)
+                    Text("Questions, exclamations and the mood of a story's dialogue can be heard in the voice.",
+                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+                com.example.michi.ui.components.MichiSwitch(checked = expressive, onCheckedChange = {
+                    expressive = it; ttsPrefs.edit().putBoolean("expressive", it).apply()
+                    // A question and an excited exclamation, so the difference between on and off can be heard.
+                    demoTts?.let { engine ->
+                        safeSpeakMichiTts(engine, "本当ですか？すごいですね！", "michi-expressive-demo", context,
+                            com.example.michi.data.repository.SpeechColor(null, "excited"))
+                    }
+                })
+            }
             var dialogueVoices by remember { mutableStateOf(ttsPrefs.getBoolean("dialogue_voices", false)) }
-            var expressive by remember { mutableStateOf(ttsPrefs.getBoolean("expressive", false)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
                     Text("Different voices for dialogue", color = AppColors.TextPrimary)
@@ -653,21 +673,6 @@ fun SettingsScreen(
                 roleRow("unknown", "Unknown speakers", cells, describe = true)
                 Text("Tap a voice to hear it. Narration keeps your normal voice.", color = AppColors.TextSecondary, fontSize = 12.sp)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text("Expressive intonation", color = AppColors.TextPrimary)
-                    Text("Questions, exclamations and the mood of a story's dialogue can be heard in the voice.",
-                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                }
-                com.example.michi.ui.components.MichiSwitch(checked = expressive, onCheckedChange = {
-                    expressive = it; ttsPrefs.edit().putBoolean("expressive", it).apply()
-                    // A question and an excited exclamation, so the difference between on and off can be heard.
-                    demoTts?.let { engine ->
-                        safeSpeakMichiTts(engine, "本当ですか？すごいですね！", "michi-expressive-demo", context,
-                            com.example.michi.data.repository.SpeechColor(null, "excited"))
-                    }
-                })
-            }
             var characterEffects by remember { mutableStateOf(ttsPrefs.getBoolean("character_effects", false)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
@@ -681,8 +686,65 @@ fun SettingsScreen(
             }
 
             }
+            SettingsSection("What is read aloud") {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Read the word aloud", color = AppColors.TextPrimary)
+                    Text("In reviews and cram, the word is read aloud when its answer shows.",
+                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+                com.example.michi.ui.components.MichiSwitch(checked = speakAnswer, onCheckedChange = {
+                    speakAnswer = it
+                    reviewPrefs.edit().putBoolean("speak_answer", it).apply()
+                })
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Read grammar and expressions aloud", color = AppColors.TextPrimary)
+                    Text("In reviews, cram and practice, the sentence or expression is read aloud when its answer shows.",
+                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+                var speakGrammar by remember { mutableStateOf(com.example.michi.data.repository.readsAnswersAloud(context)) }
+                com.example.michi.ui.components.MichiSwitch(checked = speakGrammar, onCheckedChange = {
+                    speakGrammar = it
+                    reviewPrefs.edit().putBoolean("speak_grammar", it).apply()
+                })
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Read tapped words in reviews", color = AppColors.TextPrimary)
+                    Text("In reviews and cram, a word tapped in a sentence is read aloud.",
+                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+                var readTapped by remember { mutableStateOf(reviewPrefs.getBoolean("auto_read_entries", false)) }
+                com.example.michi.ui.components.MichiSwitch(checked = readTapped, onCheckedChange = {
+                    readTapped = it
+                    reviewPrefs.edit().putBoolean("auto_read_entries", it).apply()
+                })
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Read tapped words in stories", color = AppColors.TextPrimary)
+                    Text("A word tapped in a story is read aloud.", color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                }
+                com.example.michi.ui.components.MichiSwitch(
+                    checked = autoReadStoryEntries,
+                    onCheckedChange = {
+                        autoReadStoryEntries = it
+                        storySettingsPrefs.edit().putBoolean("auto_read_entries", it).apply()
+                    }
+                )
+            }
+            }
             }
             if (!ttsPage) {
+            SettingsSection("Text-to-speech", modifier = Modifier.onGloballyPositioned { sectionTops["Text-to-speech"] = it.positionInParent().y.toInt() }) {
+                Text("Voices, speed, effects and expression.", color = AppColors.TextSecondary, fontSize = 13.sp)
+                androidx.compose.material3.Button(onClick = onTtsClick, modifier = Modifier.fillMaxWidth(), colors = softButtonColors(), border = softButtonBorder()) { Text("Voice settings") }
+            }
             SettingsSection("Reviews", modifier = Modifier.onGloballyPositioned { sectionTops["Reviews"] = it.positionInParent().y.toInt() }) {
             SettingLabel("New reviews arrive")
             com.example.michi.ui.components.SegmentedTabs(
@@ -845,31 +907,6 @@ fun SettingsScreen(
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Read the word aloud", color = AppColors.TextPrimary)
-                    Text("In reviews and cram, the word is read aloud when its answer shows.",
-                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                }
-                com.example.michi.ui.components.MichiSwitch(checked = speakAnswer, onCheckedChange = {
-                    speakAnswer = it
-                    reviewPrefs.edit().putBoolean("speak_answer", it).apply()
-                })
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Read entries automatically", color = AppColors.TextPrimary)
-                    Text("In reviews and cram, a word tapped in a sentence is read aloud.",
-                        color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                }
-                var readTapped by remember { mutableStateOf(reviewPrefs.getBoolean("auto_read_entries", false)) }
-                com.example.michi.ui.components.MichiSwitch(checked = readTapped, onCheckedChange = {
-                    readTapped = it
-                    reviewPrefs.edit().putBoolean("auto_read_entries", it).apply()
-                })
-            }
-
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -916,10 +953,6 @@ fun SettingsScreen(
             }
             }
             if (!ttsPage) {
-            SettingsSection("Text-to-speech") {
-                Text("Voices, speed, effects and expression.", color = AppColors.TextSecondary, fontSize = 13.sp)
-                androidx.compose.material3.Button(onClick = onTtsClick, modifier = Modifier.fillMaxWidth(), colors = softButtonColors(), border = softButtonBorder()) { Text("Voice settings") }
-            }
             SettingsSection("Stories", modifier = Modifier.onGloballyPositioned { sectionTops["Stories"] = it.positionInParent().y.toInt() }) {
             Text("Bookmark design", color = AppColors.TextPrimary, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
             Row(
@@ -1018,20 +1051,6 @@ fun SettingsScreen(
                     onCheckedChange = {
                         readingCursor = it
                         storySettingsPrefs.edit().putBoolean("reading_cursor", it).apply()
-                    }
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Read entries automatically", color = AppColors.TextPrimary)
-                    Text("Speak an entry when its information box is opened.", color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                }
-                com.example.michi.ui.components.MichiSwitch(
-                    checked = autoReadStoryEntries,
-                    onCheckedChange = {
-                        autoReadStoryEntries = it
-                        storySettingsPrefs.edit().putBoolean("auto_read_entries", it).apply()
                     }
                 )
             }
@@ -1155,8 +1174,8 @@ fun SettingsScreen(
                         ttsPrefs.edit().putString(PREF_VOICE_NAME, selectedVoice).apply()
                         // Same range as the speed slider (0.25–2×).
                         speechSpeed = data.optDouble("ttsSpeed", 1.0).toFloat().coerceIn(0.25f, 2.0f)
-                        repeatDelayMs = data.optInt("ttsRepeatDelayMs", 1000).coerceIn(0, 10000)
-                        repeatDelaySecondsText = String.format(java.util.Locale.ROOT, "%.2f", repeatDelayMs / 1000f).trimEnd('0').trimEnd('.')
+                        repeatDelayMs = data.optInt("ttsRepeatDelayMs", 0).coerceAtLeast(0)
+                        repeatDelaySecondsText = String.format(java.util.Locale.ROOT, "%.2f", repeatDelayMs / 1000.0).trimEnd('0').trimEnd('.')
                         com.example.michi.data.model.ReviewRelease.entries
                             .firstOrNull { it.name == data.optString("reviewRelease") }
                             ?.let { reviewRelease = it; wordRepository.setReviewRelease(it) }
@@ -1469,6 +1488,18 @@ internal fun AppearanceSettings() {
         selectedIndex = modes.indexOf(com.example.michi.ui.theme.ThemeState.mode),
         onSelect = { com.example.michi.ui.theme.ThemeState.selectMode(modes[it]) }
     )
+    // Only offered in dark mode (chosen, or followed from the system), where the light bar stands out.
+    if (com.example.michi.ui.theme.ThemeState.isDark) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f).padding(end = 10.dp)) {
+            Text("Hide the navigation bar", color = AppColors.TextPrimary)
+            Text("The bar at the bottom becomes transparent. Its buttons stay visible.",
+                color = AppColors.TextSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+        }
+        com.example.michi.ui.components.MichiSwitch(
+            checked = com.example.michi.ui.theme.ThemeState.navBarTransparent,
+            onCheckedChange = { com.example.michi.ui.theme.ThemeState.selectNavBarTransparent(it) }
+        )
+    }
     val tileShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
     Text("Theme", color = AppColors.TextSecondary, fontSize = 13.sp)
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)

@@ -48,7 +48,7 @@ data class AppPalette(
     val inReviewGreen: Color
 )
 
-enum class ThemeMode(val label: String) { LIGHT("Light"), DARK("Dark"), SYSTEM("System") }
+enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
 
 class AppTheme(val id: String, val label: String, val primary: Color, private val light: Seeds, private val dark: Seeds) {
     class Seeds(val backdropTop: Color, val backdropBottom: Color, val wave: Color, val sun: Color)
@@ -182,7 +182,10 @@ object ThemeState {
 
     var themeId by mutableStateOf("yuzu")
         private set
-    var mode by mutableStateOf(ThemeMode.LIGHT)
+    var mode by mutableStateOf(ThemeMode.SYSTEM)
+        private set
+    /** The system's navigation bar lets the app show through (its buttons stay visible) instead of being a strip of its own. */
+    var navBarTransparent by mutableStateOf(true)
         private set
     var systemDark by mutableStateOf(false)
     /** Background of the main menu: waves, asanoha, shippo, mountains, petals or plain. */
@@ -220,6 +223,7 @@ object ThemeState {
         prefs = p
         themeId = (p.getString("theme", "yuzu") ?: "yuzu").let { if (it == "matcha") "citrus" else it }   // Matcha became Citrus
         mode = runCatching { ThemeMode.valueOf(p.getString("mode", "SYSTEM") ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM)
+        navBarTransparent = p.getBoolean("nav_bar_transparent", true)
         menuBackdrop = p.getString("menu_backdrop", "plain") ?: "plain"
         buttonStyle = p.getString("button_style", "badge") ?: "badge"
         progressStyle = p.getString("progress_style", "soft") ?: "soft"
@@ -230,6 +234,11 @@ object ThemeState {
     fun selectTheme(id: String) {
         themeId = id
         prefs?.edit()?.putString("theme", id)?.apply()
+    }
+
+    fun selectNavBarTransparent(on: Boolean) {
+        navBarTransparent = on
+        prefs?.edit()?.putBoolean("nav_bar_transparent", on)?.apply()
     }
 
     fun selectMenuBackdrop(id: String) {

@@ -17,8 +17,13 @@ android {
         applicationId = "com.stanwickpadidly.michiru"   // permanent once on the Play Store
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.2"
+        versionCode = 5
+        versionName = "1.3"
+
+        // -PfreshTest: a separate "Michiru test" app beside the real one, without any data, to try the first launch.
+        val freshTest = providers.gradleProperty("freshTest").isPresent
+        if (freshTest) applicationIdSuffix = ".test"
+        manifestPlaceholders["appLabel"] = if (freshTest) "Michiru test" else "Michiru"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

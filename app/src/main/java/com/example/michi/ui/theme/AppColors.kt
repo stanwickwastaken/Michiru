@@ -10,6 +10,8 @@ object AppColors {
     val Header get() = p.header
     /** The app's top bar: the theme colour of light mode, in dark mode too. */
     val TopBar: androidx.compose.ui.graphics.Color get() = ThemeState.theme.primary
+    /** The part of a sentence that shows the word or grammar being studied, in the Japanese and in its English alike. */
+    val StudiedPart = androidx.compose.ui.graphics.Color(0xFFE57373)
     /** The strip behind the navigation bar: the light-mode page colour, in dark mode too. */
     val NavBarArea: androidx.compose.ui.graphics.Color get() = androidx.compose.ui.graphics.Color(0xFFE5E7EB)
     /** A colour used as a button background under white text: deepened in dark mode so the text stays readable. */

@@ -1,5 +1,7 @@
 package com.example.michi.ui.tutorial
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,7 +62,7 @@ fun TutorialOverlay() {
         when (Tutorials.welcomeStep) {
             1 -> WelcomeDialog()
             2 -> Spotlight(
-                Tip("home.kana", "Start here! Kana practice teaches hiragana and katakana, the two Japanese alphabets: hiragana writes Japanese words and grammar, katakana mostly foreign words and names. With daily practice you can learn them all in 2 to 3 weeks, then move on to real words to make them stick.", hidden = false),
+                Tip("home.kana", "Kana practice teaches the two Japanese alphabets. With a little practice every day, you can know them in 2 to 3 weeks.", hidden = false, title = "Start here!"),
                 0, 1, origin, onNext = Tutorials::kanaPointerDone, onSkip = Tutorials::kanaPointerDone, showSkip = false
             )
             3 -> GuidanceDialog()
@@ -70,6 +72,15 @@ fun TutorialOverlay() {
         // Looked for once the welcome is answered, and not over a tutorial.
         if (Tutorials.welcomeDone && Tutorials.welcomeStep == 0 && Tutorials.active == null && WhatsNew.pending.isEmpty()) com.example.michi.update.UpdateFeature.Popup()
         HoldHint.entries.forEach { HoldBubble(it, origin) }
+    }
+}
+
+/** The tutorial spotlight alone, for a full-screen dialog: it covers [TutorialOverlay], which stays under it. */
+@Composable
+fun TutorialTips() {
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
+        Tutorials.active?.let { (tips, i) -> Spotlight(tips[i], i, tips.size, origin, onNext = Tutorials::next, onSkip = Tutorials::skip) }
     }
 }
 
@@ -108,9 +119,12 @@ private fun Spotlight(tip: Tip, index: Int, count: Int, origin: Offset, onNext: 
         // The explanation goes on the side of the target with more room.
         val heightPx = constraints.maxHeight.toFloat()
         val below = hole == null || hole.center.y < heightPx / 2f
-        val bubble = Modifier.padding(horizontal = 20.dp).widthIn(max = 420.dp)
+        // Never taller than the room on that side: a very long text (large letters) scrolls instead of being cut.
+        val room = with(density) { (when { hole == null -> heightPx * 0.8f; below -> heightPx - hole.bottom; else -> hole.top }).toDp() - 40.dp }
+        val bubble = Modifier.padding(horizontal = 20.dp).widthIn(max = 420.dp).heightIn(max = room.coerceAtLeast(120.dp))
             .background(AppColors.CardBackground, RoundedCornerShape(16.dp))
             .border(1.dp, AppColors.Accent.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+            .verticalScroll(androidx.compose.foundation.rememberScrollState())
             .padding(16.dp)
         val placement = when {
             hole == null -> Modifier.align(Alignment.Center)
@@ -118,7 +132,17 @@ private fun Spotlight(tip: Tip, index: Int, count: Int, origin: Offset, onNext: 
             else -> Modifier.align(Alignment.BottomCenter).offset { IntOffset(0, -(heightPx - hole.top + 14.dp.toPx()).toInt()) }
         }
         Column(placement.then(bubble), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            tip.title?.let { Text(it, color = AppColors.TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
             Text(tip.text, color = AppColors.TextPrimary, fontSize = 15.sp, lineHeight = 21.sp)
+            tip.examples.forEach { (japanese, meaning) ->
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().background(AppColors.ButtonBackground, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.Text(japanese, Modifier.weight(1f), color = AppColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                    Text(meaning, Modifier.weight(1f), color = AppColors.TextSecondary, fontSize = 16.sp)
+                }
+            }
             Text(if (count > 1) "${index + 1} / $count · Tap to continue" else "Tap to continue", color = AppColors.TextSecondary, fontSize = 12.sp)
         }
         if (showSkip) {

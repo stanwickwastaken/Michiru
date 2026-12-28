@@ -142,7 +142,7 @@ fun StatisticsScreen(onBack: () -> Unit, onHomeClick: () -> Unit, onSearchClick:
 
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         // Same top bar as the other settings pages; its gear goes back to the settings.
-        com.example.michi.ui.components.AppTopBar(onHomeClick = onHomeClick, onSettingsClick = onBack, onSearchClick = onSearchClick)
+        com.example.michi.ui.components.AppTopBar(onHomeClick = onHomeClick, onSettingsClick = com.example.michi.navigation.LocalTopBarActions.current?.settings ?: onBack, onSearchClick = onSearchClick)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

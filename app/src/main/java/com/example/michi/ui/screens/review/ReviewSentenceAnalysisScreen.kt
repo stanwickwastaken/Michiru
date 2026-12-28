@@ -1,5 +1,6 @@
 package com.example.michi.ui.screens.review
 
+import com.example.michi.ui.tutorial.tutorialTarget
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistAddCheck
 import kotlinx.coroutines.launch
@@ -272,7 +273,8 @@ private fun AddToWritingButton(japanese: String, english: String, wordRepository
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var kept by remember(japanese) { mutableStateOf(practice.has(japanese)) }
     fun say(text: String) = android.widget.Toast.makeText(context, com.example.michi.translate.UiText.of(text), android.widget.Toast.LENGTH_SHORT).show()
-    androidx.compose.material3.IconButton(onClick = {
+    com.example.michi.ui.tutorial.TutorialPlace("analysis")
+    androidx.compose.material3.IconButton(modifier = Modifier.tutorialTarget("analysis.add"), onClick = {
         if (!practice.has(japanese)) scope.launch {
             val vocab = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { wordRepository.sentenceVocabulary("", japanese) }
             practice.add(japanese, english, vocab)

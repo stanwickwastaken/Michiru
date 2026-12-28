@@ -194,12 +194,14 @@ object UpdateFeature {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var state by mutableStateOf<State>(State.Idle)
+    /** The last list received: it stays on the page while a new check runs, or fails. */
+    private var known by mutableStateOf<List<Release>?>(null)
 
     /** Asks GitHub now, unless a request is already on its way. Called as soon as the Updates button is pressed. */
     fun check() {
         if (state == State.Checking) return
         state = State.Checking
-        scope.launch { state = runCatching { State.Done(Releases.fetch()) }.getOrElse { State.Failed } }
+        scope.launch { state = runCatching { State.Done(Releases.fetch().also { known = it }) }.getOrElse { State.Failed } }
     }
 
     /** Settings → Updates: check on demand, get the newest or an earlier version, turn the message on or off. */
@@ -218,9 +220,22 @@ object UpdateFeature {
                     Button(onClick = ::check, enabled = state != State.Checking, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         Text("Check for updates")
                     }
+                    Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Tell me about new versions", color = AppColors.TextPrimary, fontSize = 15.sp)
+                            Text("A message when the app opens and a newer version is out.", color = AppColors.TextSecondary, fontSize = 12.sp, lineHeight = 16.sp)
+                        }
+                        MichiSwitch(checked = popup, onCheckedChange = {
+                            popup = it
+                            setEnabled(context, it)
+                            // Turned on again: the next start looks at once.
+                            if (it) prefs(context).edit().remove("quiet_until").apply()
+                        })
+                    }
                 }
                 val done = state as? State.Done
-                val latest = done?.releases?.firstOrNull()?.takeIf { Releases.compare(it.version, current) > 0 }
+                val releases = known
+                val latest = releases?.firstOrNull()?.takeIf { Releases.compare(it.version, current) > 0 }
                 // The answer as plain text; only a new version, which can be downloaded, gets a box.
                 if (latest == null) Text(
                     when {
@@ -230,14 +245,17 @@ object UpdateFeature {
                     },
                     color = AppColors.TextPrimary, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )
-                if (done != null) {
+                if (releases != null) {
                     if (latest != null) MichiCard(Modifier.fillMaxWidth()) {
                             Text("Version ${latest.version} is available", color = AppColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                             if (latest.notes.isNotBlank()) Text(latest.notes, color = AppColors.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
                                 modifier = Modifier.padding(top = 6.dp))
                             Button(onClick = { open(context, latest.download) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Download") }
                     }
-                    val older = done.releases.filter { Releases.compare(it.version, current) < 0 }
+                }
+                TextButton(onClick = { open(context, Releases.PAGE) }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Open the GitHub page") }
+                if (releases != null) {
+                    val older = releases.filter { Releases.compare(it.version, current) < 0 }
                     if (older.isNotEmpty()) MichiCard(Modifier.fillMaxWidth()) {
                         Text("Earlier versions", color = AppColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Text("Android does not install an earlier version over a newer one. Save your data to a file first, uninstall Michiru, then install the earlier version and load your file.",
@@ -251,21 +269,6 @@ object UpdateFeature {
                         }
                     }
                 }
-                MichiCard(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Tell me about new versions", color = AppColors.TextPrimary, fontSize = 15.sp)
-                            Text("A message when the app opens and a newer version is out.", color = AppColors.TextSecondary, fontSize = 12.sp, lineHeight = 16.sp)
-                        }
-                        MichiSwitch(checked = popup, onCheckedChange = {
-                            popup = it
-                            setEnabled(context, it)
-                            // Turned on again: the next start looks at once.
-                            if (it) prefs(context).edit().remove("quiet_until").apply()
-                        })
-                    }
-                }
-                TextButton(onClick = { open(context, Releases.PAGE) }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Open the GitHub page") }
             }
         }
     }

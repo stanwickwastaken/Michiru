@@ -64,7 +64,7 @@ fun LicensesScreen(onHomeClick: () -> Unit, onSearchClick: () -> Unit, onBackCli
     }
     val legal = androidx.compose.ui.text.TextStyle(color = AppColors.TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)
     Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
-        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = onBackClick, onSearchClick = onSearchClick)
+        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = com.example.michi.navigation.LocalTopBarActions.current?.settings ?: onBackClick, onSearchClick = onSearchClick)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)

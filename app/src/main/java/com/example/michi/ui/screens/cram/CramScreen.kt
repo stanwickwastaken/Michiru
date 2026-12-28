@@ -181,7 +181,7 @@ fun CramScreen(
             glyph = "失",
             title = "Recently failed",
             subtitle = "Available: ${leastMastered.size}",
-            note = "0 = all failed last session",
+            note = "0 = all failed last review",
             trailing = {
                 NumberField(leastMasteredText, { value ->
                     // The field remains editable; the latest-review failed set is used.

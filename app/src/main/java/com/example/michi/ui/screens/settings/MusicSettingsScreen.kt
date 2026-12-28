@@ -250,8 +250,9 @@ private fun MusicSettingsScreenContent(onBackClick: () -> Unit, onSettingsClick:
     val volumeMax = if (longRanges) MusicPreferences.MAX_TRACK_VOLUME else MusicPreferences.SHORT_MAX_TRACK_VOLUME
     // Opaque blue navigation bar (the window's own colour) while the music window is open; the transparent bar returns on leaving.
     val navView = androidx.compose.ui.platform.LocalView.current
+    val transparentBar = com.example.michi.ui.theme.ThemeState.navBarTransparent
     SideEffect {
-        (navView.context as? android.app.Activity)?.window?.let { w ->
+        if (!transparentBar) (navView.context as? android.app.Activity)?.window?.let { w ->
             @Suppress("DEPRECATION")
             w.navigationBarColor = com.example.michi.ui.theme.NAV_BAR_COLOR.toArgb()
         }
@@ -260,7 +261,7 @@ private fun MusicSettingsScreenContent(onBackClick: () -> Unit, onSettingsClick:
         val window = (navView.context as? android.app.Activity)?.window
         val wasLight = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, navView).isAppearanceLightNavigationBars } ?: false
         onDispose {
-            window?.let { w ->
+            if (!com.example.michi.ui.theme.ThemeState.navBarTransparent) window?.let { w ->
                 @Suppress("DEPRECATION")
                 w.navigationBarColor = com.example.michi.ui.theme.NAV_BAR_COLOR.toArgb()
                 androidx.core.view.WindowCompat.getInsetsController(w, navView).isAppearanceLightNavigationBars = true   // the app's bar is light in both modes

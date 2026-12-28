@@ -1,5 +1,6 @@
 package com.example.michi.ui.components
 
+import com.example.michi.ui.tutorial.tutorialTarget
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,7 +94,8 @@ fun SubScreenHeader(title: String, onBack: () -> Unit, trailing: @Composable Row
 
 /** Equal-width tabs, one selected (Hiragana / Katakana / Both ...). */
 @Composable
-fun SegmentedTabs(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, soft: Boolean = false, outline: Color? = null) {
+fun SegmentedTabs(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, soft: Boolean = false, outline: Color? = null,
+                  tutorialTargets: List<String> = emptyList()) {   // one per option, for the tutorials to point at
     // soft: the see-through look of the settings buttons (a light accent tint) instead of the solid colour.
     val shape = RoundedCornerShape(10.dp)
     com.example.michi.translate.Squeezing { Row(
@@ -108,6 +110,7 @@ fun SegmentedTabs(options: List<String>, selectedIndex: Int, onSelect: (Int) -> 
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .then(tutorialTargets.getOrNull(index)?.let { Modifier.tutorialTarget(it) } ?: Modifier)
                     .height(44.dp)
                     .background(if (selected) (if (soft) AppColors.Accent.copy(alpha = 0.18f) else AppColors.Header) else Color.Transparent)
                     .clickable { onSelect(index) },

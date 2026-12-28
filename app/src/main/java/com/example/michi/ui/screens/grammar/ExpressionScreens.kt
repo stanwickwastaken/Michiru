@@ -204,6 +204,7 @@ fun ExpressionLessonScreen(repository: ExpressionRepository, lessonId: String, o
                 modifier = Modifier.padding(start = 4.dp))
             lesson.examples.forEach { ex ->
                 MichiCard(Modifier.fillMaxWidth(), padding = 14.dp) {
+                    AnalysedSentence(ex.ja, ex.en, "", furigana, speak = ::speak, plain = {
                     Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             LessonText(ex.ja, furigana, 18f, reading = ex.reading)
@@ -213,6 +214,7 @@ fun ExpressionLessonScreen(repository: ExpressionRepository, lessonId: String, o
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play example"), tint = AppColors.Accent)
                         }
                     }
+                    }) { Text(ex.en, fontSize = 14.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(start = 44.dp)) }
                 }
             }
             Spacer(Modifier.height(16.dp))

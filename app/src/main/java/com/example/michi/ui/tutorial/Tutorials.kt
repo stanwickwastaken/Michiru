@@ -22,8 +22,9 @@ enum class GuideMode { ALL, HIDDEN, NONE }
 /**
  * One tip: what it points at ([target], a name given with [tutorialTarget]; null = no spotlight, centred), what it
  * says, and whether it shows something that cannot be guessed ([hidden]: holding, double-tapping, dragging...).
+ * [title] and [examples] (Japanese to what it means, one per line) keep a longer explanation easy to read.
  */
-class Tip(val target: String?, val text: String, val hidden: Boolean)
+class Tip(val target: String?, val text: String, val hidden: Boolean, val title: String? = null, val examples: List<Pair<String, String>> = emptyList())
 
 /**
  * The tips of one place of the app. [menu] groups them in the settings list.
@@ -46,6 +47,15 @@ object Tutorials {
             Tip("topbar.search", "Search any word, kanji or grammar point, from any screen.", hidden = false),
             Tip("topbar.music", "Tap to play calm music while you study. Hold it to put your own music.", hidden = true),
         )),
+        // For those who said at the first launch that they do not know them (see answerKnowsKana).
+        Tutorial("kana", "Kana", "The two alphabets", listOf(
+            Tip("kana.tabs", "Japanese uses both. The sounds are the same, only the shapes change.", hidden = true,
+                title = "Two alphabets", examples = listOf("あ  ア" to "a", "か  カ" to "ka")),
+            Tip("kana.hiragana", "Start with this one. It writes Japanese words and grammar.", hidden = true,
+                title = "Hiragana", examples = listOf("ねこ" to "cat", "です" to "is")),
+            Tip("kana.katakana", "Learn it next. It writes foreign words and names.", hidden = true,
+                title = "Katakana", examples = listOf("コーヒー" to "coffee", "アメリカ" to "America")),
+        )),
         Tutorial("vocab", "Vocabulary", "New words", listOf(
             Tip("vocab.add", "Adds new words to your reviews, the easiest first. Hold it to choose how many are added each time.", hidden = false),
             Tip("vocab.level", "Tap a level to see all its words. Hold it to take back the words of that level you added but never reviewed yet.", hidden = true),
@@ -57,12 +67,15 @@ object Tutorials {
             Tip("review.example", "Hold an example sentence to see its analysis: every word with its reading and meaning.", hidden = true),
             Tip("review.play", "Tap to hear the sentence. Double-tap to hear it on a loop.", hidden = true),
         )),
+        Tutorial("analysis", "Reviews", "Sentence analysis", listOf(
+            Tip("analysis.add", "Adds this sentence to your writing practice: you will find it in Write sentences, under Added. Tap again to take it out.", hidden = true),
+        )),
         Tutorial("grammar", "Grammar", "Grammar menu", listOf(
             Tip("grammar.lesson", "Hold a lesson to choose its review level yourself, for example to mark it as already known.", hidden = true),
         )),
         Tutorial("grammar.lesson", "Grammar", "Grammar lessons", listOf(
             Tip("lesson.furigana", "Shows or hides the readings over the kanji.", hidden = false),
-            Tip("lesson.example", "Tap an example to hear it.", hidden = false),
+            Tip("lesson.example", "Tap a word of an example to see its meaning. Hold the sentence to see its full analysis.", hidden = true),
             Tip("lesson.add", "Once you have read the lesson, add it to your reviews: its sentences will come back for practice.", hidden = false),
         )),
         Tutorial("library", "Stories", "Library", listOf(
@@ -124,6 +137,9 @@ object Tutorials {
             val used = context.getSharedPreferences("michi_usage_time", Context.MODE_PRIVATE).getLong("total_foreground_ms", 0L)
             if (used > 30 * 60_000L) prefs.edit().putBoolean("welcome_done", true).apply()
         }
+        // The alphabets are only explained to those who say they do not know them: someone already past the welcome was told then.
+        if (!prefs.contains("seen_kana") && prefs.getBoolean("welcome_done", false) && !prefs.contains("kana_unknown"))
+            prefs.edit().putBoolean("seen_kana", true).apply()
         load()
         welcomeHeld = com.example.michi.data.repository.CloudBackup.hasPending(context)
     }
@@ -198,7 +214,8 @@ object Tutorials {
     // Each answer is kept at once: leaving the app before answering shows the same message again next time,
     // an answered one never comes back.
     fun answerKnowsKana(knows: Boolean) {
-        prefs.edit().putBoolean("welcome_answered", true).putBoolean("kana_pointer_due", !knows).apply()
+        prefs.edit().putBoolean("welcome_answered", true).putBoolean("kana_pointer_due", !knows)
+            .putBoolean("kana_unknown", !knows).putBoolean("seen_kana", knows).apply()
         welcomeStep = if (knows) 3 else 2
     }
     fun kanaPointerDone() {

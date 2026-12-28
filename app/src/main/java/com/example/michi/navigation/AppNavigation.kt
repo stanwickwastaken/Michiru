@@ -96,11 +96,17 @@ private fun settingsSectionFor(route: String?): String? = when {
     else -> null   // the top of the page
 }
 
+/** Pages opened from the settings: their gear goes back to the top of the main settings page. */
+private val settingsSubpages = setOf(Routes.TTS_SETTINGS, Routes.CUSTOMIZE, Routes.TUTORIALS, Routes.UPDATES, Routes.FEEDBACK,
+    Routes.LICENSES, Routes.FAQ, Routes.STATS)
+
 private fun openSettings(navController: androidx.navigation.NavController) {
     // Always the main settings, scrolled to the section about the current screen if there is one.
-    com.example.michi.ui.screens.settings.SettingsFocus.target =
-        settingsSectionFor(navController.currentBackStackEntry?.destination?.route)
+    val route = navController.currentBackStackEntry?.destination?.route
+    com.example.michi.ui.screens.settings.SettingsFocus.target = settingsSectionFor(route)
     navController.navigate(Routes.SETTINGS) {
+        // A new settings page, at its top, replaces the one the subpage was opened from (which would come back as it was left).
+        if (route in settingsSubpages) popUpTo(Routes.SETTINGS) { inclusive = true }
         // The music menu is not kept behind: "back" goes to the page it was opened from.
         if (navController.currentBackStackEntry?.destination?.route == Routes.MUSIC) popUpTo(Routes.MUSIC) { inclusive = true }
         launchSingleTop = true
@@ -129,13 +135,13 @@ private fun NavGraphBuilder.gatedComposable(
         Box(Modifier.fillMaxSize()) {
             // A screen with its own colours covers the theme backdrop, down to the margin above the navigation bar.
             if (pageColor != null) Box(Modifier.fillMaxSize().background(pageColor)) else MichiBackdrop(menu = menu)
-            // Every page keeps a margin above the navigation bar (nested screens that add their own add nothing more).
-            // (none in dark mode: the light navigation bar would show the dark page as a thin band above it)
-            Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = if (com.example.michi.ui.theme.ThemeState.isDark) 0.dp else 6.dp)) {
+            // Pages end right at the navigation bar: a margin there would make the bar look taller in light mode, where the
+            // two colours blend.
+            Box(Modifier.fillMaxSize().navigationBarsPadding()) {
                 if (!needsDictionary || ready.value) content(entry) else DictionaryLoading()
             }
             // The navigation bar area is the plain page colour (not the theme's tinted backdrop); stories paint their own.
-            if (solidNavBar) {
+            if (solidNavBar && !com.example.michi.ui.theme.ThemeState.navBarTransparent) {
                 val barHeight = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 Box(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth().height(barHeight)
                     .background(navBarColor ?: com.example.michi.ui.theme.AppColors.NavBarArea))
@@ -657,10 +663,11 @@ fun AppNavigation(
                     com.example.michi.ui.tutorial.Tutorials.requestReplay(id)
                     when (id) {
                         "home" -> goHome()
+                        "kana" -> navController.navigate(Routes.KANA_PRACTICE)
                         "vocab" -> navController.navigate(Routes.LEARN)
                         "vocab.list" -> navController.navigate("learn/level/N5/VOCAB")
                         // A one-word cram card (it does not change any review level), answer shown, with example sentences.
-                        "review" -> {
+                        "review", "analysis" -> {
                             val candidates = wordRepository.words.value.filter { it.inReview }.take(20) +
                                 wordRepository.words.value.filter { it.jlptLevel == com.example.michi.data.model.JlptLevel.N5 }.take(20)
                             candidates.firstOrNull { wordRepository.getExampleSentences(it.id).isNotEmpty() }?.let { word ->

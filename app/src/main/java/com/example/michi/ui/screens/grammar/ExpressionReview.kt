@@ -66,6 +66,8 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
     var queue by rememberSaveable(ids) { mutableStateOf(ArrayList(ids)) }
     var shown by rememberSaveable(ids) { mutableStateOf(false) }
     var step by rememberSaveable(ids) { mutableIntStateOf(0) }
+    // Draws the example sentence of the question on screen; it stays the same when going back to it.
+    var pick by rememberSaveable(ids) { mutableIntStateOf(kotlin.random.Random.nextInt(1_000_000)) }
     var version by remember { mutableIntStateOf(0) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     // Same furigana choice as the expression lessons.
@@ -90,16 +92,19 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
     var missed by rememberSaveable(ids) { mutableStateOf(ArrayList<String>()) }
     fun record(id: String, firstAgain: Boolean = false) {
         val (level, dueAt) = repository.schedulingOf(id)
-        history = history.plusStep(ReviewStep(id, level, dueAt, queue, firstAgain))
+        history = history.plusStep(ReviewStep(id, level, dueAt, queue, firstAgain, pick))
     }
     fun undo() {
-        val last = history.lastOrNull() ?: run { shown = false; step++; return }
+        // From the answer: back to its own question first, then to the one before.
+        if (shown) { shown = false; step++; return }
+        val last = history.lastOrNull() ?: return
         repository.restoreScheduling(last.id, last.srs, last.due)
         history = ArrayList(history.dropLast(1))
         if (last.firstAgain) missed = ArrayList(missed - last.id)
-        queue = last.queue; shown = false; step++
+        queue = last.queue; pick = last.pick; shown = false; step++
     }
 
+    androidx.activity.compose.BackHandler(enabled = shown) { undo() }
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         SubScreenHeader(if (due) "Expression review" else "Expression cram", onBack) {
             if (history.isNotEmpty() || (shown && lesson != null)) UndoAnswerButton(::undo)
@@ -117,12 +122,12 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
         fun requeueAgain() {
             val rest = ArrayList(queue.drop(1))
             rest.add(kotlin.math.ceil(rest.size * 0.7).toInt().coerceIn(0, rest.size), lesson.id)   // back after 70% of the rest
-            queue = rest; shown = false; step++
+            queue = rest; pick = kotlin.random.Random.nextInt(1_000_000); shown = false; step++
         }
-        fun next() { queue = ArrayList(queue.drop(1)); shown = false; step++ }
+        fun next() { queue = ArrayList(queue.drop(1)); pick = kotlin.random.Random.nextInt(1_000_000); shown = false; step++ }
 
         key(step) {
-            val example = remember { lesson.examples.randomOrNull() }
+            val example = remember { lesson.examples.let { if (it.isEmpty()) null else it[pick % it.size] } }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -140,6 +145,7 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                         if (lesson.usage.isNotBlank()) Text(lesson.usage, fontSize = 15.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(top = 8.dp))
                     }
                     if (example != null) MichiCard(Modifier.fillMaxWidth(), padding = 14.dp) {
+                        AnalysedSentence(example.ja, example.en, "", furigana, speak = ::speak, plain = {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 LessonText(example.ja, furigana, 18f, reading = example.reading, translate = false)
@@ -149,6 +155,7 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play example"), tint = AppColors.Accent)
                             }
                         }
+                        }) { Text(example.en, fontSize = 14.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(start = 44.dp)) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -156,7 +163,7 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val btn = Modifier.height(56.dp)
                 if (!shown) {
-                    Button(onClick = { shown = true; speak(lesson.jp) }, modifier = btn.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
+                    Button(onClick = { shown = true; if (com.example.michi.data.repository.readsAnswersAloud(context)) speak(lesson.jp) }, modifier = btn.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = AppColors.Header, contentColor = Color.White)) {
                         Text("Show answer", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     }

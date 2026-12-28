@@ -234,7 +234,7 @@ private fun applySpeechExpression(context: Context, tts: TextToSpeech, text: Str
     val style = prefs.getString("style", "default") ?: "default"
     if (style == "french") return null
     val dialogueVoices = prefs.getBoolean("dialogue_voices", false)
-    val expressive = prefs.getBoolean("expressive", false)
+    val expressive = prefs.getBoolean("expressive", true)
     val characterEffects = prefs.getBoolean("character_effects", false)
     if (!dialogueVoices && !expressive && !characterEffects) return null
     var effect: String? = null
@@ -521,3 +521,7 @@ private fun transliterateForFrench(text: String): String {
 
 /** The first of a word's pronunciations, when it lists several ("ほ / ぽ", "こう、ただす"): the one read aloud in reviews. */
 fun firstPronunciation(reading: String): String = reading.split('/', '／', '、', ',', '・').first().trim().ifBlank { reading }
+
+/** Settings, under Text-to-speech: grammar sentences, expressions and written sentences are read when their answer shows. */
+fun readsAnswersAloud(context: Context): Boolean =
+    context.getSharedPreferences("michi_review_settings", Context.MODE_PRIVATE).getBoolean("speak_grammar", true)

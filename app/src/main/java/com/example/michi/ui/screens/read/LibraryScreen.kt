@@ -143,7 +143,7 @@ private fun sectionRank(section: LibrarySection, story: (String) -> ReadingStory
  */
 @Composable
 internal fun Modifier.extendIntoNavigationBar(): Modifier {
-    val extra = WindowInsets.navigationBars.getBottom(LocalDensity.current) + with(LocalDensity.current) { 6.dp.roundToPx() }
+    val extra = WindowInsets.navigationBars.getBottom(LocalDensity.current)
     return this.layout { measurable, constraints ->
         val placeable = measurable.measure(constraints.copy(minHeight = constraints.maxHeight + extra, maxHeight = constraints.maxHeight + extra))
         layout(placeable.width, constraints.maxHeight) { placeable.place(0, 0) }

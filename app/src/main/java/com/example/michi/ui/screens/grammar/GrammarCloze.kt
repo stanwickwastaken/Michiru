@@ -80,39 +80,52 @@ import kotlinx.coroutines.withContext
 
 private val Green = Color(0xFF2E9E5B)
 private val Red = Color(0xFFD14B4B)
+private val Orange = Color(0xFFD9822B)
 private val TargetTint = Color(0xFF2F8A83)
 
 /** The translation, the part that stands for the tested grammar marked (in English only: the marks are on it). */
 @Composable
-private fun TestedEnglish(example: GrammarExample) {
+private fun TestedEnglish(example: GrammarExample) = GrammarEnglish(example, 15f, TextAlign.Center)
+
+@Composable
+internal fun GrammarEnglish(example: GrammarExample, fontSize: Float, textAlign: TextAlign? = null) {
     val context = LocalContext.current
+    MarkedEnglish(example.en, fontSize, textAlign) { GrammarEnglishMarks.of(context, example) }
+}
+
+/** [en] with [parts] of it coloured; a translation into another language is shown plain. */
+@Composable
+internal fun MarkedEnglish(en: String, fontSize: Float, textAlign: TextAlign? = null, parts: () -> List<String>) {
     val english = com.example.michi.translate.TranslationService.targetCode == "en"
-    val parts = remember(example, english) { if (english) GrammarEnglishMarks.of(context, example) else emptyList() }
-    if (parts.isEmpty()) {
-        Text(example.en, color = AppColors.TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center)
+    // Read off the screen's thread: the first time, a whole file of marks is loaded.
+    val marked by produceState(emptyList<String>(), en, english) {
+        value = if (english) withContext(Dispatchers.Default) { parts() } else emptyList()
+    }
+    if (marked.isEmpty()) {
+        Text(en, color = AppColors.TextSecondary, fontSize = fontSize.sp, textAlign = textAlign)
         return
     }
     androidx.compose.material3.Text(
         buildAnnotatedString {
-            append(example.en)
-            parts.forEach { part ->
+            append(en)
+            marked.forEach { part ->
                 // A whole word where there is one ("a" in "a cat", not the one inside "cat").
-                val at = Regex("(?<![A-Za-z])" + Regex.escape(part) + "(?![A-Za-z])").find(example.en)?.range?.first ?: example.en.indexOf(part)
-                if (at >= 0) addStyle(SpanStyle(color = TargetTint, fontWeight = FontWeight.Bold), at, at + part.length)
+                val at = Regex("(?<![A-Za-z])" + Regex.escape(part) + "(?![A-Za-z])").find(en)?.range?.first ?: en.indexOf(part)
+                if (at >= 0) addStyle(SpanStyle(color = AppColors.StudiedPart, fontWeight = FontWeight.Bold), at, at + part.length)
             }
         },
-        color = AppColors.TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center
+        color = AppColors.TextSecondary, fontSize = fontSize.sp, textAlign = textAlign
     )
 }
 
 /** assets/grammar_english.json: "sentence|tested part" to the parts of its translation, separated by |. */
 private object GrammarEnglishMarks {
-    private var marks: org.json.JSONObject? = null
+    @Volatile private var marks: org.json.JSONObject? = null
 
     fun of(context: android.content.Context, example: GrammarExample): List<String> {
-        val all = marks ?: runCatching {
+        val all = marks ?: synchronized(this) { marks ?: runCatching {
             org.json.JSONObject(context.assets.open("grammar_english.json").bufferedReader().use { it.readText() })
-        }.getOrDefault(org.json.JSONObject()).also { marks = it }
+        }.getOrDefault(org.json.JSONObject()).also { marks = it } }
         return all.optString(example.ja + "|" + example.target).split('|').filter { it.isNotEmpty() }
     }
 }
@@ -137,11 +150,22 @@ internal fun GrammarPractice(
     var index by remember(round) { mutableIntStateOf(0) }
     var firstTry by remember(round) { mutableIntStateOf(0) }
     val example = sentences.getOrNull(index)
+    var answered by remember(round, index) { mutableStateOf(false) }
+    var attempt by remember(round) { mutableIntStateOf(0) }
+    // Sentences whose result is already counted: answering them again after going back changes nothing.
+    val counted = remember(round) { HashSet<Int>() }
+    fun back() {
+        if (!answered && index > 0) index--
+        answered = false
+        attempt++
+    }
+    androidx.activity.compose.BackHandler(enabled = answered) { back() }
 
     // The right/wrong glow covers the whole page under the app bar, the lesson's header included.
-    ScreenGlow {
+    com.example.michi.ui.components.ScreenGlow {
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         SubScreenHeader(point.shownPattern, onExit) {
+            if (example != null && (answered || index > 0)) UndoAnswerButton(::back)
             Text(
                 "${(index + 1).coerceAtMost(sentences.size)} / ${sentences.size}",
                 modifier = Modifier.padding(end = 10.dp),
@@ -166,7 +190,7 @@ internal fun GrammarPractice(
             }
             return@Column
         }
-        key(round, index) {
+        key(round, index, attempt) {
             GrammarCloze(
                 repository = grammarRepository,
                 example = example,
@@ -175,10 +199,14 @@ internal fun GrammarPractice(
                 furigana = furigana,
                 autoFocus = typing,
                 onTyping = { typing = true },
-                onMiss = { profileRepository.award(0, correct = false) },
+                optionSeed = round * 1000 + index,
+                onMiss = { if (index !in counted) profileRepository.award(0, correct = false) },
                 onSolved = { clean ->
-                    if (clean) firstTry++
-                    profileRepository.award(if (clean) XpRules.GRAMMAR_CORRECT_XP else 0, correct = clean)
+                    answered = true
+                    if (counted.add(index)) {
+                        if (clean) firstTry++
+                        profileRepository.award(if (clean) XpRules.GRAMMAR_CORRECT_XP else 0, correct = clean)
+                    }
                 }
             ) { solved ->
                 if (solved) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -191,31 +219,22 @@ internal fun GrammarPractice(
     }
 }
 
-/** Lets [GrammarCloze] flash its glow over the whole screen given here instead of over its own area. */
-private val LocalScreenGlow = androidx.compose.runtime.staticCompositionLocalOf<((Color, Float, Int) -> Unit)?> { null }
+/** The blank: spaces that do not break, underlined, so that the line has no gaps (a row of ＿ does in most fonts). */
+private const val BLANK = "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0"
 
-@Composable
-private fun ScreenGlow(content: @Composable () -> Unit) {
-    val glow = remember { Animatable(0f) }
-    var color by remember { mutableStateOf(Green) }
-    val scope = rememberCoroutineScope()
-    val flash: (Color, Float, Int) -> Unit = { c, strength, ms ->
-        color = c
-        scope.launch { glow.snapTo(strength); glow.animateTo(0f, tween(ms)) }
-    }
-    Box(Modifier.fillMaxSize()) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalScreenGlow provides flash) { content() }
-        if (glow.value > 0.001f) GlowLayer(color, glow.value)
-    }
+/** What to change in a valid answer that is not the expected one. */
+private fun adviceFor(other: com.example.michi.data.repository.OtherAnswer, register: String): String = when {
+    other.kind == "N" -> "That works too, but another form is expected: ${other.hint}"
+    register == "polite" -> "Right form, but use polite speech here"
+    register == "casual" -> "Right form, but use casual speech here"
+    else -> "Right form, but use formal speech here"
 }
 
 @Composable
-private fun GlowLayer(color: Color, strength: Float) {
-    Box(
-        Modifier.fillMaxSize().drawBehind {
-            drawRect(Brush.radialGradient(0.35f to Color.Transparent, 1f to color.copy(alpha = strength), center = center, radius = size.maxDimension * 0.6f))
-        }
-    )
+private fun RegisterChip(register: String) {
+    val label = when (register) { "polite" -> "Polite"; "casual" -> "Casual"; "formal" -> "Formal"; else -> return }
+    Text(label, color = TargetTint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.background(TargetTint.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
 }
 
 /**
@@ -238,6 +257,7 @@ internal fun GrammarCloze(
     furigana: Boolean = false,
     autoFocus: Boolean = true,
     onTyping: () -> Unit = {},
+    optionSeed: Int = 0,   // keeps the suggestions in the same order when the question comes back
     below: @Composable ColumnScope.(solved: Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -246,23 +266,23 @@ internal fun GrammarCloze(
         context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE).getBoolean("live_kana_input", true)
     }
     var suggestions by remember { mutableStateOf(prefs.getBoolean("cloze_suggestions", false)) }
-    val options = rememberSaveable { ArrayList((example.distractors + example.target).distinct().shuffled()) }
+    val options = rememberSaveable { ArrayList((example.distractors + example.target).distinct().shuffled(kotlin.random.Random(example.ja.hashCode() + optionSeed))) }
     var typed by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
     var wrong by rememberSaveable { mutableStateOf(listOf<String>()) }
     var solved by rememberSaveable { mutableStateOf(false) }
     var revealed by rememberSaveable { mutableStateOf(false) }
     var missed by rememberSaveable { mutableStateOf(false) }
+    // A valid answer that is not the expected one: what to change, until the next try.
+    var advice by remember { mutableStateOf<String?>(null) }
+    var alsoRight by rememberSaveable { mutableStateOf<String?>(null) }
+    val guide by produceState<com.example.michi.data.repository.AnswerGuide?>(null) {
+        value = withContext(Dispatchers.Default) { repository.answerGuide(example) }
+    }
     val readings by produceState<List<String>?>(null) {
         value = withContext(Dispatchers.Default) { repository.answerReadings(example) }
     }
     val scope = rememberCoroutineScope()
-    val glow = remember { Animatable(0f) }
-    var glowColor by remember { mutableStateOf(Green) }
-    val screenGlow = LocalScreenGlow.current
-    fun flash(c: Color, strength: Float, ms: Int) {
-        if (screenGlow != null) screenGlow(c, strength, ms)
-        else { glowColor = c; scope.launch { glow.snapTo(strength); glow.animateTo(0f, tween(ms)) } }
-    }
+    val flash = com.example.michi.ui.components.LocalScreenGlow.current
     val shake = remember { Animatable(0f) }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -281,7 +301,7 @@ internal fun GrammarCloze(
         solved = true
         focusManager.clearFocus()
         onSolved(right && !missed)
-        speak(example.ja)
+        if (com.example.michi.data.repository.readsAnswersAloud(context)) speak(example.ja)
         if (right) {
             flash(Green, 0.30f, 750)
         }
@@ -289,8 +309,25 @@ internal fun GrammarCloze(
 
     fun answer(text: String) {
         if (solved || AnswerCheck.clean(text).isEmpty()) return
-        if (AnswerCheck.matches(text, example.target, readings.orEmpty())) {
+        advice = null
+        val other = if (AnswerCheck.matches(text, example.target, readings.orEmpty())) null
+            else guide?.others?.firstOrNull { AnswerCheck.matches(text, it.text, listOf(it.reading)) }
+        if (other == null && AnswerCheck.matches(text, example.target, readings.orEmpty())) {
             finish(true)
+        } else if (other?.kind == "OK") {
+            alsoRight = other.text
+            finish(true)
+        } else if (other != null) {
+            // Valid, but not what is asked: no mistake counted, a small shake and what to change.
+            advice = adviceFor(other, guide?.register.orEmpty())
+            flash(Orange, 0.24f, 650)
+            scope.launch {
+                shake.snapTo(0f)
+                shake.animateTo(0f, keyframes {
+                    durationMillis = 300
+                    -6f at 45; 5f at 105; -4f at 165; 2f at 225
+                })
+            }
         } else {
             miss()
             if (text !in wrong) wrong = wrong + text
@@ -313,16 +350,21 @@ internal fun GrammarCloze(
             // Once answered the instruction goes, so that the lesson moves up.
             if (!solved) {
                 Spacer(Modifier.height(16.dp))
-                Text(if (suggestions) "Choose the missing part" else "Type the missing part", color = AppColors.TextSecondary, fontSize = 14.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (suggestions) "Choose the missing part" else "Type the missing part", color = AppColors.TextSecondary, fontSize = 14.sp)
+                    // The register expected, so that a polite and a casual answer are not a guess.
+                    guide?.let { RegisterChip(it.register) }
+                }
                 Spacer(Modifier.height(18.dp))
             } else Spacer(Modifier.height(8.dp))
             val start = example.ja.indexOf(example.target)
+            val shownSentence = @Composable {
             LessonText(
                 buildAnnotatedString {
                     if (start < 0) { append(example.ja); return@buildAnnotatedString }
                     append(example.ja.substring(0, start))
                     if (solved) withStyle(SpanStyle(color = Green, fontWeight = FontWeight.Bold)) { append(example.target) }
-                    else withStyle(SpanStyle(color = TargetTint, fontWeight = FontWeight.Bold)) { append(" ＿＿＿ ") }
+                    else withStyle(SpanStyle(color = AppColors.StudiedPart, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) { append(BLANK) }
                     append(example.ja.substring(start + example.target.length))
                 },
                 furigana = furigana,
@@ -331,6 +373,10 @@ internal fun GrammarCloze(
                 modifier = Modifier.heightIn(min = if (solved) 0.dp else 76.dp).offset { IntOffset(shake.value.dp.roundToPx(), 0) },
                 textAlign = TextAlign.Center
             )
+            }
+            // Once answered, its words can be tapped and held like those of any example.
+            if (solved) AnalysedSentence(example.ja, example.en, example.target, furigana, speak = speak, plain = shownSentence)
+            else shownSentence()
             Spacer(Modifier.height(8.dp))
             // The word to conjugate, so that only the grammar has to be found.
             if (!solved) remember(example) { repository.verbHint(example) }?.let {
@@ -340,13 +386,17 @@ internal fun GrammarCloze(
             // The translation is always shown: for some points a wrong choice is still grammatical.
             TestedEnglish(example)
             Spacer(Modifier.height(4.dp))
-            if (!solved || revealed) Text(
+            if (!solved || revealed || alsoRight != null) Text(
                 when {
                     revealed -> "Answer shown"
+                    solved -> "Your answer is right too: $alsoRight"
+                    advice != null -> advice.orEmpty()
                     !solved && wrong.isNotEmpty() -> "Not that one, try again"
                     else -> " "
                 },
-                color = if (revealed) AppColors.TextSecondary else Red, fontSize = 14.sp
+                color = when { revealed -> AppColors.TextSecondary; solved -> Green; advice != null -> Orange; else -> Red },
+                fontSize = 14.sp, textAlign = TextAlign.Center,
+                fontWeight = if (advice != null && !solved) FontWeight.SemiBold else null
             )
             Spacer(Modifier.height(if (solved) 8.dp else 14.dp))
             if (!solved) {
@@ -380,7 +430,9 @@ internal fun GrammarCloze(
                         OutlinedTextField(
                             value = typed,
                             onValueChange = { v ->
+                                val before = typed.text
                                 typed = if (liveKana) liveKanaInput(typed, v) else v
+                                if (typed.text != before) advice = null
                             },
                             modifier = Modifier.fillMaxWidth().outline().focusRequester(focus).onFocusChanged { if (it.isFocused) onTyping() },
                             shape = shape, colors = colors(), interactionSource = source,
@@ -402,14 +454,9 @@ internal fun GrammarCloze(
                     }) { Text(if (suggestions) "Type it instead" else "Show suggestions") }
                     TextButton(onClick = { miss(); revealed = true; finish(false) }) { Text("Show answer") }
                 }
-            } else {
-                readings?.firstOrNull()?.takeIf { it != example.target }?.let {
-                    Text("${example.target}（$it）", fontSize = 16.sp, color = AppColors.TextPrimary, modifier = Modifier.padding(bottom = 12.dp))
-                }
             }
             below(solved)
             Spacer(Modifier.height(24.dp))
         }
-        if (glow.value > 0.001f) GlowLayer(glowColor, glow.value)
     }
 }

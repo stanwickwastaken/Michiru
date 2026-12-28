@@ -53,6 +53,8 @@ class WordRepository(private val context: Context) {
         private const val PREF_INCLUDE_LOW_RELEVANCE = "include_low_relevance"
         const val MIN_SRS = 1
         private const val EXTRA_PREFIX = "sw_lex:"
+        /** Sentences of the lessons in sentence_examples.db: this and the sentence itself instead of a word's id. */
+        private const val LESSON_PREFIX = "lesson:"
         const val MAX_SRS = 12
         private const val PREF_REVIEW_CLOCK_OFFSET_MS = "clock_offset_ms"
         private const val PREF_REVIEW_CLOCK_FROZEN_AT = "clock_frozen_at"
@@ -403,6 +405,7 @@ class WordRepository(private val context: Context) {
 
     /** Return examples in their source JSON order for the matching dictionary element ID. */
     fun getExampleSentences(elementId: String): List<ReviewExampleSentence> {
+        val owner = examplesOwner(elementId)
         synchronized(examplesCache) { examplesCache[elementId]?.let { return it } }
         val db = sentencesDatabase ?: return emptyList()
         val result = ArrayList<ReviewExampleSentence>()
@@ -410,7 +413,7 @@ class WordRepository(private val context: Context) {
             "sentences",
             arrayOf("sentence_ja", "sentence_en", "target_form"),
             "element_id = ?",
-            arrayOf(elementId),
+            arrayOf(owner),
             null,
             null,
             "rowid"
@@ -427,6 +430,34 @@ class WordRepository(private val context: Context) {
         }
         synchronized(examplesCache) { examplesCache[elementId] = result }
         return result
+    }
+
+    /**
+     * The entry whose example sentences [id] shows. A word saved from a story or a sentence has an id of its own: it shows
+     * those of the dictionary's entry for the same word.
+     */
+    private fun examplesOwner(id: String): String {
+        if (id.startsWith("entry_") || id.startsWith("jmdict:") || id.startsWith("jmnedict:") || id.startsWith(EXTRA_PREFIX)) return id
+        val word = getWordById(id) ?: return id
+        val text = DictionaryExtra[word.text]?.let { it.keptAs ?: it.text }
+        if (text != null && DictionaryExtra[text]?.searchable == true) return EXTRA_PREFIX + text
+        return dbOrNull()?.rawQuery(
+            "SELECT id FROM words WHERE text = ? ORDER BY (reading = ?) DESC, (level IS NULL), sort_order LIMIT 1", arrayOf(text ?: word.text, word.reading.orEmpty())
+        )?.use { if (it.moveToFirst()) it.getString(0) else null } ?: id
+    }
+
+    private val lessonAnalyses = lru<ReadingSentence>(200)
+
+    /** The same if it was read already; never touches the disk. */
+    fun cachedLessonAnalysis(sentenceJa: String): ReadingSentence? = synchronized(lessonAnalyses) { lessonAnalyses[sentenceJa] }
+
+    /** Tokens and analysis of a sentence of the grammar and expression lessons, or null. Call off the UI thread. */
+    fun lessonAnalysis(sentenceJa: String): ReadingSentence? {
+        synchronized(lessonAnalyses) { lessonAnalyses[sentenceJa]?.let { return it } }
+        val found = examplesOf(LESSON_PREFIX + sentenceJa).firstOrNull()?.let { (line, json) -> parseAnalysisLine(json, line)?.second } ?: return null
+        found.annotations.forEach { it.entryId?.let(::getWordById) }   // ready for the screen that colours them
+        synchronized(lessonAnalyses) { lessonAnalyses[sentenceJa] = found }
+        return found
     }
 
     /** Warm everything the answer side of a card needs. Safe to call from a background thread. */
@@ -516,8 +547,8 @@ class WordRepository(private val context: Context) {
     private fun analysesForWord(wordId: String): Map<String, ReadingSentence> {
         synchronized(analysesByWord) { analysesByWord[wordId]?.let { return it } }
         val parsed = HashMap<String, ReadingSentence>()
-        for ((line, json) in examplesOf(wordId)) {
-            parseAnalysisLine(json, line)?.let { (id, sentence) -> parsed["$id|${sentence.text}"] = sentence }
+        for ((line, json) in examplesOf(examplesOwner(wordId))) {
+            parseAnalysisLine(json, line)?.let { (_, sentence) -> parsed["$wordId|${sentence.text}"] = sentence }
         }
         synchronized(analysesByWord) { analysesByWord[wordId] = parsed }
         return parsed
@@ -1752,12 +1783,19 @@ class WordRepository(private val context: Context) {
         val failed = readIdList(failedPrefs, "last_failed_ids_ordered").toMutableList()
         failed.remove(wordId)
         failed.add(0, wordId)
+        setLastReviewFailedIds(failed)
+    }
+
+    fun setLastReviewFailedIds(ids: List<String>) {
         // Keep the legacy set in sync for compatibility with older app versions.
-        failedPrefs.edit()
-            .putString("last_failed_ids_ordered", org.json.JSONArray(failed).toString())
-            .putStringSet("last_failed_ids", failed.toSet())
+        context.getSharedPreferences("michi_review_session", Context.MODE_PRIVATE).edit()
+            .putString("last_failed_ids_ordered", org.json.JSONArray(ids).toString())
+            .putStringSet("last_failed_ids", ids.toSet())
             .apply()
     }
+
+    /** "Move to end" in cram: the word leaves "all failed last review" until it is failed again. */
+    fun removeFromLastReviewFailed(wordId: String) = setLastReviewFailedIds(getLastReviewFailedIds() - wordId)
 
     /** A missed card that is a look-alike kanji goes to the Struggling list. */
     fun noteLookalikeMiss(wordId: String) {

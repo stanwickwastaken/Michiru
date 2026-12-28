@@ -306,7 +306,7 @@ fun ReviewScreen(
     LaunchedEffect(exampleLoopRequest) {
         val request = exampleLoopRequest ?: return@LaunchedEffect
         val repeatDelay = context.getSharedPreferences("michi_tts", android.content.Context.MODE_PRIVATE)
-            .getInt("repeat_delay_ms", 1000).coerceIn(0, 10000).toLong()
+            .getInt("repeat_delay_ms", 0).coerceAtLeast(0).toLong()
         while (exampleLoopRequest == request) {
             completedExampleId = null
             activeExampleId = request.second
@@ -517,6 +517,8 @@ fun ReviewScreen(
     }
 
     fun undoLastAction() {
+        // From the answer: back to its own question first, then to the card before.
+        if (answerShown) { answerShown = false; return }
         val previous =
             history.removeLastOrNull()
                 ?: run { answerShown = false; return }
@@ -822,6 +824,11 @@ internal fun ReviewContent(
     }
     var selectedAnalysisSentence by remember(elementId) { mutableStateOf<ReadingSentence?>(null) }
     var activePopupSentenceIndex by remember(elementId) { mutableIntStateOf(-1) }
+    // Replaying the tutorial of the sentence analysis: that of the first example opens by itself.
+    LaunchedEffect(answerShown, exampleSentences) {
+        if (answerShown && com.example.michi.ui.tutorial.Tutorials.replayPending("analysis"))
+            exampleSentences.firstOrNull()?.let { selectedAnalysisSentence = onSentenceAnalysisRequest(it) }
+    }
     LaunchedEffect(selectedAnalysisSentence) {
         onSentenceAnalysisVisibilityChanged(selectedAnalysisSentence != null)
     }
@@ -1054,9 +1061,7 @@ internal fun ReviewExampleSentenceItem(
                     showEntryDetails = false
                     onPopupActivate()
                     if (selectedAnnotation != null && reviewPrefs.getBoolean("auto_read_entries", false)) {
-                        val word = annotation.entryId?.let(wordRepository::getWordById)?.text
-                            ?: annotation.spProposal?.text ?: annotation.surface
-                        onPlayEntry(word, "review-entry-${elementId}-${sentenceIndex}-${annotation.start}")
+                        onPlayEntry(com.example.michi.data.repository.SpokenForm.of(annotation), "review-entry-${elementId}-${sentenceIndex}-${annotation.start}")
                     }
                 },
                 onSentenceLongPress = onSentenceLongPress
@@ -1212,7 +1217,7 @@ private fun ReviewJapaneseSentence(
                         }
                     } == true
                     if (!overlapsSelected) {
-                        addStyle(SpanStyle(color = Color(0xFFE57373)), found, found + sentence.targetForm.length)
+                        addStyle(SpanStyle(color = AppColors.StudiedPart), found, found + sentence.targetForm.length)
                     }
                     from = found + sentence.targetForm.length
                 }

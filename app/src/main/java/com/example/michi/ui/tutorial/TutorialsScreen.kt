@@ -51,7 +51,7 @@ fun GuideModePicker() {
 fun TutorialsScreen(onHomeClick: () -> Unit, onSearchClick: () -> Unit, onBackClick: () -> Unit, onView: (String) -> Unit) {
     Tutorials.version   // redraw when a seen mark changes
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = onBackClick, onSearchClick = onSearchClick)
+        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = com.example.michi.navigation.LocalTopBarActions.current?.settings ?: onBackClick, onSearchClick = onSearchClick)
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)

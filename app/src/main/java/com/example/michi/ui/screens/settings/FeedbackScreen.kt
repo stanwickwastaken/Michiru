@@ -89,7 +89,7 @@ fun FeedbackScreen(onHomeClick: () -> Unit, onSearchClick: () -> Unit, onBackCli
     val ready = category != null && message.isNotBlank() && !translationBlocked
     val shape = RoundedCornerShape(14.dp)
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = onBackClick, onSearchClick = onSearchClick)
+        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = com.example.michi.navigation.LocalTopBarActions.current?.settings ?: onBackClick, onSearchClick = onSearchClick)
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -1,5 +1,6 @@
 package com.example.michi.ui.screens.kana
 
+import com.example.michi.ui.tutorial.tutorialTarget
 import androidx.compose.material.icons.filled.SwapHoriz
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -110,12 +111,12 @@ fun KanaPracticeScreen(profileRepository: ProfileRepository, onBack: () -> Unit)
         )
     } else {
         BackHandler { quizPool = null }
-        KanaQuiz(
+        com.example.michi.ui.components.ScreenGlow { KanaQuiz(
             pool = pool,
             inverted = inverted,
             profileRepository = profileRepository,
             onBackToSelection = { quizPool = null }
-        )
+        ) }
     }
 }
 
@@ -183,7 +184,9 @@ private fun KanaSelection(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SegmentedTabs(listOf("Hiragana", "Katakana", "Both"), tab, onTabChange)
+            com.example.michi.ui.tutorial.TutorialPlace("kana")
+            SegmentedTabs(listOf("Hiragana", "Katakana", "Both"), tab, onTabChange, Modifier.tutorialTarget("kana.tabs"),
+                tutorialTargets = listOf("kana.hiragana", "kana.katakana"))
             // Which kind of kana is shown (and practised).
             SegmentedTabs(
                 KanaVariant.entries.map { if (it == KanaVariant.MONOGRAPH) "Normal" else it.label },
@@ -332,9 +335,8 @@ private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: Pro
     var rightChoice by remember(round) { mutableStateOf<String?>(null) }
     val current = queue.firstOrNull()
 
-    // Screen-edge glow and kana shake.
-    val glow = remember { Animatable(0f) }
-    var glowColor by remember { mutableStateOf(CorrectGreen) }
+    // Page glow and kana shake.
+    val flash = com.example.michi.ui.components.LocalScreenGlow.current
     val shake = remember { Animatable(0f) }
 
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
@@ -361,11 +363,7 @@ private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: Pro
             if (firstTry && kana.id !in missed) correctFirstTry++
             profileRepository.award(if (firstTry) XpRules.KANA_CORRECT_XP else 0, correct = firstTry)
             safeSpeakMichiTts(tts, kana.text, "kana-${kana.id}", context)
-            glowColor = CorrectGreen
-            scope.launch {
-                glow.snapTo(0.30f)
-                glow.animateTo(0f, tween(durationMillis = 750))
-            }
+            flash(CorrectGreen, 0.30f, 750)
             scope.launch {
                 delay(700L)
                 val rest = queue.drop(1).toMutableList()
@@ -378,11 +376,7 @@ private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: Pro
             if (wrongChoices.isEmpty()) profileRepository.award(0, correct = false)
             wrongChoices = wrongChoices + option
             missed = missed + kana.id
-            glowColor = WrongRed
-            scope.launch {
-                glow.snapTo(0.34f)
-                glow.animateTo(0f, tween(durationMillis = 650))
-            }
+            flash(WrongRed, 0.34f, 650)
             scope.launch {
                 shake.snapTo(0f)
                 shake.animateTo(
@@ -503,23 +497,6 @@ private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: Pro
                 }
                 Spacer(Modifier.weight(0.4f))
                 Spacer(Modifier.height(40.dp))
-            }
-            // Soft glow from the screen edges; the centre stays clear.
-            if (glow.value > 0.001f) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .drawBehind {
-                            drawRect(
-                                Brush.radialGradient(
-                                    0.35f to Color.Transparent,
-                                    1f to glowColor.copy(alpha = glow.value),
-                                    center = center,
-                                    radius = size.maxDimension * 0.6f
-                                )
-                            )
-                        }
-                )
             }
         }
     }
