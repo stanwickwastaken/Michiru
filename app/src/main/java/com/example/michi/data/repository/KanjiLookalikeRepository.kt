@@ -47,6 +47,19 @@ class KanjiLookalikeRepository(private val context: Context, private val wordRep
         }
     }
 
+    /**
+     * What looks like [text], the user's own groups included: for the element itself, else for each of its kanji. Each group is
+     * named by the element or kanji it is about. Hits the database: call off the main thread.
+     */
+    fun similarTo(text: String): List<Pair<LookalikeKanji, List<LookalikeKanji>>> {
+        val groups = allItems.associateBy { it.first.text }
+        // A kanji is listed alone or with its kana ending (待つ).
+        val byKanji = allItems.groupBy { item -> item.first.text.filter { it in '一'..'鿿' } }
+        val found = groups[text]?.let(::listOf)
+            ?: text.filter { it in '一'..'鿿' }.toSet().mapNotNull { c -> groups[c.toString()] ?: byKanji[c.toString()]?.firstOrNull() }
+        return found.mapNotNull { (one, group) -> group.filter { it.text != one.text }.takeIf { it.isNotEmpty() }?.let { one to it } }
+    }
+
     // ---- Groups the user built ----
     private fun ownGroups(): List<List<LookalikeKanji>> = runCatching {
         val all = org.json.JSONArray(prefs.getString(OWN_GROUPS, "[]"))

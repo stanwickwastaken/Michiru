@@ -652,7 +652,7 @@ class StoryRepository(private val context: Context) {
     }
 
     companion object {
-        const val STORY_DATA_VERSION = 24
+        const val STORY_DATA_VERSION = 25
         private const val TAG = "StoryRepository"
     }
 }

@@ -133,19 +133,19 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Spacer(Modifier.height(8.dp))
-                Text("What does it mean?", color = AppColors.TextSecondary, fontSize = 14.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    LessonText(lesson.jp, furigana, 30f, fontWeight = FontWeight.Bold, reading = lesson.reading, translate = false)
+                    LessonText(lesson.jp, furigana, 40f, fontWeight = FontWeight.Bold, reading = lesson.reading, translate = false)
                 }
                 if (shown) {
                     MichiCard(Modifier.fillMaxWidth()) {
                         if (lesson.reading.isNotBlank() && lesson.reading != lesson.jp)
-                            Text(lesson.reading, fontSize = 15.sp, color = AppColors.TextSecondary)
-                        Text(lesson.meaning, fontSize = 19.sp, color = AppColors.GrammarAccent, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
-                        if (lesson.usage.isNotBlank()) Text(lesson.usage, fontSize = 15.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(top = 8.dp))
+                            Text(lesson.reading, fontSize = 18.sp, color = AppColors.TextSecondary)
+                        Text(lesson.meaning, fontSize = 24.sp, color = AppColors.GrammarAccent, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
+                        if (lesson.usage.isNotBlank()) Text(lesson.usage, fontSize = 17.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(top = 8.dp))
                     }
                     if (example != null) MichiCard(Modifier.fillMaxWidth(), padding = 14.dp) {
-                        AnalysedSentence(example.ja, example.en, "", furigana, speak = ::speak, plain = {
+                        AnalysedSentence(example.ja, example.en, example.part, furigana, targetIsWord = true, speak = ::speak, plain = {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 LessonText(example.ja, furigana, 18f, reading = example.reading, translate = false)
@@ -155,10 +155,13 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play example"), tint = AppColors.Accent)
                             }
                         }
-                        }) { Text(example.en, fontSize = 14.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(start = 44.dp)) }
+                        }) { Text(example.en, fontSize = 16.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(start = 44.dp)) }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                if (shown && example != null) {
+                    com.example.michi.ui.tutorial.SentencePage(lesson.id)
+                    com.example.michi.ui.components.BoxRoom()
+                }
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val btn = Modifier.height(56.dp)

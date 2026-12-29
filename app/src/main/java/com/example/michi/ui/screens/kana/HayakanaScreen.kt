@@ -257,7 +257,7 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                 Spacer(Modifier.height(24.dp))
                 val count = KanaData.select(scripts, variants).size
                 Text(
-                    if (best >= 0) "$count kana  ·  ${count * 60_000L / best.coerceAtLeast(1)} per minute  ·  best ${formatTime(best)}" else "$count kana",
+                    if (best >= 0) "$count kana  ·  ${count * 60_000L / best.coerceAtLeast(1)} per minute  ·  best ${formatExact(best)}" else "$count kana",
                     color = GameDim,
                     fontSize = 14.sp
                 )
@@ -413,13 +413,13 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                     Modifier.fillMaxWidth().background(GameTile, CardShape).padding(22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(formatTime(elapsed), color = GameAccent, fontSize = 52.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                    Text(formatExact(elapsed), color = GameAccent, fontSize = 48.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         when {
                             newBest -> "New best time!"
                             peeked -> "Runs with a turned card do not count for the best time"
-                            best >= 0 -> "Best: ${formatTime(best)}"
+                            best >= 0 -> "Best: ${formatExact(best)}"
                             else -> ""
                         },
                         color = GameText,
@@ -507,3 +507,7 @@ private fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000
     return "%02d:%02d".format(java.util.Locale.ROOT, totalSeconds / 60, totalSeconds % 60)
 }
+
+/** The result of a run, to the hundredth of a second. */
+private fun formatExact(ms: Long): String =
+    "%02d:%02d.%02d".format(java.util.Locale.ROOT, ms / 60_000, ms / 1000 % 60, ms / 10 % 100)

@@ -563,8 +563,39 @@ class WordRepository(private val context: Context) {
         }.getOrDefault(emptyMap())
     }
 
-    /** Tokens and analysis of a writing sentence, or null if it has none. */
+    /**
+     * Tokens and analysis of a sentence to write, or null if it has none: those of the writing practice, else of a lesson, an
+     * example sentence or a story, where sentences can be added from. Call off the UI thread.
+     */
     fun writingAnalysis(sentenceJa: String): ReadingSentence? =
+        ownWritingAnalysis(sentenceJa) ?: lessonAnalysis(sentenceJa) ?: exampleAnalysis(sentenceJa) ?: storyAnalysis(sentenceJa)
+
+    private fun exampleAnalysis(sentenceJa: String): ReadingSentence? =
+        elementIdOfSentence(sentenceJa).takeIf { it.isNotEmpty() }?.let { getExampleSentenceAnalysis(it, sentenceJa) }
+
+    /** Looked up in the small index of story sentences (table story_sentences of sentence_examples.db: a hash, the story's id). */
+    private fun storyAnalysis(sentenceJa: String): ReadingSentence? {
+        fun flat(text: String) = text.filterNot { it == '\r' || it == '\n' }.trim()
+        val wanted = flat(sentenceJa)
+        val digest = java.security.MessageDigest.getInstance("SHA-1").digest(wanted.toByteArray(Charsets.UTF_8))
+        val hash = java.nio.ByteBuffer.wrap(digest).long
+        val stories = runCatching {
+            examplesDb()?.rawQuery("SELECT story FROM story_sentences WHERE hash = ?", arrayOf(hash.toString()))
+                ?.use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+        }.getOrNull().orEmpty()
+        for (id in stories) {
+            val story = analysisParser.getStory(id) ?: continue
+            val sentence = story.sentences.firstOrNull { flat(it.text) == wanted } ?: continue
+            // A word that only has the story's own entry carries it along, as in the story.
+            return sentence.copy(annotations = sentence.annotations.map { a ->
+                if (a.spProposal != null || a.entryId?.let(::getWordById) != null) a
+                else a.copy(spProposal = analysisParser.findSpEntry(story, sentence, a))
+            })
+        }
+        return null
+    }
+
+    private fun ownWritingAnalysis(sentenceJa: String): ReadingSentence? =
         writingAnalysisLines[sentenceJa]?.let { parseAnalysisLine(it, 0)?.second }?.let { sentence ->
             sentence.copy(annotations = sentence.annotations.map { a ->
                 val own = a.entryId?.let(writingEntries::get)
@@ -1154,6 +1185,7 @@ class WordRepository(private val context: Context) {
         contextReviewPrefs.edit().putString("entries", array.toString()).apply()
         contextWordsCache = null
         publishWord(word)
+        reviewVersion.intValue++
     }
 
     /** Add a contextual story entry to the same SRS queue used by regular words. */
@@ -1621,10 +1653,30 @@ class WordRepository(private val context: Context) {
         refreshVisibleWordsAsync()
     }
 
+    /** Grows whenever a word enters or leaves the reviews, or changes level: screens that colour words by it read it to redraw. */
+    val reviewVersion = androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** When each word was mastered or ghosted (since 1.4), to look back over the oldest first. */
+    private val archiveDates by lazy { context.getSharedPreferences("michi_archive_dates", Context.MODE_PRIVATE) }
+
+    private fun noteArchived(word: MichiWord) {
+        val state = when { word.rawReviewLevel == VocabularyLevel.GHOSTED -> "g"; word.srs == MAX_SRS -> "m"; else -> null }
+        val old = archiveDates.getString(word.id, null)
+        if (state == null) { if (old != null) archiveDates.edit().remove(word.id).apply() }
+        else if (old?.startsWith(state) != true) archiveDates.edit().putString(word.id, state + System.currentTimeMillis()).apply()
+    }
+
+    /** When [wordId] was mastered or ghosted; 0 when it was before this was noted. */
+    fun archivedAt(wordId: String): Long = archiveDates.getString(wordId, null)?.drop(1)?.toLongOrNull() ?: 0L
+
     /** Puts a word back exactly as it was (undoing a change made to it). */
     fun restoreWordState(word: MichiWord) = saveWordState(word)
 
     private fun saveWordState(word: MichiWord) {
+        try { storeWordState(word) } finally { reviewVersion.intValue++ }
+    }
+
+    private fun storeWordState(word: MichiWord) {
         if (word.isContextEntry || word.id.startsWith("sw_")) {
             saveContextReviewWord(word.copy(isContextEntry = true))
             refreshReviewClock()
@@ -1640,6 +1692,7 @@ class WordRepository(private val context: Context) {
             put("review_count", word.reviewCount)
         }
         db.update("words", values, "id = ?", arrayOf(word.id))
+        noteArchived(word)
         publishWord(word)
         refreshReviewClock()
     }
@@ -1769,6 +1822,7 @@ class WordRepository(private val context: Context) {
 
     /** Move an Again-rated word to the head of the persistent cram priority list. */
     fun recordCramAgain(wordId: String) {
+        com.example.michi.widget.WidgetQueue.again(context, wordId)
         val priority = readIdList(cramPriorityPrefs, "ordered_ids").toMutableList()
         priority.remove(wordId)
         priority.add(0, wordId)
@@ -1799,6 +1853,7 @@ class WordRepository(private val context: Context) {
 
     /** A missed card that is a look-alike kanji goes to the Struggling list. */
     fun noteLookalikeMiss(wordId: String) {
+        com.example.michi.widget.WidgetQueue.again(context, wordId)
         val word = getWordById(wordId) ?: return
         runCatching { KanjiLookalikeRepository.noteReviewMiss(context, word.text) }
     }

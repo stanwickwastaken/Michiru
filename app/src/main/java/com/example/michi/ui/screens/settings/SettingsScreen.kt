@@ -1488,8 +1488,7 @@ internal fun AppearanceSettings() {
         selectedIndex = modes.indexOf(com.example.michi.ui.theme.ThemeState.mode),
         onSelect = { com.example.michi.ui.theme.ThemeState.selectMode(modes[it]) }
     )
-    // Only offered in dark mode (chosen, or followed from the system), where the light bar stands out.
-    if (com.example.michi.ui.theme.ThemeState.isDark) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Hide the navigation bar", color = AppColors.TextPrimary)
             Text("The bar at the bottom becomes transparent. Its buttons stay visible.",

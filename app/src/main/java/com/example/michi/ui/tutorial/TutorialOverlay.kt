@@ -71,6 +71,7 @@ fun TutorialOverlay() {
         if (WhatsNew.pending.isNotEmpty() && Tutorials.welcomeDone && Tutorials.welcomeStep == 0 && Tutorials.active == null) WhatsNewDialog()
         // Looked for once the welcome is answered, and not over a tutorial.
         if (Tutorials.welcomeDone && Tutorials.welcomeStep == 0 && Tutorials.active == null && WhatsNew.pending.isEmpty()) com.example.michi.update.UpdateFeature.Popup()
+        if (SentenceTip.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) SentenceTipDialog()
         HoldHint.entries.forEach { HoldBubble(it, origin) }
     }
 }

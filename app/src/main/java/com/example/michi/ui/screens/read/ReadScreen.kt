@@ -1498,7 +1498,7 @@ private fun StoryReaderScreen(
             LazyColumn(
                 state = storyListState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 24.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = com.example.michi.ui.components.BOX_ROOM),   // room for the box of a word in the last lines
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 item(key = "story-title-${story.id}") {
@@ -1650,6 +1650,7 @@ private fun StoryReaderScreen(
                             }
                         }
                         com.example.michi.ui.tutorial.TutorialPlace("reader")
+                        com.example.michi.ui.tutorial.SentencePage(story.id)
                         // The tutorial points at the first sentence (its lines, across the text's width), not the whole story.
                         var storyTextCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
                         LaunchedEffect(textLayout, storyTextCoords, targetText) {
@@ -2640,6 +2641,7 @@ internal fun EntryInformationCard(
     isLooping: Boolean = false,
     onPlay: (String) -> Unit,
     onDoublePlay: (String) -> Unit = onPlay,
+    addable: Boolean = true,
     onOpenDetails: () -> Unit = {}
 ) {
     @Suppress("NAME_SHADOWING") val regularWord = regularWord
@@ -2690,8 +2692,8 @@ internal fun EntryInformationCard(
     var isInReview by remember(reviewEntryId, regularWord?.inReview) {
         mutableStateOf(regularWord?.inReview ?: wordRepository.isContextEntryInReview(contextReviewId))
     }
-    val canAddToReview = regularWord != null ||
-        (contextReviewId != null && spEntry?.contextualOnly != true && annotation.contextVocab != false)
+    val canAddToReview = addable && (regularWord != null ||
+        (contextReviewId != null && spEntry?.contextualOnly != true && annotation.contextVocab != false))
     var systemMessage by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var systemMessageId by remember { mutableStateOf(0) }
     fun showSystemMessage(message: String) {

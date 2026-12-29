@@ -55,9 +55,14 @@ class WordWidgetProvider : AppWidgetProvider() {
         return runCatching { SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY) }.getOrNull()
     }
 
-    /** A random word: from your review list when it has any, otherwise any N5–N1 word that is not ghosted. */
-    private fun randomWord(context: Context, exclude: String?): Entry? {
+    /** The next word: from your review list, in the widget's own order ([WidgetQueue]); without one, any N5–N1 word that is not ghosted. */
+    private fun nextWord(context: Context, exclude: String?): Entry? {
         val db = openDictionary(context) ?: return null
+        val mine = runCatching {
+            db.rawQuery("SELECT id FROM words WHERE in_review = 1 AND raw_review_level != 'GHOSTED' AND kind IN ('vocab', 'kanji') " +
+                "AND meaning_en IS NOT NULL AND meaning_en != ''", null).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
+        }.getOrDefault(emptySet())
+        WidgetQueue.next(context, mine, exclude)?.let { id -> db.close(); return load(context, id) }
         return db.use {
             fun query(where: String): Entry? = it.rawQuery(
                 "SELECT id, text, reading, meaning_en, level FROM words WHERE kind = 'vocab' AND meaning_en IS NOT NULL AND meaning_en != '' " +
@@ -66,7 +71,7 @@ class WordWidgetProvider : AppWidgetProvider() {
             ).use { c ->
                 if (c.moveToFirst()) Entry(c.getString(0), c.getString(1), c.getString(2) ?: "", c.getString(3) ?: "", c.getString(4) ?: "") else null
             }
-            runCatching { query("in_review = 1") }.getOrNull() ?: runCatching { query("level IN ('N5','N4','N3','N2','N1')") }.getOrNull()
+            runCatching { query("level IN ('N5','N4','N3','N2','N1')") }.getOrNull()
         }
     }
 
@@ -81,7 +86,7 @@ class WordWidgetProvider : AppWidgetProvider() {
 
     private fun pickNext(context: Context, widgetId: Int) {
         val p = prefs(context)
-        val next = randomWord(context, p.getString("word_$widgetId", null))
+        val next = nextWord(context, p.getString("word_$widgetId", null))
         p.edit().apply {
             if (next != null) putString("word_$widgetId", next.id)
             putBoolean("revealed_$widgetId", false)

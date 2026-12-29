@@ -60,6 +60,7 @@ import com.example.michi.data.japanese.AlternateWordings
 import com.example.michi.data.japanese.AnswerCheck
 import com.example.michi.data.japanese.Wording
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoStories
 import com.example.michi.data.repository.PracticeSentence
 import com.example.michi.data.repository.SavedSentence
 import com.example.michi.data.repository.StudiedWords
@@ -100,6 +101,11 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
     var version by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(false) }
 
+    var stories by rememberSaveable { mutableStateOf(false) }
+    if (stories) {
+        WritingStoriesScreen(wordRepository, practice, prefs.getBoolean("live_kana_input", true)) { stories = false }
+        return
+    }
     val current = session
     if (current != null) {
         WritingSession(current, wordRepository, practice, prefs.getBoolean("live_kana_input", true), onExit = { session = null; version++ })
@@ -108,9 +114,9 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
     Column(Modifier.fillMaxSize()) {
     SubScreenHeader("Write sentences", onBack)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val addedCount = remember(version) { practice.added().size }
         val mineCount = remember(version) { practice.saved().size }
-        val tabs = listOf("New sentences", "Added ($addedCount)", "My list ($mineCount)")
+        val tabs = listOf("New sentences", "Added", "My list ($mineCount)")
+        PillButton("Write a story", Icons.Default.AutoStories, { stories = true }, Modifier.fillMaxWidth())
         SegmentedTabs(tabs, tab, { tab = it; writePrefs.edit().putInt("write_tab_v2", it).apply() })
         val countRow: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 10.dp)) {
@@ -173,7 +179,9 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
             fun asPractice(s: SavedSentence) = (WritingSentenceBank.find(context, s.ja)
                 // One the user rewrote the English of keeps their words.
                 ?.takeIf { !s.written }) ?: PracticeSentence("", s.ja, s.en, s.target, vocab = s.vocab)
-            val studied by produceState<List<Pair<PracticeSentence, StudiedWords.Fit>>?>(null, studiedOnly, version, tab) {
+            // Counted again only when the sentences themselves change, not when one is put in "My list" too.
+            val keptJa = kept.map { it.ja }
+            val studied by produceState<List<Pair<PracticeSentence, StudiedWords.Fit>>?>(null, studiedOnly, keptJa, tab) {
                 value = null
                 if (studiedOnly) value = withContext(Dispatchers.IO) {
                     val words = wordRepository.studiedWords()
@@ -277,7 +285,12 @@ private fun OwnSentenceDialog(japanese: String, english: String, onDismiss: () -
 }
 
 @Composable
-private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: WordRepository, practice: SentencePracticeRepository, liveKana: Boolean, onExit: () -> Unit) {
+internal fun WritingSession(
+    sentences: List<PracticeSentence>, wordRepository: WordRepository, practice: SentencePracticeRepository, liveKana: Boolean,
+    /** A sentence of a story: shown as [StoryJudge.prompt], and the user says whether it was right. */
+    judge: StoryJudge? = null,
+    onExit: () -> Unit
+) {
     val context = LocalContext.current
     var index by rememberSaveable { mutableIntStateOf(0) }
     var typed by remember(index) { mutableStateOf(TextFieldValue("")) }
@@ -319,7 +332,6 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
     }
     val reviewPrefs = remember { context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE) }
     var colored by remember { mutableStateOf(reviewPrefs.getBoolean("highlight_review_vocabulary", true)) }
-    var popupIndex by remember(index) { mutableIntStateOf(-1) }
     var analysisOpen by remember(index) { mutableStateOf<com.example.michi.data.repository.ReadingSentence?>(null) }
     // A sentence of the bank lists its accepted wordings; the others get rule-based ones.
     val fromBank = sentence.element.isNotEmpty()
@@ -327,11 +339,16 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
         val alternatives = wordings
         value = checked && alternatives != null &&
             withContext(Dispatchers.Default) {
-                if (fromBank) (listOf(sentence.ja) + sentence.accept).any { AlternateWordings.accepts(typed.text, it, emptyList()) }
+                if (fromBank || judge != null) (listOf(sentence.ja) + sentence.accept).any { AlternateWordings.accepts(typed.text, it, emptyList()) }
                 else AlternateWordings.accepts(typed.text, sentence.ja, alternatives)
             }
     }
     val exact = accepted && AnswerCheck.clean(typed.text) == AnswerCheck.clean(sentence.ja)
+    // The same sentence, polite for a casual one and the reverse.
+    val otherRegister by produceState<Wording?>(null, index) {
+        value = null
+        value = withContext(Dispatchers.Default) { AlternateWordings.otherRegister(sentence.ja) }
+    }
     // Vocabulary clues, all shown at once when asked for.
     var cluesShown by rememberSaveable(index) { mutableStateOf(false) }
     val clues by produceState<List<VocabClue>?>(null, index, cluesShown) {
@@ -357,17 +374,17 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
             activeEntryId = null, loopingEntryId = null, useContextGlosses = true,
             onPlayEntry = speak, onLoopEntry = speak,
             onSentenceLongPress = { analysisOpen = analysed[ja] },
-            onPopupActivate = { popupIndex = position }, popupActive = popupIndex == position,
             showTranslation = false
         )
     }
 
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-        SubScreenHeader("Write sentences", onExit) {
+        SubScreenHeader(if (judge == null) "Write sentences" else "Write a story", onExit) {
             FuriganaButton(furigana) { furigana = !furigana; prefs.edit().putBoolean("write_furigana", furigana).apply() }
         }
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("${index + 1}/${sentences.size}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
+            if (judge == null) Text("${index + 1}/${sentences.size}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
+            else StoryScore(judge.score)
             if (index > 0 || checked) UndoAnswerButton {
                 if (checked) backToQuestion()
                 else {
@@ -381,7 +398,8 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MichiCard(Modifier.fillMaxWidth()) {
                 Text("Write this in Japanese", fontSize = 13.sp, color = AppColors.TextSecondary)
-                Text(sentence.en, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary, modifier = Modifier.padding(top = 4.dp))
+                if (judge == null) Text(sentence.en, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary, modifier = Modifier.padding(top = 4.dp))
+                else androidx.compose.material3.Text(judge.prompt, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary, modifier = Modifier.padding(top = 4.dp))
             }
             val box = rememberAnswerBox()
             with(box) {
@@ -430,8 +448,7 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
             if (checked) {
                 MichiCard(Modifier.fillMaxWidth(), color = if (accepted) Color(0x332E9E5B) else AppColors.CardBackground) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (exact) Spacer(Modifier.weight(1f))
-                        else Text(if (accepted) "Right, another wording" else "The sentence",
+                        Text(if (accepted) "Perfectly right" else "The sentence",
                             fontSize = 13.sp, color = if (accepted) Color(0xFF2E9E5B) else AppColors.TextSecondary,
                             fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         // Same switch as in stories and reviews: the blue / green word colours.
@@ -448,6 +465,13 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
                         LessonText(sentence.ja, furigana, 22f, modifier = Modifier.weight(1f).padding(top = 4.dp))
                         IconButton(onClick = { safeSpeakMichiTts(tts, sentence.ja, "write-${sentence.ja.hashCode()}", context) }) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play"), tint = AppColors.TextSecondary)
+                        }
+                    }
+                    otherRegister?.let { other ->
+                        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(other.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextSecondary,
+                                modifier = Modifier.background(AppColors.ButtonBackground, RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 2.dp))
+                            LessonText(other.text, furigana, 16f, AppColors.TextPrimary, Modifier.padding(start = 8.dp), translate = false)
                         }
                     }
                     if (!exact && typed.text.isNotBlank()) {
@@ -470,10 +494,21 @@ private fun WritingSession(sentences: List<PracticeSentence>, wordRepository: Wo
                     }
                     savedVersion++
                 }
+                if (analysed.isNotEmpty()) {
+                    com.example.michi.ui.tutorial.SentencePage(sentence.ja)
+                    com.example.michi.ui.components.BoxRoom()
+                }
             }
         }
         // Next stays at the bottom; there is nothing there while writing.
-        if (checked) Button(onClick = {
+        if (checked && judge != null) Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(Triple("Not right", Color(0xFFB74645), false), Triple("Right", Color(0xFF2E774C), true)).forEach { (label, color, good) ->
+                Button(onClick = { judge.onJudged(good); onExit() }, modifier = Modifier.weight(1f).height(54.dp), shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White)) {
+                    Text(label, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        } else if (checked) Button(onClick = {
             if (index + 1 < sentences.size) index++ else onExit()
         }, modifier = Modifier.fillMaxWidth().padding(14.dp).height(54.dp), shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = AppColors.Header, contentColor = Color.White)) {

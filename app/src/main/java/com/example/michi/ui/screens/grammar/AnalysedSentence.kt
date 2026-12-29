@@ -32,6 +32,8 @@ internal fun AnalysedSentence(
     modifier: Modifier = Modifier,
     speak: (String) -> Unit,
     plain: @Composable () -> Unit,
+    /** The part is an expression with its own review list: its words cannot be added to the vocabulary reviews. */
+    targetIsWord: Boolean = false,
     below: @Composable () -> Unit = {}   // under the sentence (its English); [plain] has its own
 ) {
     val context = LocalContext.current
@@ -48,7 +50,6 @@ internal fun AnalysedSentence(
         return
     }
     val prefs = remember { context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE) }
-    var popup by remember(ja) { mutableStateOf(false) }
     var open by remember(ja) { mutableStateOf(false) }
     val say = { text: String, _: String -> speak(text) }
     Column(modifier) {
@@ -61,7 +62,7 @@ internal fun AnalysedSentence(
             activeEntryId = null, loopingEntryId = null, useContextGlosses = true,
             onPlayEntry = say, onLoopEntry = say,
             onSentenceLongPress = { open = true },
-            onPopupActivate = { popup = true }, popupActive = popup,
+            fixedPart = if (targetIsWord) target else "",
             showTranslation = false
         )
         below()

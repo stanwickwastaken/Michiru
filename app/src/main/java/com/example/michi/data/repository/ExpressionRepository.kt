@@ -3,7 +3,7 @@ package com.example.michi.data.repository
 import android.content.Context
 import org.json.JSONArray
 
-data class ExpressionExample(val ja: String, val reading: String, val en: String)
+data class ExpressionExample(val ja: String, val reading: String, val en: String, /** The expression as it stands in the sentence; empty when it only shows a reply to it. */ val part: String = "")
 
 data class ExpressionLesson(
     val id: String,
@@ -43,7 +43,7 @@ class ExpressionRepository(private val context: Context) {
                     register = o.optString("register"), usage = o.optString("usage"), notes = o.optString("notes"),
                     examples = List(ex.length()) { j ->
                         val e = ex.getJSONObject(j)
-                        ExpressionExample(e.optString("ja"), e.optString("reading"), e.optString("en"))
+                        ExpressionExample(e.optString("ja"), e.optString("reading"), e.optString("en"), e.optString("part"))
                     }
                 )
             }

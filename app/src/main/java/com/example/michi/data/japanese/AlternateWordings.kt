@@ -33,6 +33,7 @@ object AlternateWordings {
             listOfNotNull(text, SUBJECTS.firstOrNull { text.startsWith(it) }?.let { text.removePrefix(it).removePrefix("、") })
         }.distinct()
         if (candidates.any { AnswerCheck.clean(it) == AnswerCheck.clean(typed) }) return true
+        if (sameWhateverTheRegister(typed, candidates)) return true
         // Kana or romaji answers: compare with the readings, particles both as written and as spoken.
         return candidates.any { candidate ->
             val tokens = JapaneseReadingAnalyzer.morphemes(candidate)
@@ -42,6 +43,87 @@ object AlternateWordings {
             }
             AnswerCheck.matches(typed, candidate, listOf(written, spoken))
         }
+    }
+
+    /** The same sentence in the other register ("Casual" for a polite one, "Polite" for a casual one), or null where none is sure. */
+    fun otherRegister(sentence: String): Wording? {
+        val question = sentence.trimEnd('。', '？', '?', ' ').endsWith("か")
+        val tokens = JapaneseReadingAnalyzer.morphemes(if (question) sentence.trimEnd('。', '？', '?', ' ').dropLast(1) else sentence)
+        // 行きますか becomes 行く？; the other way round is left alone (行く？ may be 行きますか or 行くんですか).
+        return casual(tokens)?.let { Wording("Casual", if (question) it.removeSuffix("だ") + "？" else it) }
+            ?: if (question || sentence.trimEnd().endsWith("？")) null else polite(tokens)?.let { Wording("Polite", it) }
+    }
+
+    // ---- Comparing without the register ----
+    // Polite or casual, with or without ね / よ, 学生だ for 学生ですね: the same answer.
+
+    private val ENDINGS = Regex("(よね|よな|なあ|ねえ|ね|よ|な|わ|ぞ|さ)+$")
+
+    private fun isQuestion(text: String) = text.trimEnd('。', ' ', '　').let { it.endsWith("？") || it.endsWith("?") || it.endsWith("か") }
+
+    /** Takes the end that only carries register or tone off [text] (already cleaned of its punctuation). */
+    private fun core(text: String, question: Boolean): String {
+        var t = text
+        if (question) t = t.removeSuffix("か").removeSuffix("の")
+        t = t.replace(ENDINGS, "")
+        return t.removeSuffix("です").removeSuffix("だ").ifEmpty { text }
+    }
+
+    private fun sameWhateverTheRegister(typed: String, candidates: List<String>): Boolean {
+        fun norm(s: String) = com.example.michi.data.kana.KanaText.normalize(AnswerCheck.clean(s))
+        val asked = isQuestion(typed)
+        val form = AnswerCheck.typedForm(typed)
+        if (form.isEmpty()) return false
+        val answers = setOf(core(form, asked), core(norm(plain(typed)), asked))
+        return candidates.any { candidate ->
+            val question = isQuestion(candidate)
+            if (question != asked) return@any false
+            val statement = if (question) candidate.trimEnd('。', '？', '?', ' ').removeSuffix("か") else candidate
+            val tokens = JapaneseReadingAnalyzer.morphemes(statement)
+            listOfNotNull(statement, casual(tokens), polite(tokens), plain(statement)).distinct().any { text ->
+                val parts = JapaneseReadingAnalyzer.morphemes(text)
+                val spoken = parts.joinToString("") {
+                    if (it.pos == "助詞" && it.surface == "は") "わ" else if (it.pos == "助詞" && it.surface == "へ") "え" else it.reading
+                }
+                listOf(text, parts.joinToString("") { it.reading }, spoken).any { core(norm(it), question) in answers }
+            }
+        }
+    }
+
+    /** [text] with every polite form put in its plain one, also inside the sentence (雨ですから: 雨だから). */
+    private fun plain(text: String): String {
+        val t = JapaneseReadingAnalyzer.morphemes(text)
+        val out = StringBuilder()
+        var i = 0
+        fun at(k: Int) = t.getOrNull(k)
+        while (i < t.size) {
+            val m = t[i]
+            if (m.pos == "動詞" && at(i + 1)?.base == "ます") {
+                val a = at(i + 1)!!.surface; val b = at(i + 2)?.surface; val c = at(i + 3)?.surface; val d = at(i + 4)?.surface
+                val (made, used) = when {
+                    a == "ませ" && b == "ん" && c == "でし" && d == "た" -> negative(m)?.dropLast(1)?.plus("かった") to 5
+                    a == "ませ" && b == "ん" -> negative(m) to 3
+                    a == "まし" && b == "た" -> past(m) to 3
+                    a == "まし" && b == "たら" -> past(m)?.plus("ら") to 3
+                    a == "ましょ" && b == "う" -> volitional(m) to 3
+                    a == "ます" -> m.base to 2
+                    else -> null to 0
+                }
+                if (made != null) { out.append(made); i += used; continue }
+            }
+            if (m.base == "です") {
+                val before = at(i - 1)
+                val adjective = before?.pos == "形容詞" || before?.base in setOf("ない", "たい", "た", "らしい")
+                when {
+                    m.surface == "でし" && at(i + 1)?.surface == "た" -> { out.append(if (adjective) "" else "だった"); i += 2; continue }
+                    m.surface == "でしょ" && at(i + 1)?.surface == "う" -> { out.append("だろう"); i += 2; continue }
+                    m.surface == "です" -> { if (!adjective) out.append("だ"); i++; continue }
+                }
+            }
+            if (m.surface == "ください" && at(i - 1)?.surface in setOf("て", "で")) { i++; continue }
+            out.append(m.surface); i++
+        }
+        return out.toString()
     }
 
     private val SUBJECTS = listOf("私は", "わたしは", "僕は")

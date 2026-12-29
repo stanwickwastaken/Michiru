@@ -318,21 +318,6 @@ internal fun GrammarLessonPage(
                     }
                 }
             }
-            Divider()
-            Column {
-                SectionTitle("Explanation")
-                point.explanation.split("\n\n").filter { it.isNotBlank() }.forEachIndexed { i, paragraph ->
-                    if (i > 0) Spacer(Modifier.height(8.dp))
-                    LessonText(paragraph.trim(), furigana, 15f)
-                }
-                if (point.notes.isNotEmpty()) Spacer(Modifier.height(6.dp))
-                point.notes.forEach { note ->
-                    Row(Modifier.padding(top = 4.dp)) {
-                        Text("•  ", color = LessonTint, fontWeight = FontWeight.Bold)
-                        LessonText(note, furigana, 14f, AppColors.TextSecondary, Modifier.weight(1f))
-                    }
-                }
-            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Same shape as "Add to review", filled: the main thing to do here.
                 if (point.examples.isNotEmpty()) PillButton("Practice", Icons.Default.PlayArrow, onPractice, Modifier.weight(1f),
@@ -356,6 +341,21 @@ internal fun GrammarLessonPage(
                     accent = if (inList) AppColors.LearnAccent else AppColors.Accent
                 )
             }
+            Divider()
+            Column {
+                SectionTitle("Explanation")
+                point.explanation.split("\n\n").filter { it.isNotBlank() }.forEachIndexed { i, paragraph ->
+                    if (i > 0) Spacer(Modifier.height(8.dp))
+                    LessonText(paragraph.trim(), furigana, 15f)
+                }
+                if (point.notes.isNotEmpty()) Spacer(Modifier.height(6.dp))
+                point.notes.forEach { note ->
+                    Row(Modifier.padding(top = 4.dp)) {
+                        Text("•  ", color = LessonTint, fontWeight = FontWeight.Bold)
+                        LessonText(note, furigana, 14f, AppColors.TextSecondary, Modifier.weight(1f))
+                    }
+                }
+            }
             if (point.examples.isNotEmpty()) Column {
                 SentencesTitle("Examples")
                 point.examples.forEachIndexed { i, example ->
@@ -370,6 +370,8 @@ internal fun GrammarLessonPage(
                     SentenceRow(AnnotatedString(case.ja), case.en, case.note, furigana, speak = speak)
                 }
             }
+            com.example.michi.ui.tutorial.SentencePage(point.id)
+            com.example.michi.ui.components.BoxRoom()
         }
     }
 }

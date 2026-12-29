@@ -970,14 +970,15 @@ internal fun ReviewContent(
                             useContextGlosses = useContextGlosses,
                             onPlayEntry = onPlayEntry,
                             onLoopEntry = onLoopEntry,
-                            onSentenceLongPress = { selectedAnalysisSentence = onSentenceAnalysisRequest(sentence) },
-                            onPopupActivate = { activePopupSentenceIndex = index },
-                            popupActive = activePopupSentenceIndex == index
+                            onSentenceLongPress = { selectedAnalysisSentence = onSentenceAnalysisRequest(sentence) }
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            if (answerShown && showExamples && exampleSentences.isNotEmpty()) {
+                com.example.michi.ui.tutorial.SentencePage(elementId)
+                com.example.michi.ui.components.BoxRoom()
+            } else Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -1004,8 +1005,8 @@ internal fun ReviewExampleSentenceItem(
     onPlayEntry: (String, String) -> Unit,
     onLoopEntry: (String, String) -> Unit,
     onSentenceLongPress: () -> Unit,
-    onPopupActivate: () -> Unit,
-    popupActive: Boolean,
+    /** Part of the sentence (the expression a lesson teaches) whose words have no "add to reviews" button. */
+    fixedPart: String = "",
     showTranslation: Boolean = true   // off where the English is already on screen
 ) {
     var showFurigana by remember(elementId, sentenceIndex, defaultFurigana, furiganaResetKey) {
@@ -1019,6 +1020,8 @@ internal fun ReviewExampleSentenceItem(
     var showEntryDetails by remember(elementId, sentenceIndex) { mutableStateOf(false) }
     val density = LocalDensity.current
     // A box opened in another sentence closes this one: its word must not stay highlighted either.
+    val me = remember { Any() }
+    val popupActive = com.example.michi.ui.components.OpenBox.owner === me
     LaunchedEffect(popupActive) { if (!popupActive) { selectedAnnotation = null; showEntryDetails = false } }
 
     Column(
@@ -1059,7 +1062,7 @@ internal fun ReviewExampleSentenceItem(
                     selectedAnnotation = if (selectedAnnotation == annotation) null else annotation
                     selectedEntryPopupOffsetPx = glyphBottomPx.toInt() + with(density) { 8.dp.roundToPx() }
                     showEntryDetails = false
-                    onPopupActivate()
+                    com.example.michi.ui.components.OpenBox.owner = me
                     if (selectedAnnotation != null && reviewPrefs.getBoolean("auto_read_entries", false)) {
                         onPlayEntry(com.example.michi.data.repository.SpokenForm.of(annotation), "review-entry-${elementId}-${sentenceIndex}-${annotation.start}")
                     }
@@ -1109,6 +1112,8 @@ internal fun ReviewExampleSentenceItem(
                                 isLooping = loopingEntryId == utteranceId,
                                 onPlay = { pronunciation -> onPlayEntry(pronunciation, utteranceId) },
                                 onDoublePlay = { pronunciation -> onLoopEntry(pronunciation, utteranceId) },
+                                addable = fixedPart.isEmpty() || sentence.sentenceJa.indexOf(fixedPart).let { at ->
+                                    at < 0 || annotation.end <= at || annotation.start >= at + fixedPart.length },
                                 onOpenDetails = { if (regularWord != null) showEntryDetails = true }
                             )
                         }
@@ -1180,7 +1185,7 @@ private fun ReviewJapaneseSentence(
             }
         }
     }
-    val annotatedSentence = remember(sentence.sentenceJa, sentence.targetForm, highlightTargetForm, highlightReviewVocabulary, annotationRanges, selectedAnnotation, wordRepository) {
+    val annotatedSentence = remember(sentence.sentenceJa, sentence.targetForm, highlightTargetForm, highlightReviewVocabulary, annotationRanges, selectedAnnotation, wordRepository, wordRepository.reviewVersion.intValue) {
         buildAnnotatedString {
             var cursor = 0
             annotationRanges.sortedBy { it.second }.forEach { (annotation, start, end) ->

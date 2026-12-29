@@ -1,5 +1,6 @@
 package com.example.michi.ui.screens.kana
 
+import androidx.compose.foundation.layout.width
 import com.example.michi.ui.tutorial.tutorialTarget
 import androidx.compose.material.icons.filled.SwapHoriz
 import android.content.Context
@@ -171,8 +172,6 @@ private fun KanaSelection(
     onBack: () -> Unit
 ) {
     val scripts = PracticeLists.scriptsOf(tab)
-    val visible = scripts.flatMap { KanaData.rows(it) }.filter { it.variant == variant }
-        .flatMap { it.kana }.map { it.id }.toSet()
     val chosen = selected.size
 
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
@@ -187,31 +186,103 @@ private fun KanaSelection(
             com.example.michi.ui.tutorial.TutorialPlace("kana")
             SegmentedTabs(listOf("Hiragana", "Katakana", "Both"), tab, onTabChange, Modifier.tutorialTarget("kana.tabs"),
                 tutorialTargets = listOf("kana.hiragana", "kana.katakana"))
-            // Which kind of kana is shown (and practised).
-            SegmentedTabs(
-                KanaVariant.entries.map { if (it == KanaVariant.MONOGRAPH) "Normal" else it.label },
-                variant.ordinal,
-                { onVariantChange(KanaVariant.entries[it]) }
-            )
+            // Which kind of kana is shown (and practised): quieter than the alphabets above, each with an example.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                SelectionTool("Select all", Icons.Default.DoneAll, false, Modifier.weight(1f)) { onSelectionChange(selected + visible) }
-                SelectionTool(if (inverted) "a → あ" else "あ → a", Icons.Default.SwapHoriz, inverted, Modifier.weight(1f)) { onInvertedChange(!inverted) }
-                SelectionTool("Clear all", Icons.Default.Close, false, Modifier.weight(1f)) { onSelectionChange(selected - visible) }
+                KanaVariant.entries.forEach { kind ->
+                    KindTile(
+                        sample = when (kind) { KanaVariant.MONOGRAPH -> "か"; KanaVariant.DIGRAPH -> "きゃ"; else -> "が" }
+                            .let { if (tab == 1) it.map { c -> if (c in 'ぁ'..'ゖ') c + 0x60 else c }.joinToString("") else it },
+                        label = if (kind == KanaVariant.MONOGRAPH) "Normal" else kind.label,
+                        on = kind == variant, modifier = Modifier.weight(1f)
+                    ) { onVariantChange(kind) }
+                }
             }
             scripts.forEach { script ->
-                if (scripts.size > 1) SectionTitle(script.label, Modifier.padding(top = 4.dp))
-                KanaData.rows(script).filter { it.variant == variant }.forEach { row ->
-                    KanaRowCard(row, inverted, selected, onSelectionChange)
-                }
+                val rows = KanaData.rows(script).filter { it.variant == variant }
+                KanaTable(if (scripts.size > 1) script.label else null, rows, inverted, selected, onSelectionChange)
             }
             Spacer(Modifier.height(4.dp))
         }
-        Box(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // What a question shows and what is asked for, beside the button that starts it.
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onInvertedChange(!inverted) }.padding(horizontal = 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Question and answer", Modifier.weight(1f), color = AppColors.TextSecondary, fontSize = 14.sp)
+                androidx.compose.material3.Text(if (inverted) "a → あ" else "あ → a", color = AppColors.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Default.SwapHoriz, null, tint = AppColors.Accent, modifier = Modifier.padding(start = 8.dp).size(22.dp))
+            }
             PrimaryButton(
                 text = if (chosen == 0) "Select some kana" else "Start practice ($chosen kana)",
                 onClick = onStart,
                 enabled = chosen > 0
             )
+        }
+    }
+}
+
+/** One kind of kana: a sample and its name. */
+@Composable
+private fun KindTile(sample: String, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier.clip(shape)
+            .background(if (on) AppColors.Accent.copy(alpha = 0.16f) else Color.Transparent, shape)
+            .border(if (on) 1.5.dp else 1.dp, if (on) AppColors.Accent else AppColors.CardBorder, shape)
+            .clickable(onClick = onClick).padding(vertical = 9.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
+    ) {
+        androidx.compose.material3.Text(sample, fontSize = 17.sp, color = if (on) AppColors.Accent else AppColors.TextSecondary, fontWeight = FontWeight.SemiBold)
+        Text(label, Modifier.padding(start = 6.dp), fontSize = 13.sp, color = AppColors.TextPrimary, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+    }
+}
+
+/**
+ * The kana of one alphabet in a single table, as in any kana chart: a row for each consonant, whose name takes or leaves the
+ * whole row. One line above says how many are taken and takes or clears them all.
+ */
+@Composable
+private fun KanaTable(title: String?, rows: List<KanaRow>, inverted: Boolean, selected: Set<String>, onSelectionChange: (Set<String>) -> Unit) {
+    val ids = rows.flatMap { it.kana }.map { it.id }.toSet()
+    val taken = ids.count { it in selected }
+    val columns = if (rows.any { it.variant == KanaVariant.DIGRAPH }) 3 else 5
+    com.example.michi.ui.components.MichiCard(Modifier.fillMaxWidth(), padding = 12.dp) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (title != null) Text(title, Modifier.padding(end = 10.dp), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
+            Text("$taken of ${ids.size} selected", Modifier.weight(1f), fontSize = 13.sp, color = AppColors.TextSecondary)
+            val all = taken == ids.size
+            Text(if (all) "Clear all" else "Select all", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Accent,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSelectionChange(if (all) selected - ids else selected + ids) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp))
+        }
+        rows.forEach { row ->
+            val rowIds = row.kana.map { it.id }.toSet()
+            val whole = rowIds.all { it in selected }
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    Modifier.width(40.dp).height(44.dp).clip(RoundedCornerShape(8.dp))
+                        .clickable { onSelectionChange(if (whole) selected - rowIds else selected + rowIds) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.material3.Text(row.label, fontSize = 15.sp, maxLines = 1, softWrap = false,
+                        fontWeight = if (whole) FontWeight.Bold else FontWeight.Medium, color = if (whole) AppColors.Accent else AppColors.TextSecondary)
+                }
+                row.kana.forEach { kana ->
+                    val on = kana.id in selected
+                    Box(
+                        Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(9.dp))
+                            .background(if (on) AppColors.Accent else AppColors.ButtonBackground)
+                            .clickable { onSelectionChange(if (on) selected - kana.id else selected + kana.id) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        // Reversed practice: the table shows what the questions will show.
+                        Text(if (inverted) kana.answer else kana.text, fontSize = if (inverted) 16.sp else 20.sp,
+                            maxLines = 1, color = if (on) Color.White else AppColors.TextPrimary)
+                    }
+                }
+                repeat(columns - row.kana.size) { Spacer(Modifier.weight(1f)) }   // short rows (Y, W) keep the same columns
+            }
         }
     }
 }
@@ -231,76 +302,6 @@ private fun SoftButton(text: String, icon: ImageVector, onClick: () -> Unit) {
     ) {
         Icon(icon, null, tint = AppColors.TextPrimary, modifier = Modifier.size(18.dp))
         Text(text, color = AppColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-/** One of the three tools over the rows: its icon above its name, lit up while [on]. */
-@Composable
-private fun SelectionTool(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Column(
-        modifier.clip(shape)
-            .background(if (on) AppColors.Accent.copy(alpha = 0.16f) else Color.Transparent, shape)
-            .border(if (on) 2.dp else 1.dp, if (on) AppColors.Accent else AppColors.CardBorder, shape)
-            .clickable(onClick = onClick).padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(icon, null, tint = AppColors.Accent, modifier = Modifier.size(20.dp))
-        Text(label, fontSize = 13.sp, color = AppColors.TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1)
-    }
-}
-
-@Composable
-private fun KanaRowCard(row: KanaRow, inverted: Boolean, selected: Set<String>, onSelectionChange: (Set<String>) -> Unit) {
-    val ids = row.kana.map { it.id }
-    val all = ids.all { it in selected }
-    val shape = RoundedCornerShape(14.dp)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(AppColors.CardBackground, shape)
-            .border(1.dp, AppColors.CardBorder, shape)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onSelectionChange(if (all) selected - ids.toSet() else selected + ids) }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "${row.label}-row" + if (row.variant != KanaVariant.MONOGRAPH) "  ·  ${row.variant.label.lowercase()}" else "",
-                modifier = Modifier.weight(1f),
-                color = AppColors.TextPrimary,
-                fontWeight = FontWeight.Medium
-            )
-            CheckSquare(checked = all, partial = !all && ids.any { it in selected })
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            row.kana.forEach { kana ->
-                val on = kana.id in selected
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .aspectRatio(if (row.variant == KanaVariant.DIGRAPH) 1.6f else 1f)
-                        .background(if (on) AppColors.Accent else AppColors.CardBackground, RoundedCornerShape(10.dp))
-                        .border(1.dp, if (on) AppColors.Accent else AppColors.CardBorder, RoundedCornerShape(10.dp))
-                        .clickable { onSelectionChange(if (on) selected - kana.id else selected + kana.id) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Reversed practice: the rows show what the questions will show.
-                    Text(if (inverted) kana.answer else kana.text, fontSize = if (inverted) 18.sp else 22.sp,
-                        maxLines = 1, color = if (on) Color.White else AppColors.TextPrimary)
-                }
-            }
-            // Keep cell sizes equal in short rows (Y, W, digraphs).
-            repeat((if (row.variant == KanaVariant.DIGRAPH) 3 else 5) - row.kana.size) {
-                Spacer(Modifier.weight(1f))
-            }
-        }
     }
 }
 

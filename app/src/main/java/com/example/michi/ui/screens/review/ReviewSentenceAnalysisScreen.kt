@@ -1,5 +1,6 @@
 package com.example.michi.ui.screens.review
 
+import androidx.compose.runtime.LaunchedEffect
 import com.example.michi.ui.tutorial.tutorialTarget
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistAddCheck
@@ -48,6 +49,8 @@ fun ReviewSentenceAnalysisScreen(
     isStory: Boolean = false
 ) {
     BackHandler(onBack = onBack)
+    val tipContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { com.example.michi.ui.tutorial.SentenceTip.held(tipContext) }
     val analysis = sentence.advancedAnalysis
     var showFurigana by remember(sentence.id) { mutableStateOf(false) }
 

@@ -456,7 +456,10 @@ internal fun GrammarCloze(
                 }
             }
             below(solved)
-            Spacer(Modifier.height(24.dp))
+            if (solved) {
+                com.example.michi.ui.tutorial.SentencePage(example.ja)
+                com.example.michi.ui.components.BoxRoom()
+            } else Spacer(Modifier.height(24.dp))
         }
     }
 }

@@ -154,7 +154,8 @@ fun LearnScreen(
                 val mastered = ArrayList<String>()
                 for (word in words) {
                     val kind = word.kind.name
-                    if (kind != "VOCAB" && kind != "KANJI") continue
+                    // JLPT words only: the others (SP) are not part of the levels.
+                    if (kind != "VOCAB" && kind != "KANJI" || word.jlptLevel?.name !in setOf("N5", "N4", "N3", "N2", "N1")) continue
                     if (word.rawReviewLevel.name == "GHOSTED") ghosted += word.id
                     else if (word.srs == WordRepository.MAX_SRS) mastered += word.id
                 }
@@ -183,7 +184,7 @@ fun LearnScreen(
                                     if (ids.isNotEmpty()) {
                                         // Words that left their list start again from zero; the least reviewed come first.
                                         archiveReviews.prune((archives.first + archives.second).toSet())
-                                        onArchiveClick(mode, archiveReviews.order(ids))
+                                        onArchiveClick(mode, archiveReviews.order(ids, wordRepository::archivedAt))
                                     }
                                 })
                             },
@@ -191,7 +192,7 @@ fun LearnScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text("Review $label".lowercase().replaceFirstChar { it.uppercase() }, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = if (ids.isEmpty()) AppColors.TextSecondary else AppColors.TextPrimary)
-                        Text("${ids.size} words", fontSize = 12.sp, color = AppColors.TextSecondary)
+                        Text("${ids.size} words (JLPT only)", fontSize = 12.sp, color = AppColors.TextSecondary)
                     }
                 }
             }

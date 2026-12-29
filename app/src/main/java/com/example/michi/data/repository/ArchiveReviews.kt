@@ -23,6 +23,9 @@ class ArchiveReviews(context: Context) {
         if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.apply()
     }
 
-    /** The ids in the order to review them: fewest reviews first, in random order among equals. */
-    fun order(ids: List<String>): List<String> = ids.shuffled().sortedBy { count(it) }
+    /** The ids in the order to review them: fewest reviews first, then the oldest [archivedAt], in random order among equals. */
+    fun order(ids: List<String>, archivedAt: (String) -> Long): List<String> {
+        val dates = ids.associateWith(archivedAt)
+        return ids.shuffled().sortedWith(compareBy({ count(it) }, { dates.getValue(it) }))
+    }
 }

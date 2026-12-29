@@ -109,11 +109,19 @@ fun EntryInformationDialog(
             )
         }
     }
+    // What looks like this word or its kanji, shown in the same box.
+    val similar by androidx.compose.runtime.produceState(emptyList<Pair<com.example.michi.data.repository.LookalikeKanji, List<com.example.michi.data.repository.LookalikeKanji>>>(), shown.text) {
+        val app = context.applicationContext as com.example.michi.MichiApp
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { app.kanjiLookalikeRepository.similarTo(shown.text) }.getOrDefault(emptyList())
+        }
+    }
+    var showSimilar by androidx.compose.runtime.remember(shown.id) { androidx.compose.runtime.mutableStateOf(false) }
     var pickingLevel by androidx.compose.runtime.remember(shown.id) { androidx.compose.runtime.mutableStateOf(false) }
     // One window for both the entry and the sentence analysis: opening a second dialog window on top of the
     // first one blinked for a few frames, while changing what one window shows is immediate.
     androidx.compose.ui.window.Dialog(
-        onDismissRequest = { if (analysisSentence != null) analysisSentence = null else onDismiss() },
+        onDismissRequest = { if (analysisSentence != null) analysisSentence = null else if (showSimilar) showSimilar = false else onDismiss() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         val selected = analysisSentence
@@ -148,7 +156,7 @@ fun EntryInformationDialog(
             ) {
                 Column(Modifier.padding(24.dp)) {
                     ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
-                        Text("Entry information", color = AlertDialogDefaults.titleContentColor)
+                        Text(if (showSimilar) "Similar kanji" else "Entry information", color = AlertDialogDefaults.titleContentColor)
                     }
                     Spacer(Modifier.height(16.dp))
                     Box(Modifier.weight(1f, fill = false)) {
@@ -158,6 +166,7 @@ fun EntryInformationDialog(
                                     modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(7.dp)
                                 ) {
+                                  if (showSimilar) SimilarKanji(similar) else {
                                   SelectionContainer {
                                       Column(
                                           modifier = Modifier.fillMaxWidth(),
@@ -195,6 +204,7 @@ fun EntryInformationDialog(
                                           Text("Classification: ${shown.jlptLevel?.name ?: "SP / unclassified"}")
                                       }
                                   }
+                                  if (similar.isNotEmpty()) TextButton(onClick = { showSimilar = true }) { Text("Similar kanji ▸") }
                                   // Outside the selection container so that holding a sentence opens its analysis instead of selecting text.
                                   if (examples.isNotEmpty()) {
                                       Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -247,13 +257,15 @@ fun EntryInformationDialog(
                                           }
                                       }
                                   }
+                                  }
                                 }
                             }
                         }
                     }
                     Spacer(Modifier.height(16.dp))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        if (showSimilar) TextButton(onClick = { showSimilar = false }) { Text("Back") }
+                        else Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             TextButton(onClick = { pickingLevel = true }) { Text("SRS level") }
                             TextButton(onClick = { onToggleGhost(); refresh() }) {
                                 Text(if (shown.rawReviewLevel.name == "GHOSTED") "Unghost" else "Ghost")
@@ -270,5 +282,28 @@ fun EntryInformationDialog(
         val repository = (context.applicationContext as com.example.michi.MichiApp).wordRepository
         SrsPickerDialog(shown.text, shown.srs, repository::delayText,
             onPick = { onSrsChange(it); refresh(); pickingLevel = false }, onDismiss = { pickingLevel = false })
+    }
+}
+
+/** The look-alikes of a word, or of each of its kanji: large enough to tell them apart, with reading and meaning. */
+@androidx.compose.runtime.Composable
+private fun SimilarKanji(groups: List<Pair<com.example.michi.data.repository.LookalikeKanji, List<com.example.michi.data.repository.LookalikeKanji>>>) {
+    val colors = com.example.michi.ui.theme.AppColors
+    @androidx.compose.runtime.Composable
+    fun Line(k: com.example.michi.data.repository.LookalikeKanji, main: Boolean) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+            androidx.compose.material3.Text(k.text, modifier = Modifier.widthIn(min = 64.dp), maxLines = 1,
+                fontSize = androidx.compose.ui.unit.TextUnit(if (k.text.length > 2) 24f else 34f, androidx.compose.ui.unit.TextUnitType.Sp),
+                fontWeight = FontWeight.Medium, color = if (main) colors.Accent else colors.TextPrimary)
+            Column(Modifier.padding(start = 12.dp)) {
+                androidx.compose.material3.Text(k.reading, color = colors.TextSecondary, fontSize = androidx.compose.ui.unit.TextUnit(13f, androidx.compose.ui.unit.TextUnitType.Sp))
+                Text(com.example.michi.translate.translatedMeaning(k.meaning, k.id), fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp))
+            }
+        }
+    }
+    groups.forEach { (one, others) ->
+        Line(one, main = true)
+        others.forEach { Line(it, main = false) }
+        Spacer(Modifier.height(8.dp))
     }
 }
