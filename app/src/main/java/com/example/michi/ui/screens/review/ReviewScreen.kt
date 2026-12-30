@@ -4,8 +4,6 @@ import com.example.michi.ui.tutorial.tutorialTarget
 import com.example.michi.translate.translated
 import com.example.michi.ui.components.EntryInformationDialog
 
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -73,16 +71,12 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.michi.data.model.VocabularyLevel
-import com.example.michi.data.repository.configureMichiTts
-import com.example.michi.data.repository.safeSpeakMichiTts
 import com.example.michi.data.repository.ProfileRepository
 import com.example.michi.data.repository.WordRepository
 import com.example.michi.ui.components.AppTopBar
 import com.example.michi.ui.theme.AppColors
 import kotlin.math.min
 import kotlin.random.Random
-import kotlinx.coroutines.delay
-import java.util.Locale
 import android.graphics.Paint
 import com.example.michi.data.repository.JapaneseReadingAnalyzer
 import com.example.michi.data.repository.StoryAnnotation
@@ -97,7 +91,10 @@ data class ReviewHistoryEntry(
     val queue: List<String>,
     val againQueue: List<String>,
     val currentIndex: Int,
-    val answerShown: Boolean
+    /** It had not been answered "Again" yet in this session. */
+    val firstAgain: Boolean = false,
+    /** What the answer changed besides the word. */
+    val answer: WordRepository.AnswerUndo? = null
 )
 
 @Composable
@@ -262,7 +259,8 @@ fun ReviewScreen(
                     ?: currentIndex.coerceIn(0, (cleanedQueue.size - 1).coerceAtLeast(0))
                 againQueue = cleanedAgainQueue
             }
-            answerShown = false
+            // Another word left the reviews: the card on screen stays as it is.
+            if (queue.getOrNull(currentIndex) != currentId) answerShown = false
         }
     }
     // While the user thinks about the front of the card, load the back (and the next card's).
@@ -293,106 +291,15 @@ fun ReviewScreen(
             }
     var sentenceAnalysisOpen by remember(currentWord?.id) { mutableStateOf(false) }
 
-    var ttsEngine by remember {
-        mutableStateOf<TextToSpeech?>(null)
-    }
-    var activeExampleId by remember { mutableStateOf<String?>(null) }
-    var completedExampleId by remember { mutableStateOf<String?>(null) }
-    var exampleLoopRequest by remember { mutableStateOf<Pair<String, String>?>(null) }
-    LaunchedEffect(exampleLoopRequest) {
-        val request = exampleLoopRequest ?: return@LaunchedEffect
-        val repeatDelay = context.getSharedPreferences("michi_tts", android.content.Context.MODE_PRIVATE)
-            .getInt("repeat_delay_ms", 0).coerceAtLeast(0).toLong()
-        while (exampleLoopRequest == request) {
-            completedExampleId = null
-            activeExampleId = request.second
-            if (!safeSpeakMichiTts(ttsEngine, request.first, request.second, context)) {
-                exampleLoopRequest = null
-                activeExampleId = null
-                break
-            }
-            while (exampleLoopRequest == request && completedExampleId != request.second) delay(50L)
-            if (exampleLoopRequest == request) delay(repeatDelay)
-        }
-    }
-    fun toggleExampleSpeech(text: String, utteranceId: String, loop: Boolean) {
-        if (loop) {
-            if (exampleLoopRequest?.second == utteranceId) {
-                exampleLoopRequest = null
-                com.example.michi.data.repository.stopMichiTts(ttsEngine)
-                activeExampleId = null
-            } else {
-                exampleLoopRequest = text to utteranceId
-                com.example.michi.data.repository.stopMichiTts(ttsEngine)
-            }
-        } else if (exampleLoopRequest?.second == utteranceId || activeExampleId == utteranceId) {
-            exampleLoopRequest = null
-            com.example.michi.data.repository.stopMichiTts(ttsEngine)
-            activeExampleId = null
-        } else {
-            exampleLoopRequest = null
-            com.example.michi.data.repository.stopMichiTts(ttsEngine)
-            activeExampleId = utteranceId
-            if (!safeSpeakMichiTts(ttsEngine, text, utteranceId, context)) activeExampleId = null
-        }
-    }
-
-    DisposableEffect(context) {
-        var engine: TextToSpeech? = null
-
-        engine =
-            TextToSpeech(context) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    val tts =
-                        engine
-                            ?: return@TextToSpeech
-
-                    configureMichiTts(context, tts)
-                    com.example.michi.data.repository.setMichiTtsListener(tts, object : UtteranceProgressListener() {
-                        override fun onStart(utteranceId: String?) { if (utteranceId != null) activeExampleId = utteranceId }
-                        override fun onDone(utteranceId: String?) {
-                            if (utteranceId != null) {
-                                completedExampleId = utteranceId
-                                if (activeExampleId == utteranceId && exampleLoopRequest?.second != utteranceId) activeExampleId = null
-                            }
-                        }
-                        @Deprecated("Deprecated in Java")
-                        override fun onError(utteranceId: String?) { onDone(utteranceId) }
-                    })
-                    // Only once it is connected: before that nothing can be spoken, and the first word stayed silent.
-                    ttsEngine = tts
-                }
-            }
-
-        onDispose {
-            com.example.michi.data.repository.stopMichiTts(engine)
-            engine?.shutdown()
-            ttsEngine = null
-        }
-    }
-
-    // Settings → Reviews → "Read the word aloud": the element is spoken when its answer shows.
-    LaunchedEffect(answerShown, currentWord?.id, ttsEngine) {
-        val word = currentWord ?: return@LaunchedEffect
-        if (!answerShown || ttsEngine == null) return@LaunchedEffect
-        if (!context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE).getBoolean("speak_answer", true)) return@LaunchedEffect
-        com.example.michi.data.repository.safeSpeakMichiTts(ttsEngine, word.reading?.takeIf { it.isNotBlank() }?.let { com.example.michi.data.repository.firstPronunciation(it) } ?: word.text, "answer-${word.id}", context)
-    }
+    val speech = rememberCardSpeech(currentWord, answerShown)
 
     fun showNextAfterAction(
         word: MichiWord,
         rating: ReviewRating
     ) {
-        history.add(
-            ReviewHistoryEntry(
-                word = word,
-                profile = profileRepository.profile.value,
-                queue = queue,
-                againQueue = againQueue,
-                currentIndex = currentIndex,
-                answerShown = answerShown
-            )
-        )
+        val undo = wordRepository.beforeAnswer(word)
+        history.add(ReviewHistoryEntry(word, profileRepository.profile.value, queue, againQueue, currentIndex,
+            firstAgain = rating == ReviewRating.AGAIN && word.id !in alreadyRegressedThisSession, answer = undo))
 
         if (word.id !in originalSrsByWord) originalSrsByWord[word.id] = word.srs
         val originalSrs = originalSrsByWord[word.id] ?: word.srs
@@ -405,6 +312,7 @@ fun ReviewScreen(
             originalSrs = originalSrs,
             afterAgain = afterAgain
         )
+        wordRepository.answerGiven(undo)
         if (rating == ReviewRating.AGAIN && word.id !in alreadyRegressedThisSession) {
             alreadyRegressedThisSession.add(word.id)
         }
@@ -448,16 +356,7 @@ fun ReviewScreen(
     fun markCurrentAsMastered() {
         val word = currentWord ?: return
 
-        history.add(
-            ReviewHistoryEntry(
-                word = word,
-                profile = profileRepository.profile.value,
-                queue = queue,
-                againQueue = againQueue,
-                currentIndex = currentIndex,
-                answerShown = answerShown
-            )
-        )
+        history.add(ReviewHistoryEntry(word, profileRepository.profile.value, queue, againQueue, currentIndex))
 
         wordRepository.markAsMastered(word.id)
 
@@ -487,7 +386,7 @@ fun ReviewScreen(
      */
     fun changeCurrentEntry(change: () -> Unit) {
         val word = currentWord ?: return change()
-        val entry = ReviewHistoryEntry(word, profileRepository.profile.value, queue, againQueue, currentIndex, answerShown)
+        val entry = ReviewHistoryEntry(word, profileRepository.profile.value, queue, againQueue, currentIndex)
         change()
         val after = wordRepository.getWordById(word.id)
         if (after != null && after.inReview && after.srs in 1 until WordRepository.MAX_SRS &&
@@ -519,9 +418,9 @@ fun ReviewScreen(
             history.removeLastOrNull()
                 ?: run { answerShown = false; return }
 
-        wordRepository.restoreWord(
-            previous.word
-        )
+        wordRepository.restoreWordState(previous.word)
+        previous.answer?.let(wordRepository::takeBackAnswer)
+        if (previous.firstAgain) alreadyRegressedThisSession.remove(previous.word.id)
 
         profileRepository.restore(previous.profile)
 
@@ -634,12 +533,12 @@ fun ReviewScreen(
                         .putBoolean("show_all_example_furigana", showAllExampleFurigana)
                         .apply()
                 },
-                onPlayExample = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, false) },
-                onLoopExample = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, true) },
-                onPlayEntry = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, false) },
-                onLoopEntry = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, true) },
-                activeExampleId = activeExampleId,
-                loopingExampleId = exampleLoopRequest?.second,
+                onPlayExample = { text, utteranceId -> speech.toggle(text, utteranceId, false) },
+                onLoopExample = { text, utteranceId -> speech.toggle(text, utteranceId, true) },
+                onPlayEntry = { text, utteranceId -> speech.toggle(text, utteranceId, false) },
+                onLoopEntry = { text, utteranceId -> speech.toggle(text, utteranceId, true) },
+                activeExampleId = speech.activeId,
+                loopingExampleId = speech.loopingId,
                 onSentenceAnalysisRequest = { example ->
                     card?.analysis(currentWord.id, example.sentenceJa)
                         ?: com.example.michi.data.repository.ReadingSentence(
@@ -650,9 +549,6 @@ fun ReviewScreen(
                         )
                 },
                 onWordClick = { infoWordId = currentWord.id; showWordInfo = true },
-                onDashboardHomeClick = onHomeClick,
-                onDashboardSettingsClick = onSettingsClick,
-                onDashboardSearchClick = onSearchClick,
                 onSentenceAnalysisVisibilityChanged = { sentenceAnalysisOpen = it },
                 showExamples = showExamples,
                 useContextGlosses = useContextGlosses,
@@ -724,6 +620,8 @@ fun ReviewScreen(
                     wordRepository = wordRepository,
                     currentWord = currentWord,
                     enabled = currentWord != null && answerShown,
+                    afterAgain = currentWord?.id in alreadyRegressedThisSession,
+                    originalSrs = currentWord?.let { originalSrsByWord[it.id] },
                     onAgain = {
                     currentWord?.let {
                         showNextAfterAction(
@@ -809,9 +707,6 @@ internal fun ReviewContent(
     loopingExampleId: String?,
     onSentenceAnalysisRequest: (ReviewExampleSentence) -> ReadingSentence?,
     onWordClick: () -> Unit,
-    onDashboardHomeClick: () -> Unit,
-    onDashboardSettingsClick: () -> Unit,
-    onDashboardSearchClick: (() -> Unit)?,
     onSentenceAnalysisVisibilityChanged: (Boolean) -> Unit,
     showExamples: Boolean = true,
     useContextGlosses: Boolean = false,
@@ -822,7 +717,6 @@ internal fun ReviewContent(
         mutableStateOf(reviewPrefs.getBoolean("highlight_review_vocabulary", true))
     }
     var selectedAnalysisSentence by remember(elementId) { mutableStateOf<ReadingSentence?>(null) }
-    var activePopupSentenceIndex by remember(elementId) { mutableIntStateOf(-1) }
     // Replaying the tutorial of the sentence analysis: that of the first example opens by itself.
     LaunchedEffect(answerShown, exampleSentences) {
         if (answerShown && com.example.michi.ui.tutorial.Tutorials.replayPending("analysis"))
@@ -1323,41 +1217,24 @@ private fun ReviewButtonRow(
     wordRepository: WordRepository,
     currentWord: MichiWord?,
     enabled: Boolean,
+    afterAgain: Boolean,
+    originalSrs: Int?,
     onAgain: () -> Unit,
     onHard: () -> Unit,
     onGood: () -> Unit,
     onEasy: () -> Unit
 ) {
-    val currentSrs = currentWord?.srs ?: 1
-
-    val againSrs = (currentSrs - 1).coerceAtLeast(1)
-    val hardSrs = currentSrs.coerceAtLeast(1)
-    val goodSrs = (currentSrs + 1).coerceAtMost(12)
-    val easySrs = (currentSrs + 2).coerceAtMost(12)
-
-    val againText =
-        if (currentWord == null) "" else "Now"
-
-    val hardText =
-        currentWord?.let {
-            formatReviewDelay(
-                wordRepository.getReviewDelayMinutes(hardSrs)
-            )
-        } ?: ""
-
-    val goodText =
-        currentWord?.let {
-            formatReviewDelay(
-                wordRepository.getReviewDelayMinutes(goodSrs)
-            )
-        } ?: ""
-
-    val easyText =
-        currentWord?.let {
-            formatReviewDelay(
-                wordRepository.getReviewDelayMinutes(easySrs)
-            )
-        } ?: ""
+    // The same levels as applyReviewAction: after an "Again" they are counted from the level before it.
+    val before = (originalSrs ?: currentWord?.srs ?: 1)
+    fun wait(steps: Int): String {
+        if (currentWord == null) return ""
+        val level = if (afterAgain) before - WordRepository.AGAIN_PENALTY + steps else currentWord.srs + steps
+        return if (level >= WordRepository.MAX_SRS) "Mastered" else formatReviewDelay(wordRepository.getReviewDelayMinutes(level.coerceAtLeast(1)))
+    }
+    val againText = if (currentWord == null) "" else "Now"
+    val hardText = wait(0)
+    val goodText = wait(1)
+    val easyText = wait(2)
 
     Row(
         modifier = Modifier
@@ -1563,43 +1440,3 @@ private fun formatReviewDelay(
     }
 }
 
-private fun configureJapaneseVoice(
-    tts: TextToSpeech
-) {
-    tts.language = Locale.JAPAN
-
-    val japaneseVoices =
-        tts.voices
-            ?.filter {
-                it.locale.language == "ja"
-            }
-            .orEmpty()
-
-    val femaleVoice =
-        japaneseVoices.firstOrNull { voice ->
-            val searchable =
-                buildString {
-                    append(voice.name)
-                    append(" ")
-                    append(
-                        voice.features
-                            ?.joinToString(" ")
-                            ?: ""
-                    )
-                }.lowercase()
-
-            searchable.contains("female") ||
-                    searchable.contains("woman") ||
-                    searchable.contains("feminine")
-        }
-
-    if (femaleVoice != null) {
-        tts.voice = femaleVoice
-    } else {
-        japaneseVoices
-            .firstOrNull()
-            ?.let {
-                tts.voice = it
-            }
-    }
-}

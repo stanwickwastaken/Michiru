@@ -17,7 +17,7 @@ android {
         applicationId = "com.stanwickpadidly.michiru"   // permanent once on the Play Store
         minSdk = 24
         targetSdk = 37
-        versionCode = 7
+        versionCode = 8
         versionName = "1.5"
 
         // -PfreshTest: a separate "Michiru test" app beside the real one, without any data, to try the first launch.

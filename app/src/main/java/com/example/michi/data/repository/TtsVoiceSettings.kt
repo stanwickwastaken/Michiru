@@ -76,8 +76,7 @@ data class MichiVoiceOption(
     val name: String,
     val label: String,
     val detail: String,
-    val installed: Boolean,
-    val online: Boolean = false
+    val installed: Boolean
 )
 
 private fun android.speech.tts.Voice.isUsable(): Boolean =
@@ -329,6 +328,8 @@ private object LowResolutionTts {
         val synthId = "${id}_lofi_$ticket"
         return try {
             installMichiRouter(tts)   // keeps the screen's own listener informed (start / done)
+            // Those stopped while still being prepared never report back.
+            pending.entries.removeAll { (_, job) -> (job.ticket < ticket).also { if (it) job.output.delete() } }
             pending[synthId] = Pending(output, ticket, text, id, mask, lofi)
             tts.stop()
             val result = tts.synthesizeToFile(text, Bundle(), output, synthId)
@@ -509,6 +510,8 @@ private fun containsJapanese(text: String): Boolean = text.any {
 }
 
 private fun transliterateForFrench(text: String): String {
+    // Android has its own converter for apps only from version 10 on.
+    if (android.os.Build.VERSION.SDK_INT < 29) return romajiForFrench(text)
     val transliterated = runCatching {
         Transliterator.getInstance("Japanese-Latin; Latin-ASCII").transliterate(text)
     }.getOrElse {
@@ -526,6 +529,16 @@ private fun transliterateForFrench(text: String): String {
             .replace(Regex("[^A-Za-z0-9\\s.,!?;:'\\\"()\\-]"), " ")
             .replace(Regex("\\s+"), " ").trim()
     }.getOrDefault("")
+}
+
+/** Japanese in plain Latin letters, from its reading: "今日は、いい。" gives "kyou wa, ii." */
+internal fun romajiForFrench(text: String): String {
+    val punctuation = mapOf('。' to '.', '、' to ',', '！' to '!', '？' to '?', '…' to '.')
+    return JapaneseReadingAnalyzer.morphemes(text).joinToString(" ") { m ->
+        val kana = if (m.pos == "助詞") when (m.surface) { "は" -> "わ"; "へ" -> "え"; "を" -> "お"; else -> m.reading } else m.reading
+        java.text.Normalizer.normalize(com.example.michi.data.kana.KanaText.toRomaji(kana), java.text.Normalizer.Form.NFD)
+            .map { punctuation[it] ?: it }.filter { it.code < 128 }.joinToString("").replace("'", "")
+    }.replace(Regex("\\s+([.,!?])"), "$1").replace(Regex("\\s+"), " ").trim()
 }
 
 /** The first of a word's pronunciations, when it lists several ("ほ / ぽ", "こう、ただす"): the one read aloud in reviews. */

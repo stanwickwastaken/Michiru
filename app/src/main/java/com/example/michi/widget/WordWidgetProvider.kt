@@ -37,10 +37,6 @@ class WordWidgetProvider : AppWidgetProvider() {
                 else p.edit().putBoolean("revealed_$id", true).apply()
                 render(context, AppWidgetManager.getInstance(context), id)
             }
-            ACTION_NEXT -> if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                pickNext(context, id)
-                render(context, AppWidgetManager.getInstance(context), id)
-            }
             else -> super.onReceive(context, intent)
         }
     }
@@ -121,11 +117,10 @@ class WordWidgetProvider : AppWidgetProvider() {
 
     private fun action(context: Context, widgetId: Int, action: String): PendingIntent {
         val intent = Intent(context, WordWidgetProvider::class.java).setAction(action).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-        return PendingIntent.getBroadcast(context, widgetId * 2 + if (action == ACTION_NEXT) 1 else 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        return PendingIntent.getBroadcast(context, widgetId * 2, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
     companion object {
         private const val ACTION_TAP = "com.example.michi.widget.TAP"
-        private const val ACTION_NEXT = "com.example.michi.widget.NEXT"
     }
 }

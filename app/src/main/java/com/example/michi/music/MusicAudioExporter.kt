@@ -39,25 +39,21 @@ object MusicAudioExporter {
         val repeats = repeatCount.coerceIn(1, 50)
         val interval = File.createTempFile("michi-loop-", ".pcm", context.cacheDir)
         val rendered = File.createTempFile("michi-loop-", ".out", context.cacheDir)
+        val stereo = File.createTempFile("michi-loop-", ".st", context.cacheDir)
+        val stretched = File.createTempFile("michi-loop-", ".pt", context.cacheDir)
         try {
             val decoded = decodeInterval(context.applicationContext, source, interval, startMs, endMs)
             val rate = decoded.sampleRate
             // 1. The loop as stereo samples.
             val channels = decoded.channels
             val sourceFrames = (decoded.dataBytes / (channels * 2)).toInt()
-            var loopPcm = ShortArray(sourceFrames * 2)
-            interval.inputStream().buffered().use { input ->
-                val frame = ByteArray(channels * 2)
-                for (i in 0 until sourceFrames) {
-                    if (input.read(frame) < frame.size) break
-                    fun at(c: Int) = (((frame[2 * c + 1].toInt() shl 8) or (frame[2 * c].toInt() and 0xff))).toShort()
-                    loopPcm[2 * i] = at(0)
-                    loopPcm[2 * i + 1] = if (channels > 1) at(1) else at(0)
-                }
-            }
+            // Read from a file: a loop of ten minutes does not fit in the memory of an app.
+            var loopPcm = interval.takeIf { channels == 2 } ?: stereo.also { toStereo(interval, it, channels, sourceFrames) }
             // 2. Pitch and speed with the same engine as the player.
-            if (pitch != 1f || speed != 1f) loopPcm = stretchOffline(loopPcm, sourceFrames, rate, pitch, speed)
-            val loopFrames = loopPcm.size / 2
+            if (pitch != 1f || speed != 1f) loopPcm = stretched.also { stretchOffline(loopPcm.samples(), sourceFrames, rate, pitch, speed, it) }
+            val loop = loopPcm.samples()
+            val loopFrames = loop.capacity() / 2
+            check(loopFrames > 0) { "No audio samples found in the selected loop interval" }
             // 3. Loops joined by the crossfade; the overlap is taken from both ends, as when playing.
             val overlap = if (repeats > 1) (crossfadeMs * rate / 1000L).toInt().coerceIn(0, loopFrames / 2) else 0
             val hop = (loopFrames - overlap).coerceAtLeast(1)
@@ -78,9 +74,9 @@ object MusicAudioExporter {
                         val k = minOf(frame / hop, repeats - 1)
                         val off = frame - k * hop
                         for (c in 0..1) {
-                            var v = loopPcm[2 * off.coerceAtMost(loopFrames - 1) + c] / 32768f
+                            var v = loop.get(2 * off.coerceAtMost(loopFrames - 1) + c) / 32768f
                             if (k > 0 && off < overlap) {
-                                val previous = loopPcm[2 * (off + hop) + c] / 32768f
+                                val previous = loop.get(2 * (off + hop) + c) / 32768f
                                 val w = (off + 0.5f) / overlap
                                 v = previous * cos(w * Math.PI / 2).toFloat() + v * sin(w * Math.PI / 2).toFloat()
                             }
@@ -114,29 +110,47 @@ object MusicAudioExporter {
         } finally {
             interval.delete()
             rendered.delete()
+            stereo.delete()
+            stretched.delete()
         }
     }
 
-    /** Runs the loop through the player's stretching engine once and returns the result. */
-    private fun stretchOffline(pcm: ShortArray, frames: Int, rate: Int, pitch: Float, speed: Float): ShortArray {
-        val direct = java.nio.ByteBuffer.allocateDirect(frames * 4).order(java.nio.ByteOrder.nativeOrder()).asShortBuffer()
-        direct.put(pcm, 0, frames * 2); direct.position(0)
-        val audio = DecodedAudio(direct, frames, rate).also { it.publish(0, frames); it.finish(true, frames) }
+    /** The 16-bit samples of a file, read from the disk as they are needed. */
+    private fun File.samples(): java.nio.ShortBuffer = java.io.RandomAccessFile(this, "r").use { file ->
+        file.channel.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0L, file.length()).order(ByteOrder.nativeOrder()).asShortBuffer()
+    }
+
+    /** The first two channels of [input], or its only one twice. */
+    private fun toStereo(input: File, output: File, channels: Int, frames: Int) {
+        val data = java.io.DataInputStream(input.inputStream().buffered())
+        data.use {
+            BufferedOutputStream(FileOutputStream(output)).use { out ->
+                val frame = ByteArray(channels * 2)
+                repeat(frames) {
+                    data.readFully(frame)
+                    out.write(frame, 0, 2)
+                    out.write(frame, if (channels > 1) 2 else 0, 2)
+                }
+            }
+        }
+    }
+
+    /** Runs the loop through the player's stretching engine once and writes the result. */
+    private fun stretchOffline(pcm: java.nio.ShortBuffer, frames: Int, rate: Int, pitch: Float, speed: Float, output: File) {
+        val audio = DecodedAudio(pcm, frames, rate).also { it.publish(0, frames); it.finish(true, frames) }
         val stretcher: TimeStretcher = timeStretcher(audio) { false }
         stretcher.pitch = pitch; stretcher.speed = speed; stretcher.seek(0)
-        var out = ShortArray(((frames / speed) * 1.1 + 8192).toInt().coerceAtLeast(8192) * 2)
-        var written = 0
         val chunk = ShortArray(4096 * 2)
+        val bytes = java.nio.ByteBuffer.allocate(chunk.size * 2).order(ByteOrder.nativeOrder())
         try {
-            while (!stretcher.finished) {
-                val n = stretcher.render(chunk, 4096)
-                if (n == 0 && stretcher.finished) break
-                if ((written + n) * 2 > out.size) out = out.copyOf(maxOf(out.size * 3 / 2, (written + n) * 2 + 8192))
-                System.arraycopy(chunk, 0, out, written * 2, n * 2)
-                written += n
+            BufferedOutputStream(FileOutputStream(output)).use { out ->
+                while (!stretcher.finished) {
+                    val n = stretcher.render(chunk, 4096)
+                    bytes.asShortBuffer().put(chunk, 0, n * 2)
+                    out.write(bytes.array(), 0, n * 4)
+                }
             }
         } finally { stretcher.release() }
-        return out.copyOf(written * 2)
     }
 
     private data class DecodeResult(val sampleRate: Int, val channels: Int, val dataBytes: Long)

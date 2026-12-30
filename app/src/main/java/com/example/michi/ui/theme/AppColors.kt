@@ -13,7 +13,7 @@ object AppColors {
     /** The part of a sentence that shows the word or grammar being studied, in the Japanese and in its English alike. */
     val StudiedPart = androidx.compose.ui.graphics.Color(0xFFE57373)
     /** The strip behind the navigation bar: the light-mode page colour, in dark mode too. */
-    val NavBarArea: androidx.compose.ui.graphics.Color get() = androidx.compose.ui.graphics.Color(0xFFE5E7EB)
+    val NavBarArea: androidx.compose.ui.graphics.Color get() = if (WHITE_NAV_BUTTONS_ONLY) DARK_NAV_BAR else androidx.compose.ui.graphics.Color(0xFFE5E7EB)
     /** A colour used as a button background under white text: deepened in dark mode so the text stays readable. */
     fun solid(color: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color =
         if (p.dark) androidx.compose.ui.graphics.lerp(color, androidx.compose.ui.graphics.Color.Black, 0.45f) else color

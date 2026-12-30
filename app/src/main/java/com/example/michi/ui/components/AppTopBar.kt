@@ -22,6 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,9 +119,20 @@ fun AppTopBar(
                         .padding(end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    fun tapMusic() {
+                        val needsAccess = !AmbientMusicController.isPlaying &&
+                            MusicPreferences(context).mode() == MusicPlaybackMode.CUSTOM && !hasAudioPermission(context)
+                        if (needsAccess) audioPermission.launch(AUDIO_PERMISSION) else toggleMusic()
+                    }
                     Box(
                         modifier = Modifier
                             .size(48.dp)
+                            // The same two actions for TalkBack, which does not touch the screen itself.
+                            .semantics(mergeDescendants = true) {
+                                role = androidx.compose.ui.semantics.Role.Button
+                                onClick { tapMusic(); true }
+                                onLongClick { if (!AmbientMusicController.menuOpen) AmbientMusicController.onOpenSettings?.invoke(); true }
+                            }
                             // A tap toggles the music at once; only a 0.2 s hold opens its menu (nothing when it is already open).
                             // A double tap has no meaning of its own.
                             .pointerInput(Unit) {
@@ -137,9 +152,7 @@ fun AppTopBar(
                                         released.isConsumed -> {}
                                         else -> {
                                             // A tap plays or stops the music, at once.
-                                            val needsAccess = !AmbientMusicController.isPlaying &&
-                                                MusicPreferences(context).mode() == MusicPlaybackMode.CUSTOM && !hasAudioPermission(context)
-                                            if (needsAccess) audioPermission.launch(AUDIO_PERMISSION) else toggleMusic()
+                                            tapMusic()
                                         }
                                     }
                                 }

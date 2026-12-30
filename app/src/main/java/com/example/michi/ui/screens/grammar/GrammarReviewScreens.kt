@@ -208,6 +208,7 @@ private fun GrammarReviewSession(
         if (shown && point?.examples?.isNotEmpty() == true) { shown = false; step++; return }
         val last = history.lastOrNull() ?: return
         repository.restoreScheduling(last.id, last.srs, last.due)
+        last.counted?.let(com.example.michi.data.repository.Stats::takeBack)
         history = ArrayList(history.dropLast(1))
         if (last.firstAgain) missed = ArrayList(missed - last.id)
         queue = last.queue; pick = last.pick; shown = false; step++
@@ -297,14 +298,14 @@ private fun GrammarReviewSession(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             Triple("Again", Color(0xFFB74645), "Now"), Triple("Hard", Color(0xFF8A6510), repository.delayText(s)),
-                            Triple("Good", Color(0xFF2E774C), repository.delayText((s + 1).coerceAtMost(11))), Triple("Easy", Color(0xFF396EC2), repository.delayText((s + 2).coerceAtMost(11)))
+                            Triple("Good", Color(0xFF2E774C), repository.delayText(s + 1)), Triple("Easy", Color(0xFF396EC2), repository.delayText(s + 2))
                         ).forEachIndexed { i, (label, color, hint) ->
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Button(onClick = {
                                     val rating = ReviewRating.values()[i]
                                     val first = rating == ReviewRating.AGAIN && point.id !in missed
                                     record(point.id, first)
-                                    repository.rate(point.id, rating, penalise = first)
+                                    history = history.withAnswer(repository.rate(point.id, rating, penalise = first))
                                     if (first) missed = ArrayList(missed + point.id)
                                     if (rating == ReviewRating.AGAIN) requeueAgain() else next()
                                 }, modifier = btn.fillMaxWidth(), shape = RoundedCornerShape(10.dp),

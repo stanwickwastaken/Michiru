@@ -1,5 +1,21 @@
 package com.example.michi.ui.screens.settings
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.graphics.toArgb
 import android.Manifest
 import android.content.Context
@@ -7,7 +23,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.michi.music.MusicAudioExporter
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,16 +37,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.calculateCentroid
-import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,10 +60,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import com.example.michi.music.DeviceAudioTrack
@@ -75,7 +76,6 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.compose.material3.ExperimentalMaterial3Api
-import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -259,8 +259,8 @@ private fun MusicSettingsScreenContent(onBackClick: () -> Unit, onSettingsClick:
     }
     DisposableEffect(Unit) {
         val window = (navView.context as? android.app.Activity)?.window
-        val wasLight = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, navView).isAppearanceLightNavigationBars } ?: false
         onDispose {
+            AmbientMusicController.stopPreview()
             if (!com.example.michi.ui.theme.ThemeState.navBarTransparent) window?.let { w ->
                 @Suppress("DEPRECATION")
                 w.navigationBarColor = com.example.michi.ui.theme.NAV_BAR_COLOR.toArgb()
@@ -432,7 +432,6 @@ private fun MusicSettingsScreenContent(onBackClick: () -> Unit, onSettingsClick:
                         AmbientMusicController.setTrackVolume(selectedTrack.uri, 1f)
                     }, modifier = Modifier.fillMaxWidth()) { Text("Reset volume, pitch, speed and reverb") }
                     valueEdit?.let { which ->
-                        val isVolume = which == "volume"
                         var text by remember(which) {
                             mutableStateOf(
                                 when (which) {

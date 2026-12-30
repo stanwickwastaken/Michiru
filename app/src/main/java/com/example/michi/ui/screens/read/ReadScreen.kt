@@ -12,8 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import android.speech.tts.UtteranceProgressListener
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.speech.tts.TextToSpeech
 import androidx.activity.compose.BackHandler
@@ -101,7 +99,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -121,17 +118,13 @@ import com.example.michi.data.repository.configureMichiTts
 import com.example.michi.data.repository.safeSpeakMichiTts
 import com.example.michi.ui.screens.review.ReviewSentenceAnalysisScreen
 import com.example.michi.ui.theme.AppColors
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 
 private enum class ReadPage { LIBRARY, SECTION, STORY_READER, SENTENCE_ANALYSIS }
 
@@ -140,7 +133,6 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
     val context = LocalContext.current
     val storyRepository = remember(context) { (context.applicationContext as MichiApp).storyRepository }
     val libraryRepository = remember(context) { com.example.michi.data.repository.LibraryRepository(context) }
-    val stories by storyRepository.storiesInMemory.collectAsState()
     val isLoadingStoryIndex by storyRepository.isLoadingStories.collectAsState()
     val storyPrefs = remember(context) { context.getSharedPreferences("michi_story_progress", Context.MODE_PRIVATE) }
     var readStoryIds by remember { mutableStateOf(storyPrefs.getStringSet("read", emptySet())?.toSet().orEmpty()) }
@@ -167,8 +159,7 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
     var searching by remember { mutableStateOf(LibrarySearch.open) }
     var query by remember { mutableStateOf(LibrarySearch.query) }
     val userReading = remember(userStories) { userStories.associate { it.id to com.example.michi.data.repository.LibraryRepository.toReadingStory(it) } }
-    val storyMap = remember(stories) { stories.associateBy { it.id } }
-    fun lookup(id: String): ReadingStory? = storyMap[id] ?: userReading[id] ?: storyRepository.getStory(id)
+    fun lookup(id: String): ReadingStory? = userReading[id] ?: storyRepository.getStory(id)
     // The shelves and the pages of a book do not wait for the stories to be parsed: they use the cards of the library index.
     val stubs = remember(libraryRepository) { libraryRepository.sections.flatMap { it.cards }.associate { it.id to com.example.michi.data.repository.LibraryRepository.stub(it) } }
     // One stable function: the shelves and the book are not rebuilt each time this screen changes for another reason.
@@ -180,7 +171,7 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
     // A story that is not parsed yet is read off the UI thread.
     var parsedStory by remember { mutableStateOf<Pair<String, ReadingStory?>?>(null) }
     val selectedStory = selectedStoryId?.let { id ->
-        storyMap[id] ?: userReading[id] ?: storyRepository.cachedStory(id) ?: parsedStory?.takeIf { it.first == id }?.second
+        userReading[id] ?: storyRepository.cachedStory(id) ?: parsedStory?.takeIf { it.first == id }?.second
     }
     val isParsingStory = selectedStoryId != null && selectedStory == null && parsedStory?.first != selectedStoryId
     LaunchedEffect(selectedStoryId, isLoadingStoryIndex) {
@@ -201,6 +192,24 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
         }
     }
     var selectedSentence by remember { mutableStateOf<ReadingSentence?>(null) }
+    // A text of the user's own exists nowhere else: it is not erased by one tap.
+    var storyToDelete by remember { mutableStateOf<ReadingStory?>(null) }
+    storyToDelete?.let { story ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { storyToDelete = null },
+            title = { Text("Delete this story?") },
+            text = { androidx.compose.material3.Text(story.title) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    storyToDelete = null
+                    libraryRepository.deleteUserStory(story.id)
+                    userStories = libraryRepository.userStories()
+                    if (userStories.isEmpty()) page = ReadPage.LIBRARY
+                }) { Text("Delete", color = Color(0xFFC0392B)) }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { storyToDelete = null }) { Text("Cancel") } }
+        )
+    }
 
     LaunchedEffect(storyRepository) {
         runCatching { storyRepository.loadAllStories() }
@@ -319,7 +328,7 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
                             if (storyPrefs.getString("last_opened_story_id", null) in ids) edit.remove("last_opened_story_id")
                             edit.apply()
                             val marks = context.getSharedPreferences("michi_story_settings", android.content.Context.MODE_PRIVATE).edit()
-                            ids.forEach { marks.remove("bookmark_$it") }
+                            ids.forEach { id -> storyPlaceKeys.forEach { marks.remove(it + id) } }
                             marks.apply()
                         },
                         onReadAll = { book ->
@@ -335,7 +344,7 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
                             edit.apply()
                             val settings = context.getSharedPreferences("michi_story_settings", Context.MODE_PRIVATE)
                             val marks = settings.edit()
-                            settings.all.keys.filter { it.startsWith("bookmark_") && it != "bookmark_style" }.forEach { marks.remove(it) }
+                            settings.all.keys.filter { key -> key != "bookmark_style" && storyPlaceKeys.any(key::startsWith) }.forEach { marks.remove(it) }
                             marks.apply()
                         },
                         onContinue = {
@@ -383,9 +392,7 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
                                 storyPrefs.edit().putStringSet("read", readStoryIds).putStringSet("currently_reading", currentlyReadingIds).apply()
                             },
                             onDelete = if (section.mine) { story ->
-                                libraryRepository.deleteUserStory(story.id)
-                                userStories = libraryRepository.userStories()
-                                if (userStories.isEmpty()) page = ReadPage.LIBRARY
+                                storyToDelete = story
                             } else null
                         ) else SectionPage(
                             section = section,
@@ -421,9 +428,7 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
                                 storyPrefs.edit().putStringSet("read", readStoryIds).putStringSet("currently_reading", currentlyReadingIds).apply()
                             },
                             onDelete = if (section.mine) { story ->
-                                libraryRepository.deleteUserStory(story.id)
-                                userStories = libraryRepository.userStories()
-                                if (userStories.isEmpty()) page = ReadPage.LIBRARY
+                                storyToDelete = story
                             } else null
                         )
                     }
@@ -548,51 +553,13 @@ fun ReadScreen(wordRepository: WordRepository, isCurrentScreen: Boolean = true) 
 
 private const val STORY_BOX_ROOM = "story-box-room"
 
-private data class BookmarkDesign(val name: String, val bitmap: Bitmap)
-
-private fun loadBookmarkDesigns(context: Context): List<BookmarkDesign> {
-    fun sortDesigns(items: List<BookmarkDesign>) = items.sortedWith(
-        compareBy<BookmarkDesign>(
-            { Regex("""\d+$""").find(it.name.substringBeforeLast('.'))?.value?.toIntOrNull() ?: Int.MAX_VALUE },
-            { it.name.lowercase() }
-        )
-    )
-
-    val assetFiles = runCatching { context.assets.list("bookmarks").orEmpty().toList() }
-        .getOrDefault(emptyList())
-        .filter { it.contains("bookmark", ignoreCase = true) && it.endsWith(".png", ignoreCase = true) }
-    val assetDesigns = assetFiles.mapNotNull { filename ->
-        runCatching {
-            val bitmap = context.assets.open("bookmarks/$filename").use { BitmapFactory.decodeStream(it) }
-            bitmap?.let { BookmarkDesign(filename, it) }
-        }.getOrNull()
-    }
-    if (assetDesigns.isNotEmpty()) return sortDesigns(assetDesigns)
-
-    val rootFiles = runCatching { context.assets.list("").orEmpty().toList() }.getOrDefault(emptyList())
-        .filter { it.contains("bookmark", ignoreCase = true) && it.endsWith(".png", ignoreCase = true) }
-    val rootDesigns = rootFiles.mapNotNull { filename ->
-        runCatching {
-            val bitmap = context.assets.open(filename).use { BitmapFactory.decodeStream(it) }
-            bitmap?.let { BookmarkDesign(filename, it) }
-        }.getOrNull()
-    }
-    if (rootDesigns.isNotEmpty()) return sortDesigns(rootDesigns)
-
-    val drawableFields = com.example.michi.R.drawable::class.java.fields
-        .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.name.contains("bookmark", ignoreCase = true) }
-    return sortDesigns(drawableFields.mapNotNull { field ->
-        runCatching {
-            val bitmap = BitmapFactory.decodeResource(context.resources, field.getInt(null))
-            bitmap?.let { BookmarkDesign(field.name, it) }
-        }.getOrNull()
-    })
-}
+/** What is kept for each story in "michi_story_settings": the page marker, the place in the text and the part read aloud. */
+private val storyPlaceKeys = listOf("bookmark_", "scroll_index_", "scroll_offset_", "tts_range_")
 
 @Composable
 private fun rememberBookmarkPainter(style: Int): Painter {
     val context = LocalContext.current
-    val bookmarkDesigns = remember(context) { loadBookmarkDesigns(context) }
+    val bookmarkDesigns = remember(context) { com.example.michi.ui.screens.settings.SettingsFocus.bookmarkDesigns(context) }
     val safeIndex = (style - 1).coerceIn(0, (bookmarkDesigns.size - 1).coerceAtLeast(0))
     val bitmap = bookmarkDesigns.getOrNull(safeIndex)?.bitmap
     return if (bitmap != null) BitmapPainter(bitmap.asImageBitmap())
@@ -614,7 +581,7 @@ private fun StoryReaderScreen(
     onMarkBookRead: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val bookmarkDesigns = remember(context) { loadBookmarkDesigns(context) }
+    val bookmarkDesigns = remember(context) { com.example.michi.ui.screens.settings.SettingsFocus.bookmarkDesigns(context) }
     val storySettingsPrefs = remember(context) {
         context.getSharedPreferences("michi_story_settings", Context.MODE_PRIVATE)
     }
@@ -856,7 +823,7 @@ private fun StoryReaderScreen(
         }
     }
 
-    var showKana by remember(story.id) { mutableStateOf(false) }
+    var showKana by com.example.michi.ui.components.rememberKept("reader.furigana") { mutableStateOf(false) }   // stays as chosen from one part to the next
     var selectedWord by remember(story.id) { mutableStateOf<SelectedStoryWord?>(null) }
     var selectedMeaning by remember(story.id) { mutableStateOf<SelectedStoryMeaning?>(null) }
     var showStoryEntryInfo by remember(story.id) { mutableStateOf(false) }
@@ -890,7 +857,6 @@ private fun StoryReaderScreen(
         }.collect { endRoomPx = it }
     }
     val density = LocalDensity.current
-    val furiganaTextMeasurer = rememberTextMeasurer()
     val words = wordRepository.words.value
 
     // Furigana is tokenized from the complete normalized sentence, independently of
@@ -1591,6 +1557,8 @@ private fun StoryReaderScreen(
                                                         bounds.bottom.toInt() + with(density) { 8.dp.roundToPx() }
                                                     selectedWord = SelectedStoryWord(titleSentence, annotation, tag.start, tag.end)
                                                     if (storySettingsPrefs.getBoolean("auto_read_entries", false)) {
+                                                    // The word takes the voice: what was being read stops for good, and its buttons show it.
+                                                    sequence = null; loopRequest = null; storyReadPlaying = false; playingUtteranceId = null
                                                         safeSpeakMichiTts(ttsEngine, com.example.michi.data.repository.SpokenForm.of(annotation), "story-entry-${titleSentence.id}", context)
                                                     }
                                                 }
@@ -1799,6 +1767,8 @@ private fun StoryReaderScreen(
                                                 popupOffsetPx = (textOriginInRoot.y - storyBoxOriginInRoot.y).toInt() + bounds.bottom.toInt() + with(density) { 8.dp.roundToPx() }
                                                 selectedWord = data.copy(globalStart = annotationTag.start, globalEnd = annotationTag.end)
                                                 if (storySettingsPrefs.getBoolean("auto_read_entries", false)) {
+                                                    // The word takes the voice: what was being read stops for good, and its buttons show it.
+                                                    sequence = null; loopRequest = null; storyReadPlaying = false; playingUtteranceId = null
                                                     safeSpeakMichiTts(ttsEngine, com.example.michi.data.repository.SpokenForm.of(data.annotation), "story-entry-${story.id}-${data.sentence.id}", context)
                                                 }
                                                 selectedMeaning = null
@@ -2600,20 +2570,6 @@ private fun codePointToCharIndex(text: String, codePointOffset: Int): Int {
     return text.offsetByCodePoints(0, codePointOffset.coerceIn(0, count))
 }
 
-private fun configureJapaneseVoice(tts: TextToSpeech) {
-    tts.language = Locale.JAPAN
-    val japaneseVoices = tts.voices?.filter { it.locale.language == "ja" }.orEmpty()
-    val femaleVoice = japaneseVoices.firstOrNull { voice ->
-        val searchable = buildString {
-            append(voice.name)
-            append(" ")
-            append(voice.features?.joinToString(" ") ?: "")
-        }.lowercase()
-        searchable.contains("female") || searchable.contains("woman") || searchable.contains("feminine")
-    }
-    if (femaleVoice != null) tts.voice = femaleVoice else japaneseVoices.firstOrNull()?.let { tts.voice = it }
-}
-
 @Composable
 private fun MeaningInformationCard(meaning: String, modifier: Modifier = Modifier, raw: Boolean = false) {
     Surface(
@@ -2689,8 +2645,6 @@ internal fun EntryInformationCard(
         kind.equals("Vocabulary", true)) "SP" else null
     val isName = regularWord?.kind == MichiWordKind.NAME ||
         annotation.kind.equals("name", true) || annotation.matchedKind.equals("name", true)
-    val isContextVocabulary = !isName && annotation.contextVocab == true &&
-        level in wordRepository.highlightLevels()
     val contextReviewId = spEntry?.id ?: annotation.entryId
     val reviewEntryId = regularWord?.id ?: contextReviewId
     var isInReview by remember(reviewEntryId, regularWord?.inReview) {

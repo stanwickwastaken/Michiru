@@ -1,16 +1,26 @@
 package com.example.michi.ui.screens.settings
 
-import android.content.Context
-import android.net.Uri
-import android.speech.tts.TextToSpeech
 import android.util.Base64
-import android.graphics.BitmapFactory
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MailOutline
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material3.Surface
+import androidx.compose.ui.platform.LocalConfiguration
+import com.example.michi.music.MusicPreferences
+import android.content.Context
+import android.net.Uri
+import android.speech.tts.TextToSpeech
+import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -37,12 +47,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MailOutline
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.ChatBubbleOutline
-import androidx.compose.material.icons.filled.QuestionMark
-import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -51,14 +55,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.Info
 import com.example.michi.translate.Button
-import com.example.michi.translate.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import com.example.michi.translate.Text
 import com.example.michi.translate.TextButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.heightIn
@@ -79,7 +81,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.KeyboardType
@@ -95,7 +96,6 @@ import com.example.michi.data.repository.japaneseVoiceOptions
 import com.example.michi.data.repository.safeSpeakMichiTts
 import com.example.michi.data.repository.ProfileRepository
 import com.example.michi.data.repository.WordRepository
-import com.example.michi.music.MusicPreferences
 import com.example.michi.ui.components.AppTopBar
 import com.example.michi.ui.components.ProfileImageCropDialog
 import com.example.michi.ui.theme.AppColors
@@ -298,6 +298,12 @@ fun SettingsScreen(
                 .onFailure { android.widget.Toast.makeText(context, com.example.michi.translate.UiText.of("Could not save the picture"), android.widget.Toast.LENGTH_SHORT).show() }
         }
     }
+    // A limit typed but not confirmed: leaving asks about it instead of forgetting it.
+    fun leaving(go: () -> Unit) {
+        val typed = reviewLimitText.toIntOrNull()?.coerceAtLeast(1)
+        if (typed != null && typed != reviewPrefs.getInt("review_limit", 50).coerceAtLeast(1)) commitReviewLimit() else go()
+    }
+    BackHandler(enabled = pendingReviewLimit == null && reviewLimitText.toIntOrNull()?.coerceAtLeast(1).let { it != null && it != reviewPrefs.getInt("review_limit", 50).coerceAtLeast(1) }) { commitReviewLimit() }
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         // The backup is made here, once the place is chosen: a text kept from before the file window opened was lost
         // when Android recreated the screen meanwhile, and an empty file was saved.
@@ -310,16 +316,16 @@ fun SettingsScreen(
                     context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use { it.write(text) }
                         ?: error("Could not open the selected file for writing")
                 }
-            }.onSuccess { message = null }.onFailure { message = "Could not save backup: ${it.message}" }
+            }.onSuccess { message = "Backup saved" }.onFailure { message = "Could not save backup: ${it.message}" }
         }
     }
     val loadBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching {
+        if (uri != null) backupScope.launch {
+            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 val text = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     ?: error("Could not read the selected file")
                 JSONObject(text).also { require(it.optInt("formatVersion", 0) in 1..2) { "Unsupported backup format" } }
-            }.onSuccess { pendingBackup = it; showImportConfirm = true }
+            } }.onSuccess { pendingBackup = it; showImportConfirm = true }
                 .onFailure { message = "Could not load backup: ${it.message}" }
         }
     }
@@ -353,9 +359,9 @@ fun SettingsScreen(
     Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
         // The gear leads to the top of the main settings, from a page of theirs as from further down.
         val mainSettings = com.example.michi.navigation.LocalTopBarActions.current?.settings
-        AppTopBar(onHomeClick = onHomeClick, onSettingsClick = {
+        AppTopBar(onHomeClick = { leaving(onHomeClick) }, onSettingsClick = {
             if (ttsPage) mainSettings?.invoke() else backupScope.launch { settingsScroll.scrollTo(0) }
-        }, onSearchClick = onSearchClick)
+        }, onSearchClick = { leaving(onSearchClick) })
         Column(
             modifier = Modifier.fillMaxSize().weight(1f).alpha(if (revealed) 1f else 0f).verticalScroll(settingsScroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -458,11 +464,10 @@ fun SettingsScreen(
 
             }
             }
-            val stage = 3     // everything is shown at once: nothing appears later and moves the page
-            LaunchedEffect(stage) {
+            LaunchedEffect(Unit) {
                 repeat(2) { androidx.compose.runtime.withFrameNanos { } }
                 // Corrects the place if the page changed since last time (it is usually exact already).
-                if (focusSection != null && stage >= 3) sectionTops[focusSection]?.let { if (settingsScroll.value != it) settingsScroll.scrollTo(it) }
+                if (focusSection != null) sectionTops[focusSection]?.let { if (settingsScroll.value != it) settingsScroll.scrollTo(it) }
                 revealed = true
                 // Remember where the sections are for the next visits.
                 if (!ttsPage) sectionTops.forEach { (section, top) -> SettingsFocus.saveTop(context, section, top) }
@@ -1005,6 +1010,8 @@ fun SettingsScreen(
                 com.example.michi.ui.components.MichiSwitch(checked = keepWordsWhole, onCheckedChange = {
                     keepWordsWhole = it
                     storySettingsPrefs.edit().putBoolean("keep_words_whole", it).apply()
+                    // The parts chosen to be read aloud are places in the text as it is laid out: they no longer fit.
+                    storySettingsPrefs.edit().apply { storySettingsPrefs.all.keys.filter { key -> key.startsWith("tts_range_") }.forEach(::remove) }.apply()
                 })
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -1425,7 +1432,6 @@ object SettingsFocus {
     fun preload(context: Context) { bookmarkDesigns(context) }
 }
 
-/** A titled white card grouping related settings. */
 /** A button with its picture above its name; the ones of a line share its width and height. */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.SettingTile(
@@ -1490,7 +1496,8 @@ internal fun AppearanceSettings() {
         selectedIndex = modes.indexOf(com.example.michi.ui.theme.ThemeState.mode),
         onSelect = { com.example.michi.ui.theme.ThemeState.selectMode(modes[it]) }
     )
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    // Android 7 in light mode: its white buttons need the dark bar.
+    if (!com.example.michi.ui.theme.WHITE_NAV_BUTTONS_ONLY || com.example.michi.ui.theme.ThemeState.isDark) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Hide the navigation bar", color = AppColors.TextPrimary)
             Text("The bar at the bottom becomes transparent. Its buttons stay visible.",

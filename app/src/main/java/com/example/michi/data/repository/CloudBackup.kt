@@ -75,8 +75,8 @@ object CloudBackup {
 
     /** Restores [backup] and restarts the app. */
     fun accept(context: Context, backup: JSONObject, wordRepository: WordRepository, profileRepository: ProfileRepository) {
-        decline(context, backup)
         AppBackup.restore(context, backup, wordRepository, profileRepository)
+        decline(context, backup)   // answered only once it is all back: if the restore fails, it is offered again
         AppBackup.restartApp(context)
     }
 }

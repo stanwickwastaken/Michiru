@@ -52,7 +52,8 @@ internal class KanaVoiceCache(private val context: Context) {
         engine = created
     }
 
-    fun has(id: String) = clips.containsKey(id)
+    /** Waits for the engine to start (some take seconds); false when it does not. */
+    suspend fun awaitReady(): Boolean = withTimeoutOrNull(15_000) { while (!ready) kotlinx.coroutines.delay(100); true } ?: false
 
     /** Renders one kana (if it is not ready yet). Call off the main thread. */
     suspend fun render(id: String, text: String) {

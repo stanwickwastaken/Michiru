@@ -1,14 +1,13 @@
 package com.example.michi.ui.screens.dashboard
 
 import com.example.michi.ui.tutorial.tutorialTarget
-import com.example.michi.translate.translated
 import com.example.michi.ui.components.EntryInformationDialog
 
 import androidx.compose.foundation.layout.defaultMinSize
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -67,7 +65,7 @@ fun SearchScreen(
     pick: SearchPick? = null
 ) {
     // Replaying the search tutorial: a search is made so there are results to point at.
-    var query by remember { mutableStateOf(if (com.example.michi.ui.tutorial.Tutorials.replayPending("search")) "食べる" else "") }
+    var query by com.example.michi.ui.components.rememberKept("search.query") { mutableStateOf(if (com.example.michi.ui.tutorial.Tutorials.replayPending("search")) "食べる" else "") }
     var results by remember { mutableStateOf<List<MichiWord>>(emptyList()) }
     var spResults by remember { mutableStateOf<List<MichiWord>>(emptyList()) }
     var isSpLoading by remember { mutableStateOf(false) }
@@ -94,29 +92,19 @@ fun SearchScreen(
             isSpLoading = false
         } else {
             delay(120)
-            fun matchesFullRomaji(words: List<MichiWord>): List<MichiWord> {
-                if (!submitted.all { it.lowercaseChar() in 'a'..'z' || it == '\'' }) return words
-                val normalized = submitted.lowercase()
-                return words.filter { word ->
-                    word.text.contains(submitted, ignoreCase = true) ||
-                        word.reading.orEmpty().contains(submitted, ignoreCase = true) ||
-                        word.meaningEn.orEmpty().contains(submitted, ignoreCase = true) ||
-                        word.readingMeanings.any { group ->
-                            group.reading.contains(submitted, ignoreCase = true) ||
-                                kanaToRomaji(group.reading).contains(normalized) ||
-                                group.meanings.any { it.contains(submitted, ignoreCase = true) }
-                        } ||
-                        kanaToRomaji(word.text).contains(normalized) ||
-                        kanaToRomaji(word.reading.orEmpty()).contains(normalized)
-                }
+            val (kanaQuery, form) = com.example.michi.data.kana.KanaText.searchQuery(submitted)
+            // は is said "wa" at the end of a greeting: こんにちは is found by "konnichiwa" too.
+            val asGreeting = form?.takeIf { it.endsWith("wa") }?.let { kanaQuery.dropLast(1) + "は" to it.dropLast(2) + "ha" }
+            fun matches(words: List<MichiWord>, form: String?) = if (form == null) words else words.filter { word ->
+                fun found(text: String?) = !text.isNullOrEmpty() && (text.contains(submitted, ignoreCase = true) ||
+                    com.example.michi.data.kana.KanaText.searchForm(text).contains(form))
+                found(word.text) || found(word.reading) || word.meaningEn.orEmpty().contains(submitted, ignoreCase = true) ||
+                    word.readingMeanings.any { group -> found(group.reading) || group.meanings.any { it.contains(submitted, ignoreCase = true) } }
             }
-            val kanaQuery = romajiToHiragana(submitted)
+            fun search(find: (String) -> List<MichiWord>): List<MichiWord> =
+                (matches(find(kanaQuery), form) + asGreeting?.let { (kana, greeting) -> matches(find(kana), greeting) }.orEmpty()).distinctBy { it.id }
             results = withContext(Dispatchers.IO) {
-                matchesFullRomaji(wordRepository.searchJlptOnlyWords(
-                    query = submitted,
-                    kanaQuery = kanaQuery,
-                    limitPerLevel = 120
-                ))
+                search { kana -> wordRepository.searchJlptOnlyWords(query = submitted, kanaQuery = kana, limitPerLevel = 120) }
             }
             // Reset to N5 only after the new JLPT result set has loaded, not on every keystroke
             // or when the slower SP results arrive.
@@ -124,11 +112,7 @@ fun SearchScreen(
             // The expensive unlevelled dictionary query starts only after JLPT results are
             // already visible. SP is published atomically when the new query finishes.
             val loadedSp = withContext(Dispatchers.IO) {
-                matchesFullRomaji(wordRepository.searchSpWords(
-                    query = submitted,
-                    kanaQuery = kanaQuery,
-                    limitPerLevel = 120
-                ))
+                search { kana -> wordRepository.searchSpWords(query = submitted, kanaQuery = kana, limitPerLevel = 120) }
             }
             spResults = loadedSp
             isSpLoading = false
@@ -144,7 +128,7 @@ fun SearchScreen(
             .fillMaxSize()
             .navigationBarsPadding()
     ) {
-        AppTopBar(
+        if (pick == null) AppTopBar(   // choosing words for a cram, the page is under that one's bar
             onHomeClick = onHomeClick,
             onSettingsClick = onSettingsClick,
             onSearchClick = onSearchClick
@@ -314,12 +298,7 @@ private fun SearchWordCell(
             .defaultMinSize(minHeight = 96.dp)
             .background(background, RoundedCornerShape(6.dp))
             .then(if (selected) Modifier.border(3.dp, AppColors.Accent, RoundedCornerShape(6.dp)) else Modifier)
-            .pointerInput(word.id, word.inReview, word.srs, selected) {
-                detectTapGestures(
-                    onTap = { if (!locked) onToggleReview() },
-                    onLongPress = { onLongPress() }
-                )
-            }
+            .combinedClickable(null, null, role = androidx.compose.ui.semantics.Role.Button, onLongClick = onLongPress) { if (!locked) onToggleReview() }
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center
     ) {
@@ -355,120 +334,4 @@ private fun SearchWordCell(
             }
         }
     }
-}
-
-/** Small local romaji-to-hiragana converter used for substring search, not formal transliteration. */
-private fun romajiToHiragana(input: String): String {
-    val katakanaNormalized = input.lowercase().map { ch ->
-        if (ch.code in 0x30A1..0x30F6) (ch.code - 0x60).toChar() else ch
-    }.joinToString("")
-    val syllables = mapOf(
-        "kya" to "きゃ", "kyu" to "きゅ", "kyo" to "きょ", "sha" to "しゃ", "shu" to "しゅ", "sho" to "しょ",
-        "cha" to "ちゃ", "chu" to "ちゅ", "cho" to "ちょ", "nya" to "にゃ", "nyu" to "にゅ", "nyo" to "にょ",
-        "hya" to "ひゃ", "hyu" to "ひゅ", "hyo" to "ひょ", "mya" to "みゃ", "myu" to "みゅ", "myo" to "みょ",
-        "rya" to "りゃ", "ryu" to "りゅ", "ryo" to "りょ", "gya" to "ぎゃ", "gyu" to "ぎゅ", "gyo" to "ぎょ",
-        "ja" to "じゃ", "ju" to "じゅ", "jo" to "じょ", "bya" to "びゃ", "byu" to "びゅ", "byo" to "びょ",
-        "pya" to "ぴゃ", "pyu" to "ぴゅ", "pyo" to "ぴょ",
-        "shi" to "し", "chi" to "ち", "tsu" to "つ", "fu" to "ふ", "ji" to "じ",
-        "ka" to "か", "ki" to "き", "ku" to "く", "ke" to "け", "ko" to "こ",
-        "sa" to "さ", "su" to "す", "se" to "せ", "so" to "そ", "ta" to "た", "te" to "て", "to" to "と",
-        "na" to "な", "ni" to "に", "nu" to "ぬ", "ne" to "ね", "no" to "の",
-        "ha" to "は", "hi" to "ひ", "he" to "へ", "ho" to "ほ", "ma" to "ま", "mi" to "み", "mu" to "む", "me" to "め", "mo" to "も",
-        "ya" to "や", "yu" to "ゆ", "yo" to "よ", "ra" to "ら", "ri" to "り", "ru" to "る", "re" to "れ", "ro" to "ろ",
-        "wa" to "わ", "wo" to "を", "ga" to "が", "gi" to "ぎ", "gu" to "ぐ", "ge" to "げ", "go" to "ご",
-        "za" to "ざ", "zi" to "じ", "zu" to "ず", "ze" to "ぜ", "zo" to "ぞ", "da" to "だ", "di" to "ぢ", "du" to "づ", "de" to "で", "do" to "ど",
-        "ba" to "ば", "bi" to "び", "bu" to "ぶ", "be" to "べ", "bo" to "ぼ", "pa" to "ぱ", "pi" to "ぴ", "pu" to "ぷ", "pe" to "ぺ", "po" to "ぽ",
-        "a" to "あ", "i" to "い", "u" to "う", "e" to "え", "o" to "お"
-    )
-    val result = StringBuilder()
-    var i = 0
-    while (i < katakanaNormalized.length) {
-        val c = katakanaNormalized[i]
-        if (c == 'n' && i == katakanaNormalized.lastIndex) {
-            result.append('ん'); i++; continue
-        }
-        if (c == 'n' && i + 1 < katakanaNormalized.length && katakanaNormalized[i + 1] == '\'') {
-            result.append('ん'); i += 2; continue
-        }
-        if (c.isLetter() && c !in "aeioun" && i + 1 < katakanaNormalized.length && katakanaNormalized[i + 1] == c) {
-            result.append('っ'); i++; continue
-        }
-        if (c == 'n' && i + 1 < katakanaNormalized.length && katakanaNormalized[i + 1] !in "aiueoyn'") {
-            result.append('ん'); i++; continue
-        }
-        var matched = false
-        for (length in 3 downTo 1) {
-            if (i + length <= katakanaNormalized.length) {
-                val part = katakanaNormalized.substring(i, i + length)
-                val kana = syllables[part]
-                if (kana != null) {
-                    result.append(kana); i += length; matched = true; break
-                }
-            }
-        }
-        if (!matched) {
-            // A trailing consonant can be the start of an unfinished romaji syllable.
-            // Keep the preceding kana as a candidate prefix; the full romaji query is
-            // checked against each candidate after the database lookup.
-            val remaining = katakanaNormalized.substring(i)
-            if (remaining.all { it in "bcdfghjklmnpqrstvwxyz" }) break
-            result.append(c)
-            i++
-        }
-    }
-    return result.toString()
-}
-
-
-/** Converts kana to Hepburn-like romaji for verifying partial Latin-letter searches. */
-private fun kanaToRomaji(input: String): String {
-    val normalized = input.lowercase().map { ch ->
-        if (ch.code in 0x30A1..0x30F6) (ch.code - 0x60).toChar() else ch
-    }.joinToString("")
-    val kana = mapOf(
-        "きゃ" to "kya", "きゅ" to "kyu", "きょ" to "kyo", "しゃ" to "sha", "しゅ" to "shu", "しょ" to "sho",
-        "ちゃ" to "cha", "ちゅ" to "chu", "ちょ" to "cho", "にゃ" to "nya", "にゅ" to "nyu", "にょ" to "nyo",
-        "ひゃ" to "hya", "ひゅ" to "hyu", "ひょ" to "hyo", "みゃ" to "mya", "みゅ" to "myu", "みょ" to "myo",
-        "りゃ" to "rya", "りゅ" to "ryu", "りょ" to "ryo", "ぎゃ" to "gya", "ぎゅ" to "gyu", "ぎょ" to "gyo",
-        "じゃ" to "ja", "じゅ" to "ju", "じょ" to "jo", "びゃ" to "bya", "びゅ" to "byu", "びょ" to "byo",
-        "ぴゃ" to "pya", "ぴゅ" to "pyu", "ぴょ" to "pyo",
-        "あ" to "a", "い" to "i", "う" to "u", "え" to "e", "お" to "o",
-        "か" to "ka", "き" to "ki", "く" to "ku", "け" to "ke", "こ" to "ko",
-        "さ" to "sa", "し" to "shi", "す" to "su", "せ" to "se", "そ" to "so",
-        "た" to "ta", "ち" to "chi", "つ" to "tsu", "て" to "te", "と" to "to",
-        "な" to "na", "に" to "ni", "ぬ" to "nu", "ね" to "ne", "の" to "no",
-        "は" to "ha", "ひ" to "hi", "ふ" to "fu", "へ" to "he", "ほ" to "ho",
-        "ま" to "ma", "み" to "mi", "む" to "mu", "め" to "me", "も" to "mo",
-        "や" to "ya", "ゆ" to "yu", "よ" to "yo", "ら" to "ra", "り" to "ri", "る" to "ru", "れ" to "re", "ろ" to "ro",
-        "わ" to "wa", "を" to "wo", "ん" to "n",
-        "が" to "ga", "ぎ" to "gi", "ぐ" to "gu", "げ" to "ge", "ご" to "go",
-        "ざ" to "za", "じ" to "ji", "ず" to "zu", "ぜ" to "ze", "ぞ" to "zo",
-        "だ" to "da", "ぢ" to "ji", "づ" to "zu", "で" to "de", "ど" to "do",
-        "ば" to "ba", "び" to "bi", "ぶ" to "bu", "べ" to "be", "ぼ" to "bo",
-        "ぱ" to "pa", "ぴ" to "pi", "ぷ" to "pu", "ぺ" to "pe", "ぽ" to "po",
-        "ぁ" to "a", "ぃ" to "i", "ぅ" to "u", "ぇ" to "e", "ぉ" to "o", "っ" to ""
-    )
-    val result = StringBuilder()
-    var i = 0
-    while (i < normalized.length) {
-        val pair = if (i + 1 < normalized.length) normalized.substring(i, i + 2) else ""
-        val syllable = kana[pair]
-        if (syllable != null) {
-            result.append(syllable)
-            i += 2
-            continue
-        }
-        val ch = normalized[i]
-        if (ch == 'っ' && i + 1 < normalized.length) {
-            // Geminate the first consonant of the next syllable when possible.
-            val nextPair = if (i + 2 < normalized.length) normalized.substring(i + 1, i + 3) else ""
-            val next = kana[nextPair] ?: kana[normalized.substring(i + 1, i + 2)].orEmpty()
-            if (next.isNotEmpty() && next[0] in "bcdfghjklmnpqrstvwxyz") result.append(next[0])
-            i++
-            continue
-        }
-        result.append(kana[ch.toString()] ?: ch.toString())
-        i++
-    }
-    return result.toString()
 }

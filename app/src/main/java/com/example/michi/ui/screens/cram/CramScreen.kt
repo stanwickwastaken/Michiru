@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.michi.data.model.MichiWord
 import com.example.michi.data.repository.WordRepository
+import com.example.michi.ui.components.rememberKept
 import com.example.michi.ui.theme.AppColors
 
 @Composable
@@ -72,16 +73,14 @@ fun CramScreen(
     var recentlyAddedText by remember(preferences) {
         mutableStateOf(preferences.getString("recently_added_count", "10") ?: "10")
     }
-    var customizeMode by remember { mutableStateOf(com.example.michi.ui.tutorial.Tutorials.replayPending("cram")) }   // the replayed tutorial is about this list
-    var customSearching by remember { mutableStateOf(false) }
-    var selectedCustomIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var customizeMode by rememberKept("cram.customize") { mutableStateOf(com.example.michi.ui.tutorial.Tutorials.replayPending("cram")) }   // the replayed tutorial is about this list
+    var customSearching by rememberKept("cram.searching") { mutableStateOf(false) }
+    var selectedCustomIds by rememberKept("cram.selected") { mutableStateOf<Set<String>>(emptySet()) }
 
     val repetitions = repetitionsText.toPositiveInt(1)
     val leastMasteredLimit = leastMasteredText.toIntOrNull()?.coerceAtLeast(0) ?: 0
     val recentlyAddedLimit = recentlyAddedText.toPositiveInt(10)
 
-    @Suppress("UNUSED_VARIABLE")
-    val refreshToken = refreshVersion
     // The lists are preloaded at app start and kept (CramCache): they show at once and are refreshed quietly.
     androidx.compose.runtime.LaunchedEffect(refreshVersion) { CramCache.refresh(wordRepository) }
     val data = CramCache.data
@@ -98,6 +97,9 @@ fun CramScreen(
             onStartReview(ids, repetitions)
         }
     }
+
+    // One step back: from the search to the selection, from there to the menu.
+    androidx.activity.compose.BackHandler(enabled = customizeMode) { if (customSearching) customSearching = false else customizeMode = false }
 
     if (customizeMode && customSearching) {
         com.example.michi.ui.screens.dashboard.SearchScreen(

@@ -48,9 +48,28 @@ data class GrammarPoint(
  * sentences per JLPT grammar point). Practice results are kept in the "michi_grammar"
  * preferences, so they are part of the full backup.
  */
-class GrammarRepository(private val context: Context) {
-    companion object { const val MAX_SRS = 12 }
-    private val prefs = context.getSharedPreferences("michi_grammar", Context.MODE_PRIVATE)
+class GrammarRepository(context: Context) : LessonReviews(context, "michi_grammar", "grammar", "grammar_review_limit") {
+    companion object {
+        const val MAX_SRS = WordRepository.MAX_SRS
+        /** Lessons that taught the same thing as another one, and the one that remains. */
+        private val merged = mapOf(
+            "entry_00825" to "entry_00777", "entry_00839" to "entry_00796", "entry_03926" to "entry_03925",
+            "entry_06274" to "entry_06193", "entry_11043" to "entry_10981", "entry_10979" to "entry_10982",
+            "entry_10954" to "entry_10953", "entry_11018" to "entry_11000", "entry_06202" to "entry_10987"
+        )
+    }
+
+    init {
+        // What was done on a merged lesson counts for the one that remains: the better of the two is kept.
+        for ((old, kept) in merged) {
+            if (listOf("srs_", "due_", "best_", "read_").none { prefs.contains(it + old) }) continue
+            val (level, dueAt) = schedulingOf(old)
+            if (level > srs(kept)) restoreScheduling(kept, level, dueAt)
+            if (bestScore(old) >= 0) recordScore(kept, bestScore(old))
+            if (isRead(old)) markRead(kept)
+            prefs.edit().remove("srs_$old").remove("due_$old").remove("best_$old").remove("read_$old").apply()
+        }
+    }
 
     val points: List<GrammarPoint> by lazy { load() }
 
@@ -70,82 +89,9 @@ class GrammarRepository(private val context: Context) {
         markRead(id)
     }
 
-    // ---- Review list: the same SRS levels and delays as vocabulary (assets/review_levels.json) ----
-    private val delaysMinutes: Map<Int, Long> by lazy {
-        runCatching {
-            val array = JSONObject(context.assets.open("review_levels.json").bufferedReader().use { it.readText() }).getJSONArray("levels")
-            (0 until array.length()).associate { array.getJSONObject(it).getInt("srs") to array.getJSONObject(it).getLong("duration_minutes") }
-        }.getOrDefault(emptyMap())
-    }
-
-    /** 0 = not in the review list, 1..11 = learning, 12 = mastered (never comes back). */
-    fun srs(id: String): Int = prefs.getInt("srs_$id", 0)
-    fun isMastered(id: String): Boolean = srs(id) >= MAX_SRS
-    fun inList(id: String): Boolean = srs(id) in 1 until MAX_SRS
-    private fun due(id: String): Long = prefs.getLong("due_$id", 0L)
-
-    private fun schedule(id: String, srs: Int, now: Long = System.currentTimeMillis()) {
-        val edit = prefs.edit().putInt("srs_$id", srs)
-        if (srs in 1 until MAX_SRS) {
-            val minutes = delaysMinutes[srs] ?: 240L
-            val fuzz = 1.0 + kotlin.random.Random.nextDouble(-0.1, 0.1)
-            edit.putLong("due_$id", now + (minutes * 60_000L * fuzz).toLong())
-        } else edit.remove("due_$id")
-        edit.apply()
-    }
-
-    /** Level and due time, to take back an answer. */
-    fun schedulingOf(id: String): Pair<Int, Long> = srs(id) to due(id)
-    fun restoreScheduling(id: String, level: Int, dueAt: Long) {
-        val edit = prefs.edit()
-        if (level == 0) edit.remove("srs_$id") else edit.putInt("srs_$id", level)
-        if (level == 0 || dueAt == 0L) edit.remove("due_$id") else edit.putLong("due_$id", dueAt)
-        edit.apply()
-    }
-
-    fun addToList(id: String) { if (srs(id) == 0) { schedule(id, 1, 0L) } }
-    fun removeFromList(id: String) {
-        prefs.edit().remove("srs_$id").remove("due_$id").apply() }
-    fun markMastered(id: String) = schedule(id, MAX_SRS)
-    /** Manual choice of the level (long press on a lesson): 0 takes it off the list, [MAX_SRS] is mastered. */
-    fun setSrs(id: String, srs: Int) {
-        val level = srs.coerceIn(0, MAX_SRS)
-        // From nothing to SRS 1 by hand: into the reviews right away, like "Add to review".
-        if (level == 0) removeFromList(id) else if (level == 1 && srs(id) == 0) schedule(id, 1, 0L) else schedule(id, level)
-    }
-
-    /** Same rules as vocabulary: Again costs two levels, Hard keeps the level, Good +1, Easy +2. */
-    /** [penalise]: false for another "Again" on the same one in a session, which costs nothing more. */
-    fun rate(id: String, rating: com.example.michi.data.model.ReviewRating, penalise: Boolean = true) {
-        val current = srs(id).coerceAtLeast(1)
-        val next = when (rating) {
-            com.example.michi.data.model.ReviewRating.AGAIN -> if (penalise) (current - 2).coerceAtLeast(1) else current
-            com.example.michi.data.model.ReviewRating.HARD -> current
-            com.example.michi.data.model.ReviewRating.GOOD -> (current + 1).coerceAtMost(MAX_SRS)
-            com.example.michi.data.model.ReviewRating.EASY -> (current + 2).coerceAtMost(MAX_SRS)
-        }
-        Stats.reviewed("grammar:$id")
-        if (rating == com.example.michi.data.model.ReviewRating.AGAIN) {
-            prefs.edit().putInt("srs_$id", next).putLong("due_$id", 0L).apply()   // due again right away
-        } else schedule(id, next)
-    }
-
-    fun delayText(srs: Int): String {
-        val m = delaysMinutes[srs.coerceIn(1, MAX_SRS - 1)] ?: return ""
-        return when {
-            m < 60 -> "$m min"
-            m < 1440 -> "${m / 60} h"
-            else -> "${m / 1440} d"
-        }
-    }
-
     /** Lessons of the review list that are due now, the longest overdue first. */
-    fun dueIds(now: Long = System.currentTimeMillis()): List<String> =
-        points.map { it.id }.filter { inList(it) && due(it) <= now }.sortedBy { due(it) }.take(reviewLimit())
+    fun dueIds(now: Long = System.currentTimeMillis()): List<String> = dueAmong(points.map { it.id }, now)
 
-    /** Settings → Reviews: at most this many grammar reviews at once (the oldest due first). */
-    private fun reviewLimit(): Int = context.getSharedPreferences("michi_review_settings", Context.MODE_PRIVATE)
-        .getInt("grammar_review_limit", 50).coerceAtLeast(1)
     fun listSize(): Int = points.count { inList(it.id) }
 
     /** Lessons a cram can draw from: never mastered ones, of some levels, optionally only the review list. */

@@ -26,8 +26,6 @@ class StoryRepository(private val context: Context) {
 
     private val loadMutex = Mutex()
 
-    private val _storiesInMemory = MutableStateFlow<List<ReadingStory>>(emptyList())
-    val storiesInMemory: StateFlow<List<ReadingStory>> = _storiesInMemory.asStateFlow()
 
     private val _isLoadingStories = MutableStateFlow(true)
     val isLoadingStories: StateFlow<Boolean> = _isLoadingStories.asStateFlow()
@@ -43,7 +41,8 @@ class StoryRepository(private val context: Context) {
     suspend fun loadAllStories(): List<ReadingStory> = loadMutex.withLock {
         // The library holds hundreds of books: nothing is parsed here. The stories sit in a small database (one compressed row each);
         // a story is parsed when it is opened (getStory), with the last few kept in a small cache.
-        if (storiesDatabase != null) return@withLock emptyList()
+        // Opened already, by the reviews: there is nothing to wait for.
+        if (storiesDatabase != null) { _isLoadingStories.value = false; return@withLock emptyList() }
         _isLoadingStories.value = true
         try {
             withContext(Dispatchers.IO) {

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Lightbulb
+import com.example.michi.ui.components.rememberKept
 import com.example.michi.ui.components.SubScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,7 +88,8 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
-    var session by remember { mutableStateOf<List<PracticeSentence>?>(null) }
+    val states = com.example.michi.ui.components.kept()
+    var session by rememberKept("writing.session") { mutableStateOf<List<PracticeSentence>?>(null) }
     val writePrefs = remember { context.getSharedPreferences("michi_sentence_practice", android.content.Context.MODE_PRIVATE) }
     // Every choice of this menu is kept, also after a restart.
     // 0 new sentences, 1 added from analyses, 2 my list (the first version had 0 new, 1 my list).
@@ -109,7 +111,7 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
     }
     val current = session
     if (current != null) {
-        WritingSession(current, wordRepository, practice, prefs.getBoolean("live_kana_input", true), onExit = { session = null; version++ })
+        WritingSession(current, wordRepository, practice, prefs.getBoolean("live_kana_input", true), onExit = { session = null; states.forget("writing."); version++ })
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -295,11 +297,12 @@ internal fun WritingSession(
     onExit: () -> Unit
 ) {
     val context = LocalContext.current
-    var index by rememberSaveable { mutableIntStateOf(0) }
-    var typed by remember(index) { mutableStateOf(TextFieldValue("")) }
-    var checked by remember(index) { mutableStateOf(false) }
+    // Kept with the sentences themselves: a saved index alone would outlive them when Android closes the app.
+    var index by rememberKept("writing.index") { mutableIntStateOf(0) }
+    var typed by rememberKept("writing.typed", index) { mutableStateOf(TextFieldValue("")) }
+    var checked by rememberKept("writing.checked", index) { mutableStateOf(false) }
     // The score each passed sentence had before its attempt was recorded, to take it back with "previous".
-    val before = remember { mutableMapOf<Int, SavedSentence>() }
+    val before = rememberKept("writing.before") { mutableMapOf<Int, SavedSentence>() }
     var savedVersion by remember(index) { mutableIntStateOf(0) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var guide by rememberSaveable { mutableStateOf(false) }

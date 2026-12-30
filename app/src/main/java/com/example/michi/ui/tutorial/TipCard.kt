@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -55,7 +56,14 @@ import kotlinx.coroutines.delay
  * more, and a button. Only the button closes it, and only after a second: a tip can open in the middle of quick taps.
  */
 @Composable
-internal fun TipCard(title: String, body: String, tint: Color, onClose: () -> Unit, picture: @Composable () -> Unit) {
+internal fun TipCard(title: String, body: String, tint: Color, onClose: () -> Unit, picture: @Composable () -> Unit) =
+    TipCard(title, body, tint, picture) { closable ->
+        PrimaryButton("Got it", onClose, enabled = closable)
+    }
+
+/** The same card with [buttons] of its own. */
+@Composable
+internal fun TipCard(title: String, body: String, tint: Color, picture: @Composable () -> Unit, buttons: @Composable (closable: Boolean) -> Unit) {
     var closable by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1_000); closable = true }
     Dialog(onDismissRequest = { }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -72,7 +80,7 @@ internal fun TipCard(title: String, body: String, tint: Color, onClose: () -> Un
                     textAlign = TextAlign.Center, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 20.dp))
                 Text(body, fontSize = 16.sp, lineHeight = 23.sp, color = AppColors.TextSecondary,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp))
-                PrimaryButton("Got it", onClose, Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp), enabled = closable)
+                Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) { buttons(closable) }
             }
         }
     }
@@ -163,6 +171,23 @@ internal fun RemoveWordsTipCard(onClose: () -> Unit) {
             Box(Modifier.size(54.dp).background(tint, RoundedCornerShape(27.dp)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.DeleteSweep, null, tint = Color.White, modifier = Modifier.size(28.dp))
             }
+        }
+    }
+}
+
+/** At the start after the app closed by an error: offers to send the report through the feedback page. */
+@Composable
+internal fun CrashCard() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tint = AppColors.TileSolid(4)
+    TipCard("Michiru closed unexpectedly", "Sorry about that! You can send the crash report to help fix it.", tint, picture = {
+        Box(Modifier.size(76.dp).background(tint, RoundedCornerShape(38.dp)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.BugReport, null, tint = Color.White, modifier = Modifier.size(42.dp))
+        }
+    }) { closable ->
+        PrimaryButton("Report", com.example.michi.data.repository.CrashReport::report, enabled = closable)
+        androidx.compose.material3.TextButton(onClick = { com.example.michi.data.repository.CrashReport.dismiss(context) }, enabled = closable) {
+            Text("Not now", fontSize = 16.sp, color = AppColors.TextSecondary)
         }
     }
 }

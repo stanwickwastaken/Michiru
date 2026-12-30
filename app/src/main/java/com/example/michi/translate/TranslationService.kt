@@ -72,7 +72,7 @@ object TranslationService {
         LessonText.init(appContext)
         MeaningText.init(appContext)
         // Drop old entries that came back unchanged (they are retried with the full-stop trick).
-        runCatching { cache?.writableDatabase?.execSQL("DELETE FROM t WHERE substr(k, instr(k, '|') + 1) = v AND instr(v, ' ') > 0") }
+        Thread { runCatching { cache?.writableDatabase?.execSQL("DELETE FROM t WHERE substr(k, instr(k, '|') + 1) = v AND instr(v, ' ') > 0") } }.start()
         pruneUnused()
         // Older versions kept a second, identical copy of every finished translation.
         Thread { runCatching { cache?.writableDatabase?.execSQL(

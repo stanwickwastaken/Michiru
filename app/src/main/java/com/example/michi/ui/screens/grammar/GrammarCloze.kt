@@ -2,7 +2,6 @@ package com.example.michi.ui.screens.grammar
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,11 +40,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -152,21 +149,23 @@ internal fun GrammarPractice(
     speak: (String) -> Unit,
     onExit: () -> Unit
 ) {
-    var round by remember { mutableIntStateOf(0) }
+    var round by rememberSaveable { mutableIntStateOf(0) }
+    // The order of the sentences; saved like the rest, to come back to the same one from another page.
+    val order = rememberSaveable { kotlin.random.Random.nextInt() }
     // The same setting as the lesson's and the reviews', so it stays as chosen.
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("michi_grammar", android.content.Context.MODE_PRIVATE) }
     var furigana by remember { mutableStateOf(prefs.getBoolean("lesson_furigana", false)) }
-    val sentences = remember(round) { point.examples.shuffled() }
+    val sentences = remember(round) { point.examples.shuffled(kotlin.random.Random(order + round)) }
     // The keyboard does not open by itself; once the user has opened it, the next sentences do.
     var typing by rememberSaveable { mutableStateOf(false) }
-    var index by remember(round) { mutableIntStateOf(0) }
-    var firstTry by remember(round) { mutableIntStateOf(0) }
+    var index by rememberSaveable(round) { mutableIntStateOf(0) }
+    var firstTry by rememberSaveable(round) { mutableIntStateOf(0) }
     val example = sentences.getOrNull(index)
-    var answered by remember(round, index) { mutableStateOf(false) }
-    var attempt by remember(round) { mutableIntStateOf(0) }
+    var answered by rememberSaveable(round, index) { mutableStateOf(false) }
+    var attempt by rememberSaveable(round) { mutableIntStateOf(0) }
     // Sentences whose result is already counted: answering them again after going back changes nothing.
-    val counted = remember(round) { HashSet<Int>() }
+    var counted by rememberSaveable(round) { mutableStateOf(listOf<Int>()) }
     fun back() {
         if (!answered && index > 0) index--
         answered = false
@@ -216,7 +215,8 @@ internal fun GrammarPractice(
                 onMiss = { if (index !in counted) profileRepository.award(0, correct = false) },
                 onSolved = { clean ->
                     answered = true
-                    if (counted.add(index)) {
+                    if (index !in counted) {
+                        counted = ArrayList(counted + index)
                         if (clean) firstTry++
                         profileRepository.award(if (clean) XpRules.GRAMMAR_CORRECT_XP else 0, correct = clean)
                     }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -94,7 +95,8 @@ class DashboardViewModel(
                 grammarProgress = grammar,
                 reviewsDue = if (dueReady) wordRepository.getDueWords().size else 0
             ).also { if (dueReady) loaded.value = true }
-        }.stateIn(
+        // Counts and database queries, run again after every answer: not on the screen's thread.
+        }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
             initialValue =

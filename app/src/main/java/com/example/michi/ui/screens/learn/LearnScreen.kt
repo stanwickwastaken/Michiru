@@ -4,7 +4,8 @@ import com.example.michi.ui.tutorial.tutorialTarget
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.michi.data.model.JlptLevel
@@ -108,12 +108,9 @@ fun LearnScreen(
                     .height(84.dp)
                     .background(AppColors.LearnCram, RoundedCornerShape(14.dp))
                     .border(1.dp, AppColors.LearnAccent.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                    .pointerInput(newWordAmount) {
-                        detectTapGestures(
-                            onTap = { showAddConfirmation = true },
-                            onLongPress = { showAmountDialog = true }
-                        )
-                    },
+                    .combinedClickable(null, null, role = androidx.compose.ui.semantics.Role.Button,
+                        onLongClickLabel = com.example.michi.translate.UiText.of("Choose amount"),
+                        onLongClick = { showAmountDialog = true }) { showAddConfirmation = true },
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -131,7 +128,7 @@ fun LearnScreen(
                     .height(64.dp)
                     .background(AppColors.Cram, RoundedCornerShape(14.dp))
                     .border(1.dp, AppColors.CramAccent.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                    .pointerInput(Unit) { detectTapGestures(onTap = { onLookalikeClick() }) }
+                    .clickable(null, null, role = androidx.compose.ui.semantics.Role.Button, onClick = onLookalikeClick)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -179,14 +176,10 @@ fun LearnScreen(
                             .height(64.dp)
                             .background(fill, RoundedCornerShape(14.dp))
                             .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                            .pointerInput(ids) {
-                                detectTapGestures(onTap = {
-                                    if (ids.isNotEmpty()) {
-                                        // Words that left their list start again from zero; the least reviewed come first.
-                                        archiveReviews.prune((archives.first + archives.second).toSet())
-                                        onArchiveClick(mode, archiveReviews.order(ids, wordRepository::archivedAt))
-                                    }
-                                })
+                            .clickable(null, null, enabled = ids.isNotEmpty(), role = androidx.compose.ui.semantics.Role.Button) {
+                                // Words that left their list start again from zero; the least reviewed come first.
+                                archiveReviews.prune((archives.first + archives.second).toSet())
+                                onArchiveClick(mode, archiveReviews.order(ids, wordRepository::archivedAt))
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -253,11 +246,8 @@ fun LearnScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        wordRepository.addNewWords(
-                            selectedCategory,
-                            newWordAmount
-                        )
-                        onWordsAdded(newWordAmount)
+                        // As many as were left: none give no XP.
+                        onWordsAdded(wordRepository.addNewWords(selectedCategory, newWordAmount))
 
                         showAddConfirmation = false
                     }
@@ -306,7 +296,7 @@ fun LearnScreen(
         }
 
         val unreviewedWords = levelWords.filter { word ->
-            word.inReview && word.srs == 1 && word.reviewCount == 0   // the same words as removeUnreviewedFromReview: not the ghosted ones
+            word.inReview && word.srs == 1 && word.reviewCount == 0 && !com.example.michi.data.repository.Stats.isLearned(word.id)   // the same words as removeUnreviewedFromReview: not the ghosted ones
         }
 
         RemoveUnreviewedDialog(
@@ -438,7 +428,7 @@ private fun LevelCard(
             .height(92.dp)
             .background(if (special) AppColors.SelectedFill else AppColors.CardBackground, shape)
             .border(1.dp, if (special) AppColors.Accent else AppColors.CardBorder, shape)
-            .pointerInput(level) { detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() }) }
+            .combinedClickable(null, null, role = androidx.compose.ui.semantics.Role.Button, onLongClick = onLongPress, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {

@@ -205,7 +205,7 @@ internal fun LibraryPage(
                 Text("Every book goes back to unread: read marks, open pages and page markers are cleared.")
                 // A paragraph of its own, so it is not read past.
                 Text(
-                    "Only a save file can bring your progress back. To make one first: Settings → Backup and restore.",
+                    "Only a save file can bring your progress back. To make one first: Settings → Your data.",
                     fontWeight = FontWeight.Bold, color = Color(0xFFC0392B)
                 )
             } else Text("Do you have your save file? Without it, your reading progress is lost for good.")
@@ -504,7 +504,6 @@ internal fun SectionPage(
     // like the closed front: the book is recentred on it.
     val contentPages = stories.size + 1
     val backIndex = if (contentPages % 2 == 0) contentPages else contentPages + 1      // always even: a left-hand page
-    val itemCount = backIndex + 2
     val lastSpreadIdx = backIndex / 2
     val savedSpread = startPage - 1                  // -1 = closed
     var k by remember(section.id) { mutableIntStateOf(if (animateIn) -1 else savedSpread.coerceAtMost(lastSpreadIdx)) }

@@ -1,6 +1,8 @@
 package com.example.michi.ui.screens.kana
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.LaunchedEffect
+import com.example.michi.ui.components.rememberKept
 import com.example.michi.ui.tutorial.tutorialTarget
 import androidx.compose.material.icons.filled.SwapHoriz
 import android.content.Context
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,9 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,12 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import android.speech.tts.TextToSpeech
@@ -79,9 +74,10 @@ private const val PREF_PRACTICE_SELECTION = "practice_selection"
 private const val PREF_PRACTICE_VARIANTS = "practice_variants"
 
 internal val CorrectGreen = Color(0xFF2E9E5B)
-internal val CorrectGreenLight = Color(0xFFD6F2E0)
+/** Behind a right or wrong answer: pale by day, deep by night, so that the text on it can be read in both. */
+internal val CorrectGreenLight get() = if (com.example.michi.ui.theme.ThemeState.isDark) Color(0xFF1F4A31) else Color(0xFFD6F2E0)
 internal val WrongRed = Color(0xFFD14B4B)
-internal val WrongRedLight = Color(0xFFF7D9D9)
+internal val WrongRedLight get() = if (com.example.michi.ui.theme.ThemeState.isDark) Color(0xFF5A2A2C) else Color(0xFFF7D9D9)
 
 /** Choose characters, then a multiple-choice quiz: which romaji is this kana? */
 @Composable
@@ -92,7 +88,8 @@ fun KanaPracticeScreen(profileRepository: ProfileRepository, onBack: () -> Unit)
     var tab by remember { mutableIntStateOf(lists.tab) }           // 0 hiragana, 1 katakana, 2 both
     var variant by remember { mutableStateOf(lists.variant) }      // one kind of kana at a time
     var selected by remember(tab, variant) { mutableStateOf(lists.selection(tab, variant)) }
-    var quizPool by remember { mutableStateOf<List<Kana>?>(null) }
+    val states = com.example.michi.ui.components.kept()
+    var quizPool by rememberKept("quiz.pool") { mutableStateOf<List<Kana>?>(null) }
     // Off: a kana is shown, pick its romaji. On: the romaji is shown, pick the kana.
     var inverted by remember { mutableStateOf(prefs.getBoolean("practice_inverted", false)) }
 
@@ -111,12 +108,13 @@ fun KanaPracticeScreen(profileRepository: ProfileRepository, onBack: () -> Unit)
             onBack = onBack
         )
     } else {
-        BackHandler { quizPool = null }
+        val leave = { quizPool = null; states.forget("quiz.") }
+        BackHandler { leave() }
         com.example.michi.ui.components.ScreenGlow { KanaQuiz(
             pool = pool,
             inverted = inverted,
             profileRepository = profileRepository,
-            onBackToSelection = { quizPool = null }
+            onBackToSelection = leave
         ) }
     }
 }
@@ -305,20 +303,6 @@ private fun SoftButton(text: String, icon: ImageVector, onClick: () -> Unit) {
     }
 }
 
-@Composable
-internal fun CheckSquare(checked: Boolean, partial: Boolean = false) {
-    Box(
-        modifier = Modifier
-            .size(22.dp)
-            .background(if (checked) AppColors.Header else Color.Transparent, RoundedCornerShape(5.dp))
-            .border(1.5.dp, if (checked || partial) AppColors.Accent else AppColors.TextSecondary, RoundedCornerShape(5.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (checked) Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
-        else if (partial) Box(Modifier.size(width = 10.dp, height = 2.dp).background(AppColors.Header))
-    }
-}
-
 /**
  * One round = every chosen kana once, shuffled. A right answer is read aloud with a soft
  * green glow and moves on by itself; a wrong one shakes the kana, glows red and lets you try
@@ -328,12 +312,12 @@ internal fun CheckSquare(checked: Boolean, partial: Boolean = false) {
 private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: ProfileRepository, onBackToSelection: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var round by remember { mutableIntStateOf(0) }
-    var queue by remember(round) { mutableStateOf(pool.shuffled()) }
-    var correctFirstTry by remember(round) { mutableIntStateOf(0) }
-    var missed by remember(round) { mutableStateOf(setOf<String>()) }
-    var wrongChoices by remember(round) { mutableStateOf(setOf<String>()) }
-    var rightChoice by remember(round) { mutableStateOf<String?>(null) }
+    var round by rememberKept("quiz.round") { mutableIntStateOf(0) }
+    var queue by rememberKept("quiz.queue", round) { mutableStateOf(pool.shuffled()) }
+    var correctFirstTry by rememberKept("quiz.correctFirstTry", round) { mutableIntStateOf(0) }
+    var missed by rememberKept("quiz.missed", round) { mutableStateOf(setOf<String>()) }
+    var wrongChoices by rememberKept("quiz.wrongChoices", round) { mutableStateOf(setOf<String>()) }
+    var rightChoice by rememberKept("quiz.rightChoice", round) { mutableStateOf<String?>(null) }
     val current = queue.firstOrNull()
 
     // Page glow and kana shake.
@@ -351,8 +335,19 @@ private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: Pro
         onDispose { engine?.stop(); engine?.shutdown(); tts = null }
     }
 
-    val options = remember(current, round, queue.size) {
+    val options = rememberKept("quiz.options", current, round, queue.size) {
         current?.let { if (inverted) makeKanaOptions(it, pool) else makeOptions(it, pool) }.orEmpty()
+    }
+
+    // The next one shows a moment after the right answer, also when coming back to the page in between.
+    LaunchedEffect(rightChoice) {
+        if (rightChoice == null || current == null) return@LaunchedEffect
+        delay(700L)
+        val rest = queue.drop(1).toMutableList()
+        if (wrongChoices.isNotEmpty()) rest.add(minOf(3, rest.size), current)
+        queue = rest
+        wrongChoices = emptySet()
+        rightChoice = null
     }
 
     fun answer(option: String) {
@@ -365,14 +360,6 @@ private fun KanaQuiz(pool: List<Kana>, inverted: Boolean, profileRepository: Pro
             profileRepository.award(if (firstTry) XpRules.KANA_CORRECT_XP else 0, correct = firstTry)
             safeSpeakMichiTts(tts, kana.text, "kana-${kana.id}", context)
             flash(CorrectGreen, 0.30f, 750)
-            scope.launch {
-                delay(700L)
-                val rest = queue.drop(1).toMutableList()
-                if (!firstTry) rest.add(minOf(3, rest.size), kana)
-                queue = rest
-                wrongChoices = emptySet()
-                rightChoice = null
-            }
         } else {
             if (wrongChoices.isEmpty()) profileRepository.award(0, correct = false)
             wrongChoices = wrongChoices + option

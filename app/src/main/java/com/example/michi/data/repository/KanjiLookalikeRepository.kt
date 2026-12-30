@@ -245,6 +245,9 @@ class KanjiLookalikeRepository(private val context: Context, private val wordRep
             json.keys().asSequence().associateWith { k -> json.getJSONArray(k).let { it.getString(0) to it.getString(1) } }
         }.getOrDefault(emptyMap()).also { detailsCache = it }
 
+        /** What [noteReviewMiss] changes for [text]. */
+        fun stateKeys(text: String) = listOf("list_$text", "miss_$text")
+
         /** Called when a review answer is "again": a look-alike element that was missed goes to Struggling. */
         fun noteReviewMiss(context: Context, text: String) {
             if (text !in similar(context)) return

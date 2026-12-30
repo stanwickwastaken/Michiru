@@ -1,7 +1,6 @@
 package com.example.michi.ui.screens.grammar
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,6 +81,7 @@ internal fun WritingStoriesScreen(wordRepository: WordRepository, practice: Sent
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     var line by rememberSaveable { mutableIntStateOf(-1) }
     var version by remember { mutableIntStateOf(0) }   // a sentence was judged
+    val states = com.example.michi.ui.components.kept()
     val listScroll = rememberScrollState()
     val storyScroll = remember(openId) { androidx.compose.foundation.ScrollState(0) }
     val story = stories?.firstOrNull { it.id == openId }
@@ -94,7 +94,7 @@ internal fun WritingStoriesScreen(wordRepository: WordRepository, practice: Sent
         val judge = StoryJudge(inOwnLanguage(it.text), WritingStories.score(context, story.id, line)) { good ->
             WritingStories.record(context, story.id, line, good); version++
         }
-        WritingSession(listOf(sentence), wordRepository, practice, liveKana, judge) { line = -1 }
+        WritingSession(listOf(sentence), wordRepository, practice, liveKana, judge) { line = -1; states.forget("writing.") }
         return
     }
     BackHandler { if (openId != null) openId = null else onBack() }

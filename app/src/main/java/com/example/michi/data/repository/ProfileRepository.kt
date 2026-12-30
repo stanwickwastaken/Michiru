@@ -133,12 +133,6 @@ class ProfileRepository(context: Context) {
         save(updated)
     }
 
-    /** Result of an XP award, for small feedback in the UI. */
-    data class XpGain(val xp: Int, val leveledUp: Boolean, val newRank: XpRules.Rank?)
-
-    @Volatile var lastGain: XpGain? = null
-        private set
-
     /** A review answer: rated XP, and the combo follows right/wrong. */
     fun recordReview(rating: ReviewRating = ReviewRating.GOOD): UserProfile =
         award(XpRules.reviewXp(rating), correct = rating != ReviewRating.AGAIN)
@@ -162,8 +156,6 @@ class ProfileRepository(context: Context) {
 
         val total = before.totalXp + gained
         val (level, inLevel, needed) = XpRules.levelFromTotal(total)
-        val oldRank = XpRules.rankFor(before.level)
-        val newRank = XpRules.rankFor(level).takeIf { it != oldRank && level > before.level }
 
         val updated = before.copy(
             level = level,
@@ -174,7 +166,6 @@ class ProfileRepository(context: Context) {
             lastStudyDate = today,
             combo = combo
         )
-        lastGain = XpGain(gained, level > before.level, newRank)
         save(updated)
         return updated
     }

@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.toArgb
 
 /** The navigation bar colour: the light-mode cream, in dark mode too (the bars look the same in both modes). */
 val NAV_BAR_COLOR: Color
-    get() = Color(0xFFEFEADE)
+    get() = if (WHITE_NAV_BUTTONS_ONLY) DARK_NAV_BAR else Color(0xFFEFEADE)
 
 @Composable
 fun MichiTheme(content: @Composable () -> Unit) {

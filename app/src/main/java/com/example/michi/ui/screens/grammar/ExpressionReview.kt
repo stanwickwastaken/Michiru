@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.michi.data.model.ReviewRating
 import com.example.michi.data.repository.ExpressionRepository
-import com.example.michi.data.repository.GrammarRepository
 import com.example.michi.data.repository.configureMichiTts
 import com.example.michi.data.repository.safeSpeakMichiTts
 import com.example.michi.translate.Button
@@ -99,6 +98,7 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
         if (shown) { shown = false; step++; return }
         val last = history.lastOrNull() ?: return
         repository.restoreScheduling(last.id, last.srs, last.due)
+        last.counted?.let(com.example.michi.data.repository.Stats::takeBack)
         history = ArrayList(history.dropLast(1))
         if (last.firstAgain) missed = ArrayList(missed - last.id)
         queue = last.queue; pick = last.pick; shown = false; step++
@@ -186,19 +186,18 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                 }
                 if (due) {
                     val s = repository.srs(lesson.id).coerceAtLeast(1)
-                    val max = GrammarRepository.MAX_SRS - 1
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             Triple("Again", Color(0xFFB74645), "Now"), Triple("Hard", Color(0xFF8A6510), repository.delayText(s)),
-                            Triple("Good", Color(0xFF2E774C), repository.delayText((s + 1).coerceAtMost(max))),
-                            Triple("Easy", Color(0xFF396EC2), repository.delayText((s + 2).coerceAtMost(max)))
+                            Triple("Good", Color(0xFF2E774C), repository.delayText(s + 1)),
+                            Triple("Easy", Color(0xFF396EC2), repository.delayText(s + 2))
                         ).forEachIndexed { i, (label, color, hint) ->
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Button(onClick = {
                                     val rating = ReviewRating.values()[i]
                                     val first = rating == ReviewRating.AGAIN && lesson.id !in missed
                                     record(lesson.id, first)
-                                    repository.rate(lesson.id, rating, penalise = first)
+                                    history = history.withAnswer(repository.rate(lesson.id, rating, penalise = first))
                                     if (first) missed = ArrayList(missed + lesson.id)
                                     if (rating == ReviewRating.AGAIN) requeueAgain() else next()
                                 }, modifier = btn.fillMaxWidth(), shape = RoundedCornerShape(10.dp),

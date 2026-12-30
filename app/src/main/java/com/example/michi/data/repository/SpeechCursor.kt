@@ -1,6 +1,5 @@
 package com.example.michi.data.repository
 
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.sqrt
 
 /**
@@ -15,7 +14,10 @@ object SpeechCursor {
     /** [surface]: 0 = the story text, 1 = its title. [index] is called with a fraction 0..1 of the spoken text. */
     class Mapper(val surface: Int, val index: (Float) -> Int)
 
-    private val mappers = ConcurrentHashMap<String, Mapper>()
+    // The latest ones: the text being spoken and what may still be asked for it.
+    private val mappers: MutableMap<String, Mapper> = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, Mapper>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Mapper>?) = size > 32
+    })
 
     fun prepare(utteranceId: String, mapper: Mapper) { mappers[utteranceId] = mapper }
 

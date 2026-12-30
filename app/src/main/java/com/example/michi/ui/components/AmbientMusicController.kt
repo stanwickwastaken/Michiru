@@ -47,7 +47,9 @@ internal object AmbientMusicController {
     private var trackReverb = 0f
 
     /** Share of the player's own volume (it cannot exceed 100%); the rest of a >100% setting comes from the enhancer. */
-    private fun scale() = outputVolume * trackVolume * builtinGain * switchGain
+    // Silent while a preview plays: two pieces of music at once are neither.
+    private fun scale() = if (isPreviewing || isLoopPreviewing) 0f else outputVolume * trackVolume * builtinGain * switchGain
+    private fun applyScale() { if (!isCrossfading) players?.let { pair -> runCatching { pair[activeIndex].setVolume(scale(), scale()) } } }
 
     // The change between the day and the night sound: the one playing fades out, the other fades in.
     private const val SWITCH_FADE_MS = 4_000f
@@ -155,7 +157,7 @@ internal object AmbientMusicController {
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                 ducked = true
-                players?.forEach { runCatching { it.setVolume(0.18f * trackVolume, 0.18f * trackVolume) } }
+                players?.forEach { runCatching { it.setVolume(scale() * 0.3f, scale() * 0.3f) } }
             }
         }
     }
@@ -177,7 +179,10 @@ internal object AmbientMusicController {
             }
             val active = pair[activeIndex]
             val standby = pair[1 - activeIndex]
-            if (active.broken) { log("player broken, stopping"); stop(); return }   // decoding or the audio output failed: do not show "playing" in silence
+            if (active.broken) { log("player broken, stopping"); stop()
+                appContext?.let { android.widget.Toast.makeText(it, com.example.michi.translate.UiText.of("This music could not be played."), android.widget.Toast.LENGTH_LONG).show() }
+                return
+            }   // decoding or the audio output failed: do not show "playing" in silence
             val duration = runCatching { active.duration.toLong() }.getOrDefault(0L)
             // While the length is still unknown (0 or a placeholder) there is no loop point to react to yet.
             val known = duration > 2_000L
@@ -553,6 +558,7 @@ internal object AmbientMusicController {
             player.start()
             isPreviewing = true
             isLoopPreviewing = true
+            applyScale()
             loopPreviewPositionMs = fromMs
             val tick = object : Runnable {
                 override fun run() {
@@ -579,6 +585,7 @@ internal object AmbientMusicController {
             player.start()
             isPreviewing = true
             previewProgress = 0f
+            applyScale()
         } catch (_: Exception) {
             stopPreview()
         }
@@ -605,6 +612,7 @@ internal object AmbientMusicController {
         isPreviewing = false
         isCrossfadePreviewing = false
         previewProgress = 0f
+        applyScale()
     }
 
     /** "Mix with other apps" / "Pause for other audio" changed: applied to the music playing now, without stopping it. */

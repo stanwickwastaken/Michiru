@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.example.michi.ui.components.rememberKept
 import com.example.michi.translate.Text
 import com.example.michi.translate.translated
 import androidx.compose.ui.graphics.toArgb
@@ -83,7 +84,8 @@ fun KanaReadingScreen(
                 ?: setOf(JlptLevel.N5)
         )
     }
-    var session by remember { mutableStateOf<List<WordCard>?>(null) }
+    val states = com.example.michi.ui.components.kept()
+    var session by rememberKept("reading.session") { mutableStateOf<List<WordCard>?>(null) }
 
     // Connected to the voice while the words are being chosen, so the first answer is spoken at once.
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
@@ -158,8 +160,9 @@ fun KanaReadingScreen(
             }
         }
     } else {
-        BackHandler { session = null }
-        ReadingSession(current, repeatMissed, tts, wordRepository, profileRepository, onExit = { session = null })
+        val leave = { session = null; states.forget("reading.") }
+        BackHandler { leave() }
+        ReadingSession(current, repeatMissed, tts, wordRepository, profileRepository, onExit = leave)
     }
 }
 
@@ -184,13 +187,13 @@ private fun ReadingSession(
     profileRepository: ProfileRepository,
     onExit: () -> Unit
 ) {
-    var round by remember { mutableIntStateOf(0) }
-    var queue by remember(round) { mutableStateOf(cards) }
+    var round by rememberKept("reading.round") { mutableIntStateOf(0) }
+    var queue by rememberKept("reading.queue", round) { mutableStateOf(cards) }
     var input by remember(round) { mutableStateOf("") }
-    var checked by remember(round) { mutableStateOf<Boolean?>(null) }
-    var firstTryRight by remember(round) { mutableIntStateOf(0) }
-    var missed by remember(round) { mutableStateOf(setOf<String>()) }
-    var answered by remember { mutableIntStateOf(0) }   // counts the words passed: a new one empties the field
+    var checked by rememberKept("reading.checked", round) { mutableStateOf<Boolean?>(null) }
+    var firstTryRight by rememberKept("reading.firstTryRight", round) { mutableIntStateOf(0) }
+    var missed by rememberKept("reading.missed", round) { mutableStateOf(setOf<String>()) }
+    var answered by rememberKept("reading.answered") { mutableIntStateOf(0) }   // counts the words passed: a new one empties the field
     val card = queue.firstOrNull()
     var info by remember { mutableStateOf<MichiWord?>(null) }   // the word whose entry is open
 
@@ -291,7 +294,7 @@ private fun ReadingSession(
                         .border(1.dp, if (right) CorrectGreen else WrongRed, RoundedCornerShape(12.dp))
                         .padding(14.dp)
                 ) {
-                    Text(if (right) "Correct" else "Not quite", fontWeight = FontWeight.SemiBold, color = if (right) CorrectGreen else WrongRed)
+                    Text(if (right) "Correct" else "Not quite", fontWeight = FontWeight.SemiBold, color = if (com.example.michi.ui.theme.ThemeState.isDark) AppColors.TextPrimary else if (right) CorrectGreen else WrongRed)
                     Spacer(Modifier.height(4.dp))
                     Text(KanaText.toRomaji(card.word.text), fontSize = 20.sp, color = AppColors.TextPrimary)
                     if (card.word.meaningEn.isNotBlank()) {

@@ -302,6 +302,11 @@ internal class StretchPlayer(private val context: Context, private val uri: Uri?
                     }
                 }
                 if (released) break
+                if (audio.failed && audio.validTo == 0) {   // nothing of the file could be decoded: say so rather than play silence
+                    broken = true; isPlaying = false
+                    main.post { completion?.invoke() }
+                    break
+                }
                 val seek = seekRequestMs
                 if (seek >= 0) {
                     runCatching { t.pause(); t.flush() }

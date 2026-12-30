@@ -43,7 +43,7 @@ object Stats {
         if (!::prefs.isInitialized) return
         val k = key(at)
         val old = parse(prefs.getString(k, null))
-        prefs.edit().putString(k, "${old.millis + millis},${old.learned + learned},${old.reviews + reviews}").apply()
+        prefs.edit().putString(k, "${old.millis + millis},${(old.learned + learned).coerceAtLeast(0)},${(old.reviews + reviews).coerceAtLeast(0)}").apply()
         if (storedMillis >= 0) storedMillis += millis
         version++
     }
@@ -55,11 +55,24 @@ object Stats {
 
     /** A review answer for element [id]; its first one makes it learned. */
     @Synchronized
-    fun reviewed(id: String) {
-        if (!::prefs.isInitialized) return
+    fun reviewed(id: String): Answer {
+        val now = LocalDateTime.now()
+        if (!::prefs.isInitialized) return Answer(id, now, false)
         val first = !learned.contains(id)
         if (first) learned.edit().putBoolean(id, true).apply()
-        add(LocalDateTime.now(), learned = if (first) 1 else 0, reviews = 1)
+        add(now, learned = if (first) 1 else 0, reviews = 1)
+        return Answer(id, now, first)
+    }
+
+    /** A counted answer: which element, when, and whether it was its first one. */
+    class Answer(val id: String, val at: LocalDateTime, val first: Boolean) : java.io.Serializable
+
+    /** The answer was undone: it was never given. */
+    @Synchronized
+    fun takeBack(answer: Answer) {
+        if (!::prefs.isInitialized) return
+        if (answer.first) learned.edit().remove(answer.id).apply()
+        add(answer.at, learned = if (answer.first) -1 else 0, reviews = -1)
     }
 
     /** Whether element [id] counts as learned: it has been reviewed at least once. */

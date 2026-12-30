@@ -2,8 +2,6 @@ package com.example.michi.ui.screens.cram
 
 import com.example.michi.ui.components.EntryInformationDialog
 
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,12 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.michi.data.model.MichiWord
 import com.example.michi.data.repository.WordRepository
-import com.example.michi.data.repository.configureMichiTts
-import com.example.michi.data.repository.safeSpeakMichiTts
 import com.example.michi.ui.screens.review.ReviewContent
 import com.example.michi.ui.components.AppTopBar
 import com.example.michi.ui.theme.AppColors
-import kotlinx.coroutines.delay
 
 data class CramHistory(
     val queue: List<String>,
@@ -57,7 +52,9 @@ data class CramHistory(
     /** The word as it was before a ghost or removal took it out of the run. */
     val restore: MichiWord? = null,
     /** The words failed in the last review as they were, when "Move to end" took this one out of them. */
-    val lastFailed: List<String>? = null
+    val lastFailed: List<String>? = null,
+    /** What "Again" changed besides the run. */
+    val answer: WordRepository.AnswerUndo? = null
 )
 
 /** What to put back when the last ghosted / mastered review action is undone. */
@@ -110,7 +107,8 @@ fun CramReviewScreen(
     val wordIds = session.wordIds
     val selectedWords = remember(wordIds, words) {
         wordIds.mapNotNull { id ->
-            words.firstOrNull { it.id == id }
+            // A word saved from a story, or picked in the search, is not in the list of the studied ones.
+            words.firstOrNull { it.id == id } ?: wordRepository.getWordById(id)
         }
     }
 
@@ -151,106 +149,22 @@ fun CramReviewScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    var currentWord by remember {
-        mutableStateOf<MichiWord?>(null)
-    }
+    val currentWord = selectedWords.firstOrNull { it.id == currentId }
+    val speech = com.example.michi.ui.screens.review.rememberCardSpeech(currentWord, answerShown)
     var showWordInfo by remember { mutableStateOf(false) }
     var infoWordId by remember { mutableStateOf<String?>(null) }
-
-    var ttsEngine by remember {
-        mutableStateOf<TextToSpeech?>(null)
-    }
-    var activeExampleId by remember { mutableStateOf<String?>(null) }
-    var completedExampleId by remember { mutableStateOf<String?>(null) }
-    var exampleLoopRequest by remember { mutableStateOf<Pair<String, String>?>(null) }
-    LaunchedEffect(exampleLoopRequest) {
-        val request = exampleLoopRequest ?: return@LaunchedEffect
-        val repeatDelay = context.getSharedPreferences("michi_tts", android.content.Context.MODE_PRIVATE)
-            .getInt("repeat_delay_ms", 0).coerceAtLeast(0).toLong()
-        while (exampleLoopRequest == request) {
-            completedExampleId = null
-            activeExampleId = request.second
-            if (!safeSpeakMichiTts(ttsEngine, request.first, request.second, context)) {
-                exampleLoopRequest = null
-                activeExampleId = null
-                break
-            }
-            while (exampleLoopRequest == request && completedExampleId != request.second) delay(50L)
-            if (exampleLoopRequest == request) delay(repeatDelay)
-        }
-    }
-    fun toggleExampleSpeech(text: String, utteranceId: String, loop: Boolean) {
-        if (loop) {
-            if (exampleLoopRequest?.second == utteranceId) {
-                exampleLoopRequest = null
-                com.example.michi.data.repository.stopMichiTts(ttsEngine)
-                activeExampleId = null
-            } else {
-                exampleLoopRequest = text to utteranceId
-                com.example.michi.data.repository.stopMichiTts(ttsEngine)
-            }
-        } else if (exampleLoopRequest?.second == utteranceId || activeExampleId == utteranceId) {
-            exampleLoopRequest = null
-            com.example.michi.data.repository.stopMichiTts(ttsEngine)
-            activeExampleId = null
-        } else {
-            exampleLoopRequest = null
-            com.example.michi.data.repository.stopMichiTts(ttsEngine)
-            activeExampleId = utteranceId
-            if (!safeSpeakMichiTts(ttsEngine, text, utteranceId, context)) activeExampleId = null
-        }
-    }
-
-    DisposableEffect(context) {
-        var engine: TextToSpeech? = null
-
-        engine = TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val tts = engine ?: return@TextToSpeech
-                configureMichiTts(context, tts)
-                com.example.michi.data.repository.setMichiTtsListener(tts, object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) { if (utteranceId != null) activeExampleId = utteranceId }
-                    override fun onDone(utteranceId: String?) {
-                        if (utteranceId != null) {
-                            completedExampleId = utteranceId
-                            if (activeExampleId == utteranceId && exampleLoopRequest?.second != utteranceId) activeExampleId = null
-                        }
-                    }
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) { onDone(utteranceId) }
-                })
-                // Only once it is connected: before that nothing can be spoken, and the first word stayed silent.
-                ttsEngine = tts
-            }
-        }
-
-        onDispose {
-            com.example.michi.data.repository.stopMichiTts(engine)
-            engine?.shutdown()
-            ttsEngine = null
-        }
-    }
-
-    // Settings → Reviews → "Read the word aloud": the element is spoken when its answer shows.
-    LaunchedEffect(answerShown, currentWord?.id, ttsEngine) {
-        val word = currentWord ?: return@LaunchedEffect
-        if (!answerShown || ttsEngine == null) return@LaunchedEffect
-        if (!context.getSharedPreferences("michi_review_settings", android.content.Context.MODE_PRIVATE).getBoolean("speak_answer", true)) return@LaunchedEffect
-        com.example.michi.data.repository.safeSpeakMichiTts(ttsEngine, word.reading?.takeIf { it.isNotBlank() }?.let { com.example.michi.data.repository.firstPronunciation(it) } ?: word.text, "answer-${word.id}", context)
-    }
 
     LaunchedEffect(availableWordIds) {
         // Drop words that disappeared from the dictionary while the session was open.
         val cleaned = queue.filter { it in availableWordIds }
         if (cleaned != queue) {
             session.total = (session.total - (queue.size - cleaned.size)).coerceAtLeast(0)
+            // Another word disappeared: the card on screen stays as it is.
+            if (cleaned.firstOrNull() != queue.firstOrNull()) answerShown = answerAtOnce
             queue = cleaned
-            answerShown = answerAtOnce
             completed = cleaned.isEmpty()
         }
     }
-
-    currentWord = selectedWords.firstOrNull { it.id == currentId }
 
     val prefetchNext = queue.getOrNull(1)
     LaunchedEffect(currentId, prefetchNext) {
@@ -260,12 +174,13 @@ fun CramReviewScreen(
         }
     }
 
-    fun saveHistory() {
+    fun saveHistory(answer: WordRepository.AnswerUndo? = null) {
         history.add(CramHistory(
             queue = queue,
             answerShown = answerShown,
             completed = completed,
-            priorityOrder = wordRepository.getCramPriorityOrderSnapshot()
+            priorityOrder = wordRepository.getCramPriorityOrderSnapshot(),
+            answer = answer
         ))
     }
 
@@ -285,6 +200,7 @@ fun CramReviewScreen(
             }
         } else wordRepository.restoreCramPriorityOrder(previous.priorityOrder)
         previous.restore?.let(wordRepository::restoreWordState)
+        previous.answer?.let(wordRepository::takeBackAnswer)
         previous.lastFailed?.let(wordRepository::setLastReviewFailedIds)
     }
 
@@ -370,15 +286,15 @@ fun CramReviewScreen(
                 )
             }
         } else {
-            val exampleSentences = remember(currentWord!!.id, wordRepository) {
-                wordRepository.getExampleSentences(currentWord!!.id)
+            val exampleSentences = remember(currentWord.id, wordRepository) {
+                wordRepository.getExampleSentences(currentWord.id)
             }
             ReviewContent(
-                word = currentWord!!,
+                word = currentWord,
                 wordRepository = wordRepository,
                 answerShown = answerShown,
                 exampleSentences = exampleSentences,
-                elementId = currentWord!!.id,
+                elementId = currentWord.id,
                 reviewPrefs = reviewPrefs,
                 showAllExampleFurigana = showAllExampleFurigana,
                 furiganaResetKey = exampleDisplaySession,
@@ -389,25 +305,22 @@ fun CramReviewScreen(
                     reviewPrefs.all.keys.filter { it.startsWith("example_furigana_") }
                         .forEach { key -> reviewPrefs.edit().remove(key).apply() }
                 },
-                onPlayExample = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, false) },
-                onLoopExample = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, true) },
-                onPlayEntry = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, false) },
-                onLoopEntry = { text, utteranceId -> toggleExampleSpeech(text, utteranceId, true) },
-                activeExampleId = activeExampleId,
-                loopingExampleId = exampleLoopRequest?.second,
+                onPlayExample = { text, utteranceId -> speech.toggle(text, utteranceId, false) },
+                onLoopExample = { text, utteranceId -> speech.toggle(text, utteranceId, true) },
+                onPlayEntry = { text, utteranceId -> speech.toggle(text, utteranceId, false) },
+                onLoopEntry = { text, utteranceId -> speech.toggle(text, utteranceId, true) },
+                activeExampleId = speech.activeId,
+                loopingExampleId = speech.loopingId,
                 onSentenceAnalysisRequest = { example ->
-                    wordRepository.getExampleSentenceAnalysis(currentWord!!.id, example.sentenceJa)
+                    wordRepository.getExampleSentenceAnalysis(currentWord.id, example.sentenceJa)
                         ?: com.example.michi.data.repository.ReadingSentence(
-                            id = "review-example-${ currentWord!!.id }-${example.sentenceJa.hashCode()}",
+                            id = "review-example-${ currentWord.id }-${example.sentenceJa.hashCode()}",
                             text = example.sentenceJa,
                             translationEn = example.sentenceEn,
                             annotations = emptyList()
                         )
                 },
-                onWordClick = { infoWordId = currentWord!!.id; showWordInfo = true },
-                onDashboardHomeClick = onHomeClick,
-                onDashboardSettingsClick = onSettingsClick,
-                onDashboardSearchClick = onSearchClick,
+                onWordClick = { infoWordId = currentWord.id; showWordInfo = true },
                 onSentenceAnalysisVisibilityChanged = { sentenceAnalysisOpen = it },
                 showExamples = showExamples,
                 modifier = Modifier.weight(1f).fillMaxWidth()
@@ -464,8 +377,8 @@ fun CramReviewScreen(
                 } else CramButtonRow(
                     enabled = answerShown,
                     onAgain = {
-                        saveHistory()
-                        currentId?.let(wordRepository::noteLookalikeMiss)
+                        saveHistory(wordRepository.beforeAnswer(currentWord))
+                        wordRepository.noteLookalikeMiss(currentWord.id)
                         advanceCurrentWord(consumeRepetition = false)
                     },
                     onSuccess = {
@@ -490,7 +403,7 @@ fun CramReviewScreen(
     }
 
     if (showWordInfo && infoWordId != null) {
-        val infoWord = words.firstOrNull { it.id == infoWordId }
+        val infoWord = words.firstOrNull { it.id == infoWordId } ?: infoWordId?.let(wordRepository::getWordById)
         if (infoWord != null) {
             EntryInformationDialog(
                 word = infoWord,

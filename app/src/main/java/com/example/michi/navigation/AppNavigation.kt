@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import com.example.michi.ui.components.MichiBackdrop
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -19,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.size
 import androidx.navigation.NavGraphBuilder
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -182,7 +183,11 @@ fun AppNavigation(
     val currentRoute = currentBackStackEntry?.destination?.route
 
     val hintContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(com.example.michi.data.repository.CrashReport.opening) {
+        if (com.example.michi.data.repository.CrashReport.opening) navController.navigate(Routes.FEEDBACK) { launchSingleTop = true }
+    }
     androidx.compose.runtime.LaunchedEffect(currentRoute) {
+        com.example.michi.data.repository.CrashReport.page = currentRoute
         if (currentRoute == Routes.MUSIC) com.example.michi.ui.tutorial.HoldHint.MUSIC.markSeen(hintContext)
         if (currentRoute != Routes.LEARN && currentRoute != Routes.LEARN_LEVEL) com.example.michi.ui.screens.learn.UncheckedWords.clear()
     }
@@ -238,6 +243,9 @@ fun AppNavigation(
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBarActions provides topBarActions) {
     Box(Modifier.fillMaxSize()) {
+    // Before Android 9 the system gives the focus to the first thing that can take it on each new page: a text field, which then
+    // opened the keyboard (the username in the settings). This takes it instead.
+    if (android.os.Build.VERSION.SDK_INT < 28) Box(Modifier.size(1.dp).focusable())
     NavHost(
         navController = navController,
         startDestination = Routes.DASHBOARD,

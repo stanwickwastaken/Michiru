@@ -21,13 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import android.graphics.Bitmap
 import kotlinx.coroutines.delay
@@ -62,7 +56,6 @@ fun DashboardScreen(
     onKanaClick: () -> Unit,
     onGrammarClick: () -> Unit,
     onWriteClick: () -> Unit = {},
-    onLookalikeClick: () -> Unit = {},
     onShareCardClick: (Bitmap) -> Unit,
     onHomeClick: () -> Unit,
     onSearchClick: () -> Unit
@@ -114,9 +107,6 @@ fun DashboardScreen(
         }
     }
 
-    val rootView = LocalView.current
-    var shareAreaBounds by remember { mutableStateOf<Rect?>(null) }
-
     val hasReviewsDue =
         data.reviewsDue > 0
     // While the dictionary loads, the tile shows the number of reviews due that was saved last time.
@@ -162,9 +152,6 @@ fun DashboardScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .onGloballyPositioned { coordinates ->
-                        shareAreaBounds = coordinates.boundsInRoot()
-                    }
             ) {
                 val cardLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
                 var sharing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }

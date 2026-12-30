@@ -43,7 +43,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,7 +70,8 @@ fun TutorialOverlay() {
         if (WhatsNew.pending.isNotEmpty() && Tutorials.welcomeDone && Tutorials.welcomeStep == 0 && Tutorials.active == null) WhatsNewDialog()
         // Looked for once the welcome is answered, and not over a tutorial.
         if (Tutorials.welcomeDone && Tutorials.welcomeStep == 0 && Tutorials.active == null && WhatsNew.pending.isEmpty()) com.example.michi.update.UpdateFeature.Popup()
-        if (SentenceTip.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) SentenceTipDialog()
+        if (com.example.michi.data.repository.CrashReport.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) CrashCard()
+        else if (SentenceTip.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) SentenceTipDialog()
         else if (ReviewLimitTip.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) ReviewLimitTipDialog()
         HoldHint.entries.forEach { HoldBubble(it, origin) }
     }
@@ -89,6 +89,8 @@ fun TutorialTips() {
 /** Darkens everything but the tip's target, explains it; a tap anywhere goes on, "Skip" ends the tutorial. */
 @Composable
 private fun Spotlight(tip: Tip, index: Int, count: Int, origin: Offset, onNext: () -> Unit, onSkip: () -> Unit, showSkip: Boolean = true) {
+    // Back ends the tutorial; it must not change the page under it.
+    androidx.activity.compose.BackHandler(onBack = onSkip)
     // The target may still be appearing: wait for it a moment, then show the tip without a spotlight.
     var waited by remember(tip) { mutableStateOf(false) }
     LaunchedEffect(tip) { delay(1200); waited = true }

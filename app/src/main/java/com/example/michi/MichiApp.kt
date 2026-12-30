@@ -18,6 +18,8 @@ class MichiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.example.michi.data.repository.CrashReport.install(this)
+        Thread { com.example.michi.data.repository.CrashReport.lookForOne(this) }.start()
         // Google's translation library queues usage statistics in a database that grows with every start until they are sent;
         // they are of no use to the app, so the queue is emptied at every start.
         runCatching { deleteDatabase("com.google.android.datatransport.events") }

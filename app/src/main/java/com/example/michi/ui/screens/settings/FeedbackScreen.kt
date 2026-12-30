@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +61,9 @@ private const val MAX_FILE_BYTES = 10L * 1024 * 1024
 
 private val CATEGORIES = listOf("Bug", "Suggestion", "Content error", "Other")
 
+/** What the message starts with after a crash; the user adds the rest. */
+private const val CRASH_MESSAGE = "I am reporting a crash. What I was doing just before:"
+
 private class Attachment(val name: String, val file: File)
 
 /** Suggestions and bug reports: the message, files and a contact address are put into an e-mail opened in the user's mail app. */
@@ -67,9 +71,12 @@ private class Attachment(val name: String, val file: File)
 fun FeedbackScreen(onHomeClick: () -> Unit, onSearchClick: () -> Unit, onBackClick: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var category by remember { mutableStateOf<String?>(null) }
-    var message by remember { mutableStateOf("") }
-    var includeInfo by remember { mutableStateOf(false) }
+    // Opened from the box about a crash: a bug, with the phone's details and the report, and the message already begun.
+    var crashPath by rememberSaveable { mutableStateOf(com.example.michi.data.repository.CrashReport.take(context)?.path) }
+    val crash = remember(crashPath) { crashPath?.let(::File)?.takeIf { it.isFile } }
+    var category by rememberSaveable { mutableStateOf(if (crashPath != null) "Bug" else null) }
+    var message by rememberSaveable { mutableStateOf(if (crashPath != null) com.example.michi.translate.UiText.of(CRASH_MESSAGE) + "\n" else "") }
+    var includeInfo by rememberSaveable { mutableStateOf(crashPath != null) }
     var note by remember { mutableStateOf<String?>(null) }
     val attachments = remember { mutableStateListOf<Attachment>() }
 
@@ -152,6 +159,8 @@ fun FeedbackScreen(onHomeClick: () -> Unit, onSearchClick: () -> Unit, onBackCli
                 )
             )
 
+            crash?.let { CrashAttachment(it) }
+
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 androidx.compose.material3.Button(
                     onClick = { picker.launch(arrayOf("image/*", "video/*", "text/*", "application/pdf", "application/json", "application/zip")) },
@@ -189,12 +198,30 @@ fun FeedbackScreen(onHomeClick: () -> Unit, onSearchClick: () -> Unit, onBackCli
             androidx.compose.material3.Button(
                 onClick = {
                     note = null
-                    note = sendFeedback(context, category.orEmpty(), message.trim(), includeInfo, attachments.map { it.file })
+                    note = sendFeedback(context, category.orEmpty(), message.trim(), includeInfo, listOfNotNull(crash) + attachments.map { it.file })
                 },
                 enabled = ready,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(when { translationBlocked -> "Only available in English"; ready -> "Open my mail app"; else -> "Choose a category and write a message" }) }
             note?.let { Text(it, color = AppColors.TextSecondary, fontSize = 13.sp) }
+        }
+    }
+}
+
+/** Says that the crash report goes with the message, whatever the other choices, and shows what is in it. */
+@Composable
+private fun CrashAttachment(report: File) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val text = remember(report) { runCatching { report.readText() }.getOrDefault("") }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AppColors.Accent.copy(alpha = 0.10f)).clickable { open = !open }.padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Crash report attached", color = AppColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(if (open) "Hide" else "View", color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+        // The error itself, never translated.
+        if (open) androidx.compose.foundation.text.selection.SelectionContainer {
+            androidx.compose.material3.Text(text.take(4_000), color = AppColors.TextSecondary, fontSize = 11.sp, lineHeight = 15.sp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
@@ -261,7 +288,8 @@ private fun sendFeedback(context: Context, category: String, message: String, in
         "Your mail app opened. Press Send there to finish."
     } catch (_: ActivityNotFoundException) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("Feedback", "To: $FEEDBACK_ADDRESS\nSubject: $subject\n\n$body"))
+        val crash = files.firstOrNull { it.name == "crash_report.txt" }?.let { runCatching { "\n\n" + it.readText().take(8_000) }.getOrNull() }.orEmpty()
+        clipboard.setPrimaryClip(ClipData.newPlainText("Feedback", "To: $FEEDBACK_ADDRESS\nSubject: $subject\n\n$body$crash"))
         "No mail app was found. The message was copied: paste it into an e-mail to $FEEDBACK_ADDRESS."
     }
 }

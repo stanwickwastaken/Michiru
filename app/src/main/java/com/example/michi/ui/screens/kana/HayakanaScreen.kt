@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntOffset
+import com.example.michi.ui.components.rememberKept
 import com.example.michi.data.repository.configureMichiTts
 import com.example.michi.data.repository.safeSpeakMichiTts
 import kotlinx.coroutines.launch
@@ -114,18 +115,18 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                 ?: setOf(KanaVariant.MONOGRAPH)
         )
     }
-    var phase by remember { mutableStateOf(HayakanaPhase.SETUP) }
-    var deck by remember { mutableStateOf(emptyList<Kana>()) }
-    var index by remember { mutableIntStateOf(0) }
+    var phase by rememberKept("haya.phase") { mutableStateOf(HayakanaPhase.SETUP) }
+    var deck by rememberKept("haya.deck") { mutableStateOf(emptyList<Kana>()) }
+    var index by rememberKept("haya.index") { mutableIntStateOf(0) }
     var input by remember { mutableStateOf("") }          // letters typed so far for the current card
-    var turned by remember { mutableIntStateOf(-1) }      // index of the card turned over
-    var slips by remember { mutableIntStateOf(0) }
-    var peeked by remember { mutableStateOf(false) }      // a card was turned over to see its reading
-    var slipped by remember { mutableStateOf(setOf<String>()) }
+    var turned by rememberKept("haya.turned") { mutableIntStateOf(-1) }      // index of the card turned over
+    var slips by rememberKept("haya.slips") { mutableIntStateOf(0) }
+    var peeked by rememberKept("haya.peeked") { mutableStateOf(false) }      // a card was turned over to see its reading
+    var slipped by rememberKept("haya.slipped") { mutableStateOf(setOf<String>()) }
     var startedAt by remember { mutableLongStateOf(0L) }
-    var elapsed by remember { mutableLongStateOf(0L) }
+    var elapsed by rememberKept("haya.elapsed") { mutableLongStateOf(0L) }
     var flashWrong by remember { mutableIntStateOf(0) }
-    var finishing by remember { mutableStateOf(false) }
+    var finishing by rememberKept("haya.finishing") { mutableStateOf(false) }
     var flying by remember { mutableStateOf(listOf<Triple<Int, Kana, Boolean>>()) }   // cards thrown away: index, kana, turned over
     val shake = remember { Animatable(0f) }
     val red = remember { Animatable(0f) }
@@ -144,12 +145,13 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
     val voices = remember { KanaVoiceCache(context) }
     DisposableEffect(Unit) { voices.start(); onDispose { voices.shutdown() } }
     LaunchedEffect(scripts, variants) {
-        kotlinx.coroutines.delay(600)   // the rendering engine needs a moment to be ready
+        kotlinx.coroutines.delay(300)
+        if (!voices.awaitReady()) return@LaunchedEffect
         withContext(Dispatchers.IO) {
             KanaData.select(scripts, variants).forEach { voices.render("haya-${it.id}", it.text) }
         }
     }
-    var newBest by remember { mutableStateOf(false) }
+    var newBest by rememberKept("haya.newBest") { mutableStateOf(false) }
     // Speaking configures the voice first, which is slow: done off the main thread so typing never waits.
     val scope = rememberCoroutineScope()
     val speech = remember { Dispatchers.IO.limitedParallelism(1) }
@@ -281,9 +283,13 @@ fun HayakanaScreen(profileRepository: ProfileRepository, onBack: () -> Unit) {
                     if (finishing) {
                         delay(THROW_MS.toLong())
                         phase = HayakanaPhase.DONE
-                    } else while (true) {
-                        elapsed = SystemClock.elapsedRealtime() - startedAt
-                        delay(100L)
+                    } else {
+                        // The time spent on another page (Settings…) does not count.
+                        startedAt = SystemClock.elapsedRealtime() - elapsed
+                        while (true) {
+                            elapsed = SystemClock.elapsedRealtime() - startedAt
+                            delay(100L)
+                        }
                     }
                 }
                 LaunchedEffect(flashWrong) {

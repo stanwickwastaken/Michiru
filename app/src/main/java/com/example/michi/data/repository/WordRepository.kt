@@ -50,7 +50,6 @@ class WordRepository(private val context: Context) {
         private const val PREFS = "michi_dictionary_migration"
         private const val PREF_MIGRATED = "legacy_progress_migrated"
         private const val DICTIONARY_PREFS = "michi_dictionary_settings"
-        private const val PREF_INCLUDE_LOW_RELEVANCE = "include_low_relevance"
         const val MIN_SRS = 1
         private const val EXTRA_PREFIX = "sw_lex:"
         /** Sentences of the lessons in sentence_examples.db: this and the sentence itself instead of a word's id. */
@@ -89,12 +88,6 @@ class WordRepository(private val context: Context) {
     private val reviewSettingsPrefs = context.getSharedPreferences("michi_review_settings", Context.MODE_PRIVATE)
     private val contextReviewPrefs = context.getSharedPreferences("michi_context_review_entries", Context.MODE_PRIVATE)
     private val reviewClockLock = Any()
-    private val _includeLowRelevance = MutableStateFlow(
-        dictionaryPrefs.getBoolean(PREF_INCLUDE_LOW_RELEVANCE, false)
-    )
-
-    private val _lowRelevanceCount = MutableStateFlow(0)
-
     private val _words = MutableStateFlow<List<MichiWord>>(emptyList())
     val words: StateFlow<List<MichiWord>> = _words.asStateFlow()
 
@@ -134,7 +127,6 @@ class WordRepository(private val context: Context) {
                 database = db
                 ensureRelevanceColumn(db)
                 ensureVisibleIndex(db)
-                _lowRelevanceCount.value = countLowRelevanceWords(db)
                 migrateLegacyProgressIfNeeded(db)
                 countLearnedFromFirstReview(db)
                 // Write-ahead logging lets the UI read while a rating is written or the word list is
@@ -144,12 +136,12 @@ class WordRepository(private val context: Context) {
                 // The review queue only needs the open database, so the main menu can show
                 // its due count now, before the word list and the example sentences load.
                 _dueReady.value = true
-                installSentencesDatabaseIfNeeded()
-                sentencesDatabase = SQLiteDatabase.openDatabase(
-                    File(context.filesDir, SENTENCES_DATABASE_FILE).absolutePath,
-                    null,
-                    SQLiteDatabase.OPEN_READONLY
-                )
+                // Without room for the new copy the old one is still good, and without any the app works, minus the example sentences.
+                runCatching { installSentencesDatabaseIfNeeded() }
+                    .onFailure { android.util.Log.e("WordRepository", "Could not install the example sentences; tried again at the next start", it) }
+                sentencesDatabase = runCatching {
+                    SQLiteDatabase.openDatabase(File(context.filesDir, SENTENCES_DATABASE_FILE).absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+                }.onFailure { android.util.Log.e("WordRepository", "No example sentences", it) }.getOrNull()
                 // Show the app as soon as the word rows are in; the per-reading meanings are
                 // attached in a second pass right after (it only refines each word's detail).
                 val contextWords = loadContextReviewWords().filter { it.inReview }
@@ -195,13 +187,8 @@ class WordRepository(private val context: Context) {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_words_relevance ON words(relevance)")
     }
 
-    private fun countLowRelevanceWords(db: SQLiteDatabase): Int =
-        db.rawQuery("SELECT COUNT(*) FROM words WHERE relevance = 'low'", null).use { cursor ->
-            if (cursor.moveToFirst()) cursor.getInt(0) else 0
-        }
-
-    private fun relevanceWhere(): String =
-        if (_includeLowRelevance.value) "1=1" else "(relevance IS NULL OR relevance != 'low')"
+    /** Entries the dictionary itself marks as not worth offering. */
+    private fun relevanceWhere(): String = "(relevance IS NULL OR relevance != 'low')"
 
     private fun installDatabaseIfNeeded() {
         val stamp = runCatching {
@@ -480,7 +467,9 @@ class WordRepository(private val context: Context) {
 
     // The app's own one: two of them could install the story database at the same time.
     private val analysisParser by lazy { (context.applicationContext as? com.example.michi.MichiApp)?.storyRepository ?: StoryRepository(context) }
-    private val analysesByWord = HashMap<String, Map<String, ReadingSentence>>()
+    private val analysesByWord = object : LinkedHashMap<String, Map<String, ReadingSentence>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Map<String, ReadingSentence>>?) = size > 200
+    }
     @Volatile private var examplesDatabase: SQLiteDatabase? = null
     @Volatile private var examplesDict: ByteArray? = null
 
@@ -1060,8 +1049,15 @@ class WordRepository(private val context: Context) {
 
     @Volatile private var contextWordsCache: List<MichiWord>? = null
 
+    private val contextWordsLock = Any()
+
     private fun loadContextReviewWords(): List<MichiWord> {
         contextWordsCache?.let { return it }
+        // Read and saved one at a time: a list read before a word was saved must not replace the one that has it.
+        return synchronized(contextWordsLock) { contextWordsCache ?: readContextReviewWords() }
+    }
+
+    private fun readContextReviewWords(): List<MichiWord> {
         // Entries saved by earlier versions may hold the form of the sentence they came from: corrected as they are
         // read, their progress untouched. (Not kept until the dictionary is open, which the correction needs.)
         val parsed = parseContextReviewWords()
@@ -1165,6 +1161,12 @@ class WordRepository(private val context: Context) {
     }
 
     private fun saveContextReviewWord(word: MichiWord) {
+        synchronized(contextWordsLock) { writeContextReviewWord(word) }
+        publishWord(word)
+        reviewVersion.intValue++
+    }
+
+    private fun writeContextReviewWord(word: MichiWord) {
         val current = loadContextReviewWords().associateBy { it.id }.toMutableMap()
         current[word.id] = word
         val array = JSONArray()
@@ -1184,8 +1186,6 @@ class WordRepository(private val context: Context) {
         }
         contextReviewPrefs.edit().putString("entries", array.toString()).apply()
         contextWordsCache = null
-        publishWord(word)
-        reviewVersion.intValue++
     }
 
     /** Add a contextual story entry to the same SRS queue used by regular words. */
@@ -1198,15 +1198,15 @@ class WordRepository(private val context: Context) {
         if (existing != null) {
             if (existing.inReview) return true
             val reactivated = existing.copy(
-                rawReviewLevel = if (existing.srs == 0) VocabularyLevel.BEGINNER else existing.rawReviewLevel,
+                rawReviewLevel = vocabularyLevelForSrs(existing.srs.coerceAtLeast(1)),
                 srs = existing.srs.coerceAtLeast(1),
                 inReview = true,
-                reviewTimeout = getReviewClockNow()
+                reviewTimeout = immediatelyDue()
             )
             saveContextReviewWord(reactivated)
             return true
         }
-        val now = getReviewClockNow()
+        val now = immediatelyDue()   // also when reviews come once an hour or once a day
         saveContextReviewWord(
             MichiWord(
                 id = ctxId,
@@ -1236,10 +1236,10 @@ class WordRepository(private val context: Context) {
             val nowInReview = !existing.inReview
             val updated = if (nowInReview) {
                 existing.copy(
-                    rawReviewLevel = if (existing.srs == 0) VocabularyLevel.BEGINNER else existing.rawReviewLevel,
+                    rawReviewLevel = vocabularyLevelForSrs(existing.srs.coerceAtLeast(1)),
                     srs = existing.srs.coerceAtLeast(1),
                     inReview = true,
-                    reviewTimeout = existing.reviewTimeout ?: getReviewClockNow()
+                    reviewTimeout = existing.reviewTimeout ?: immediatelyDue()
                 )
             } else {
                 existing.copy(inReview = false)
@@ -1416,15 +1416,11 @@ class WordRepository(private val context: Context) {
      * itself; hourly and daily release round down to the start of the current hour or day,
      * so reviews arrive in batches instead of one by one.
      */
-    private fun releaseCutoff(at: Long, release: ReviewRelease = getReviewRelease()): Long = when (release) {
-        ReviewRelease.INSTANT -> at
-        ReviewRelease.HOURLY -> at - Math.floorMod(at, TimeUnit.HOURS.toMillis(1))
-        ReviewRelease.DAILY -> java.time.Instant.ofEpochMilli(at)
-            .atZone(java.time.ZoneId.systemDefault())
-            .toLocalDate()
-            .atStartOfDay(java.time.ZoneId.systemDefault())
-            .toInstant()
-            .toEpochMilli()
+    private fun releaseCutoff(at: Long, release: ReviewRelease = getReviewRelease()): Long {
+        if (release == ReviewRelease.INSTANT) return at
+        // The review clock is behind the one on the wall by the time spent at the review limit: midnight is the wall's.
+        val behind = reviewClockPrefs.getLong(PREF_REVIEW_CLOCK_OFFSET_MS, 0L)
+        return ReviewClock.batchStart(at + behind, release) - behind
     }
 
     /** Timeout for entries that must be reviewable right away, whatever the release mode. */
@@ -1455,9 +1451,10 @@ class WordRepository(private val context: Context) {
         LearnCategory.NAME -> "kind = 'name'"
     }
 
-    fun addNewWords(category: LearnCategory, amount: Int) {
-        if (amount <= 0) return
-        val db = dbOrNull() ?: return
+    /** Returns how many were added: fewer than [amount] when no more are left. */
+    fun addNewWords(category: LearnCategory, amount: Int): Int {
+        if (amount <= 0) return 0
+        val db = dbOrNull() ?: return 0
         // Bulk Learn should only draw from the curated JLPT vocabulary pool. SP entries are
         // intentionally added from story dictionary cards, one encountered word at a time.
         val categoryWhere = categorySql(category) +
@@ -1473,7 +1470,7 @@ class WordRepository(private val context: Context) {
             "CASE level WHEN 'N5' THEN 1 WHEN 'N4' THEN 2 WHEN 'N3' THEN 3 WHEN 'N2' THEN 4 ELSE 5 END, sort_order",
             amount.toString()
         ).use { c -> while (c.moveToNext()) selected.add(c.getString(0)) }
-        if (selected.isEmpty()) return
+        if (selected.isEmpty()) return 0
         val now = immediatelyDue()
         db.beginTransaction()
         try {
@@ -1491,6 +1488,7 @@ class WordRepository(private val context: Context) {
         }
         refreshReviewClock()
         refreshVisibleWordsAsync()
+        return selected.size
     }
 
     /** For the writing practice limited to studied words. Call off the UI thread. */
@@ -1523,6 +1521,11 @@ class WordRepository(private val context: Context) {
             )
             // Removal must work for mastered entries too.
             word.inReview -> word.copy(inReview = false)
+            // Adding a ghosted word brings it back: left ghosted, it would never come up.
+            word.rawReviewLevel == VocabularyLevel.GHOSTED && word.srs > 0 -> word.copy(
+                rawReviewLevel = vocabularyLevelForSrs(word.srs), inReview = word.srs < MAX_SRS,
+                reviewTimeout = if (word.srs < MAX_SRS) reviewNow else null
+            )
             word.srs == 0 -> word.copy(
                 rawReviewLevel = VocabularyLevel.BEGINNER,
                 srs = 1,
@@ -1579,11 +1582,38 @@ class WordRepository(private val context: Context) {
             }
         }
         saveWordState(updated)
-        Stats.reviewed(word.id)
+        lastCounted = Stats.reviewed(word.id)
         return updated
     }
 
-    fun restoreWord(snapshot: MichiWord) = saveWordState(snapshot)
+    private var lastCounted: Stats.Answer? = null
+
+    /** Everything an answer changes besides the word itself: the statistics, the lists of failed words, the widget's order, the look-alike lists. */
+    class AnswerUndo internal constructor(internal val texts: List<Triple<String, String, String?>>, internal val numbers: List<Triple<String, String, Int?>>) {
+        internal var counted: Stats.Answer? = null
+    }
+
+    /** Taken just before an answer; [answerGiven] completes it just after. */
+    fun beforeAnswer(word: MichiWord): AnswerUndo {
+        fun prefs(name: String) = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+        return AnswerUndo(
+            listOf("michi_cram_priority" to "ordered_ids", "michi_cram_priority" to "failed_ids", "michi_review_session" to "last_failed_ids_ordered",
+                "michi_widget" to "queue_failed", "michi_widget" to "queue_shown").map { (file, key) -> Triple(file, key, prefs(file).getString(key, null)) },
+            KanjiLookalikeRepository.stateKeys(word.text).map { key ->
+                prefs(KanjiLookalikeRepository.PREFS).let { Triple(KanjiLookalikeRepository.PREFS, key, if (it.contains(key)) it.getInt(key, 0) else null) } }
+        )
+    }
+
+    fun answerGiven(undo: AnswerUndo) { undo.counted = lastCounted; lastCounted = null }
+
+    fun takeBackAnswer(undo: AnswerUndo) {
+        fun edit(name: String, change: android.content.SharedPreferences.Editor.() -> Unit) =
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().apply(change).apply()
+        undo.texts.forEach { (file, key, value) -> edit(file) { if (value == null) remove(key) else putString(key, value) } }
+        undo.numbers.forEach { (file, key, value) -> edit(file) { if (value == null) remove(key) else putInt(key, value) } }
+        setLastReviewFailedIds(getLastReviewFailedIds())   // the older copy of that list follows
+        undo.counted?.let(Stats::takeBack)
+    }
 
     fun setSrs(wordId: String, srs: Int) {
         val clamped = srs.coerceIn(0, MAX_SRS)
@@ -1625,7 +1655,8 @@ class WordRepository(private val context: Context) {
         try {
             wordIds.forEach { id ->
                 val word = getWordById(id) ?: return@forEach
-                if (word.inReview && word.reviewCount == 0 && word.srs == 1) {
+                // One answered only with Again has been reviewed: it keeps its place, as in the word lists.
+                if (word.inReview && word.reviewCount == 0 && word.srs == 1 && !Stats.isLearned(word.id)) {
                     if (word.isContextEntry || word.id.startsWith("sw_")) {
                         saveContextReviewWord(word.copy(
                             rawReviewLevel = VocabularyLevel.UNLEARNED,
@@ -1885,7 +1916,7 @@ class WordRepository(private val context: Context) {
         val candidates = queryWords(
             "in_review = 1 AND srs > 0 AND srs < ? AND raw_review_level != 'GHOSTED'",
             arrayOf(MAX_SRS.toString()), "srs, review_timeout DESC"
-        )
+        ) + storyWords { it.inReview }
         val byId = candidates.associateBy { it.id }
         val failedIds = readIdList(cramPriorityPrefs, "failed_ids").toMutableSet()
         // Migrate the previous version's most recent review failures on first use.
@@ -1928,12 +1959,16 @@ class WordRepository(private val context: Context) {
     ): List<MichiWord> = orderByCramPriority(queryWords(
         "srs != 0 AND srs != ? AND raw_review_level != 'GHOSTED'",
         arrayOf(MAX_SRS.toString()), "srs, review_timeout DESC"
-    ))
+    ) + storyWords { true })
+
+    /** The words saved from stories that a cram can use: they live beside the dictionary, so the queries on it do not find them. */
+    private fun storyWords(accept: (MichiWord) -> Boolean): List<MichiWord> = loadContextReviewWords()
+        .filter { it.srs in 1 until MAX_SRS && it.rawReviewLevel != VocabularyLevel.GHOSTED && accept(it) }.sortedBy { it.srs }
 
     fun getCustomCramCandidates(): List<MichiWord> = orderByCramPriority(queryWords(
         "in_review = 1 AND srs != 0 AND srs != ?", arrayOf(MAX_SRS.toString()),
         "srs, review_timeout DESC"
-    ))
+    ) + storyWords { it.inReview })
 
     /** Kana words where は is a particle read "wa": their spelling and sound differ, so kana reading skips them. */
     private val PARTICLE_READING_WORDS = listOf(

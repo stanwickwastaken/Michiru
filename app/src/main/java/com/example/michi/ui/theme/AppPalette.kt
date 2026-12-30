@@ -175,6 +175,10 @@ val AppThemes: List<AppTheme> = listOf(
         AppTheme.Seeds(c(0xFF16181D), c(0xFF191A1D), c(0xFF9AA3B5), c(0xFF6A5F4C)))
 )
 
+/** Android 7: the buttons of the navigation bar are always white, so the bar under them has to be dark, never light or transparent over a light page. */
+val WHITE_NAV_BUTTONS_ONLY: Boolean = android.os.Build.VERSION.SDK_INT < 26
+internal val DARK_NAV_BAR = Color(0xFF35322E)
+
 /** The chosen theme and light/dark mode; reads are snapshot-aware, so screens recompose on change. */
 object ThemeState {
     private const val PREFS = "michi_theme"
@@ -185,8 +189,8 @@ object ThemeState {
     var mode by mutableStateOf(ThemeMode.SYSTEM)
         private set
     /** The system's navigation bar lets the app show through (its buttons stay visible) instead of being a strip of its own. */
-    var navBarTransparent by mutableStateOf(true)
-        private set
+    val navBarTransparent: Boolean get() = navBarChoice && (!WHITE_NAV_BUTTONS_ONLY || isDark)
+    private var navBarChoice by mutableStateOf(true)
     var systemDark by mutableStateOf(false)
     /** Background of the main menu: waves, asanoha, shippo, mountains, petals or plain. */
     var menuBackdrop by mutableStateOf("plain")
@@ -223,7 +227,7 @@ object ThemeState {
         prefs = p
         themeId = (p.getString("theme", "yuzu") ?: "yuzu").let { if (it == "matcha") "citrus" else it }   // Matcha became Citrus
         mode = runCatching { ThemeMode.valueOf(p.getString("mode", "SYSTEM") ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM)
-        navBarTransparent = p.getBoolean("nav_bar_transparent", true)
+        navBarChoice = p.getBoolean("nav_bar_transparent", true)
         menuBackdrop = p.getString("menu_backdrop", "plain") ?: "plain"
         buttonStyle = p.getString("button_style", "badge") ?: "badge"
         progressStyle = p.getString("progress_style", "soft") ?: "soft"
@@ -237,7 +241,7 @@ object ThemeState {
     }
 
     fun selectNavBarTransparent(on: Boolean) {
-        navBarTransparent = on
+        navBarChoice = on
         prefs?.edit()?.putBoolean("nav_bar_transparent", on)?.apply()
     }
 

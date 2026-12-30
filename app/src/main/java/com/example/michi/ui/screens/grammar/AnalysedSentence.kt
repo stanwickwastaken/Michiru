@@ -14,7 +14,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.michi.MichiApp
 import com.example.michi.data.model.ReviewExampleSentence
-import com.example.michi.data.repository.ReadingSentence
 import com.example.michi.ui.screens.review.ReviewExampleSentenceItem
 import com.example.michi.ui.screens.review.ReviewSentenceAnalysisScreen
 import com.example.michi.ui.theme.AppColors

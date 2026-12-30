@@ -207,6 +207,28 @@ object KanaText {
         return out.toString()
     }
 
+    /** Kana in Latin letters for a search: long vowels doubled, no apostrophes. The same for two spellings of one sound. */
+    fun searchForm(kana: String): String = buildString {
+        toRomaji(kana.lowercase()).forEach { c ->
+            when (c) { 'ā' -> append("aa"); 'ī' -> append("ii"); 'ū' -> append("uu"); 'ē' -> append("ee"); 'ō' -> append("oo"); '\'' -> {}; else -> append(c) }
+        }
+    }
+
+    // The start of a syllable still being typed: "k" in "tak", "ky", "sh"… A last "n" is taken as ん.
+    private val unfinished = Regex("(ny|[bcdfghjklmpqrstvwxyz]+)$")
+
+    /**
+     * A search typed in Latin letters: the kana to look for, and the form that [searchForm] of a match contains
+     * ("konnic" gives こんに and "konnic"). Other text comes back as hiragana, with no form.
+     */
+    fun searchQuery(typed: String): Pair<String, String?> {
+        val query = typed.trim().lowercase().replace('’', '\'')
+        if (query.isEmpty() || !query.all { it in 'a'..'z' || it == '\'' || it == '-' }) return toHiragana(romajiToHiragana(query)) to null
+        val rest = unfinished.find(query)?.value.orEmpty()
+        val kana = romajiToHiragana(query.dropLast(rest.length))
+        return kana to searchForm(kana) + rest
+    }
+
     private val vowelOf: Map<Char, Char> = buildMap {
         "あかさたなはまやらわがざだばぱぁゃ".forEach { put(it, 'あ') }
         "いきしちにひみりぎじぢびぴぃ".forEach { put(it, 'い') }
