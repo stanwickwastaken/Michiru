@@ -14,19 +14,22 @@
 "ja": "やばい、遅刻する!",
 "reading": "やばい、ちこくする!",
 "en": "Uh-oh, I'm going to be late!",
-"part": "やばい"
+"part": "やばい",
+"mark": "Uh-oh"
 },
 {
 "ja": "このラーメン、やばいくらいおいしい。",
 "reading": "このらーめん、やばいくらいおいしい。",
 "en": "This ramen is insanely good.",
-"part": "やばい"
+"part": "やばい",
+"mark": "insanely"
 },
 {
 "ja": "A:宿題やった? B:やばい、忘れてた!",
 "reading": "A:しゅくだいやった? B:やばい、わすれてた!",
 "en": "A: Did you do the homework? B: Oh no, I forgot!",
-"part": "やばい"
+"part": "やばい",
+"mark": "Oh no"
 }
 ]
 },
@@ -45,19 +48,22 @@
 "ja": "マジで疲れた。",
 "reading": "まじでつかれた。",
 "en": "I'm seriously tired.",
-"part": "マジで"
+"part": "マジで",
+"mark": "seriously"
 },
 {
 "ja": "A:明日テストだよ。 B:マジで?",
 "reading": "A:あしたてすとだよ。 B:まじで?",
 "en": "A: The test is tomorrow. B: Seriously?",
-"part": "マジで"
+"part": "マジで",
+"mark": "Seriously"
 },
 {
 "ja": "マジでありがとう!",
 "reading": "まじでありがとう!",
 "en": "Thank you so much, really!",
-"part": "マジで"
+"part": "マジで",
+"mark": "really"
 }
 ]
 },
@@ -76,19 +82,22 @@
 "ja": "このゲーム、めっちゃおもしろい!",
 "reading": "このげーむ、めっちゃおもしろい!",
 "en": "This game is super fun!",
-"part": "めっちゃ"
+"part": "めっちゃ",
+"mark": "super"
 },
 {
 "ja": "今日はめっちゃ暑いね。",
 "reading": "きょうはめっちゃあついね。",
 "en": "It's really hot today.",
-"part": "めっちゃ"
+"part": "めっちゃ",
+"mark": "really"
 },
 {
 "ja": "A:あの店どう? B:めっちゃよかったよ。",
 "reading": "A:あのみせどう? B:めっちゃよかったよ。",
 "en": "A: How was that shop? B: It was really good.",
-"part": "めっちゃ"
+"part": "めっちゃ",
+"mark": "really"
 }
 ]
 },
@@ -107,19 +116,22 @@
 "ja": "あいつ、ほんとにうざい。",
 "reading": "あいつ、ほんとにうざい。",
 "en": "That guy is really annoying.",
-"part": "うざい"
+"part": "うざい",
+"mark": "annoying"
 },
 {
 "ja": "通知がうざいから、切った。",
 "reading": "つうちがうざいから、きった。",
 "en": "The notifications were annoying, so I turned them off.",
-"part": "うざい"
+"part": "うざい",
+"mark": "annoying"
 },
 {
 "ja": "A:兄がしつこくて。 B:それはうざいね。",
 "reading": "A:あにがしつこくて。 B:それはうざいね。",
 "en": "A: My brother keeps pestering me. B: That's annoying.",
-"part": "うざい"
+"part": "うざい",
+"mark": "annoying"
 }
 ]
 },
@@ -138,19 +150,22 @@
 "ja": "その服、ちょっとダサくない?",
 "reading": "そのふく、ちょっとださくない?",
 "en": "Isn't that outfit a bit lame?",
-"part": "ダサくない"
+"part": "ダサくない",
+"mark": "lame"
 },
 {
 "ja": "ダサいところ見せちゃった。",
 "reading": "ださいところみせちゃった。",
 "en": "I showed you my uncool side.",
-"part": "ダサい"
+"part": "ダサい",
+"mark": "uncool"
 },
 {
 "ja": "A:このデザインどう? B:正直、ダサいと思う。",
 "reading": "A:このでざいんどう? B:しょうじき、ださいとおもう。",
 "en": "A: What about this design? B: Honestly, I think it's tacky.",
-"part": "ダサい"
+"part": "ダサい",
+"mark": "tacky"
 }
 ]
 },
@@ -169,19 +184,22 @@
 "ja": "その話、ウケる!",
 "reading": "そのはなし、うける!",
 "en": "That story is hilarious!",
-"part": "ウケる"
+"part": "ウケる",
+"mark": "hilarious"
 },
 {
 "ja": "A:財布を冷蔵庫に入れてた。 B:ウケる(笑)",
 "reading": "A:さいふをれいぞうこにいれてた。 B:うける(わら)",
 "en": "A: I put my wallet in the fridge. B: Ha, that's funny.",
-"part": "ウケる"
+"part": "ウケる",
+"mark": "that's funny"
 },
 {
 "ja": "あの動画、マジでウケた。",
 "reading": "あのどうが、まじでうけた。",
 "en": "That video was really funny.",
-"part": "ウケた"
+"part": "ウケた",
+"mark": "funny"
 }
 ]
 },
@@ -200,19 +218,22 @@
 "ja": "あの映画は微妙だった。",
 "reading": "あのえいがはびみょうだった。",
 "en": "That movie was meh.",
-"part": "微妙"
+"part": "微妙",
+"mark": "meh"
 },
 {
 "ja": "A:新しい髪型どう? B:うーん、微妙。",
 "reading": "A:あたらしいかみがたどう? B:うーん、びみょう。",
 "en": "A: How's my new hairstyle? B: Hmm, not so sure.",
-"part": "微妙"
+"part": "微妙",
+"mark": "not so sure"
 },
 {
 "ja": "微妙な味だね。",
 "reading": "びみょうなあじだね。",
 "en": "It's a strange sort of flavor.",
-"part": "微妙"
+"part": "微妙",
+"mark": "strange sort of"
 }
 ]
 },
@@ -231,19 +252,22 @@
 "ja": "今日は体がだるい。",
 "reading": "きょうはからだがだるい。",
 "en": "My body feels sluggish today.",
-"part": "だるい"
+"part": "だるい",
+"mark": "sluggish"
 },
 {
 "ja": "月曜日って、だるいよね。",
 "reading": "げつようびって、だるいよね。",
 "en": "Mondays are such a drag.",
-"part": "だるい"
+"part": "だるい",
+"mark": "such a drag"
 },
 {
 "ja": "A:行かない? B:だるいから家にいる。",
 "reading": "A:いかない? B:だるいからいえにいる。",
 "en": "A: Not going? B: I can't be bothered, I'll stay home.",
-"part": "だるい"
+"part": "だるい",
+"mark": "can't be bothered"
 }
 ]
 },
@@ -262,19 +286,22 @@
 "ja": "ありえない! また壊れた。",
 "reading": "ありえない! またこわれた。",
 "en": "No way! It broke again.",
-"part": "ありえない"
+"part": "ありえない",
+"mark": "No way"
 },
 {
 "ja": "A:彼、3時間遅れたよ。 B:ありえない。",
 "reading": "A:かれ、さんじかんおくれたよ。 B:ありえない。",
 "en": "A: He was three hours late. B: Unbelievable.",
-"part": "ありえない"
+"part": "ありえない",
+"mark": "Unbelievable"
 },
 {
 "ja": "この値段はありえないでしょ。",
 "reading": "このねだんはありえないでしょ。",
 "en": "This price is out of the question.",
-"part": "ありえない"
+"part": "ありえない",
+"mark": "out of the question"
 }
 ]
 },
@@ -293,19 +320,22 @@
 "ja": "これ、おいしいじゃん!",
 "reading": "これ、おいしいじゃん!",
 "en": "Hey, this is delicious!",
-"part": "じゃん"
+"part": "じゃん",
+"mark": "Hey"
 },
 {
 "ja": "だから言ったじゃん。",
 "reading": "だからいったじゃん。",
 "en": "See, I told you.",
-"part": "じゃん"
+"part": "じゃん",
+"mark": "See"
 },
 {
 "ja": "A:雨だよ。 B:傘あるじゃん。",
 "reading": "A:あめだよ。 B:かさあるじゃん。",
 "en": "A: It's raining. B: But you have an umbrella.",
-"part": "じゃん"
+"part": "じゃん",
+"mark": "But"
 }
 ]
 },
@@ -324,19 +354,22 @@
 "ja": "明日の会議、何時だっけ?",
 "reading": "あしたのかいぎ、なんじだっけ?",
 "en": "What time is tomorrow's meeting again?",
-"part": "っけ"
+"part": "っけ",
+"mark": "again"
 },
 {
 "ja": "あの人の名前、何だっけ。",
 "reading": "あのひとのなまえ、なんだっけ。",
 "en": "What was that person's name again?",
-"part": "っけ"
+"part": "っけ",
+"mark": "again"
 },
 {
 "ja": "A:今日、休みだったっけ? B:うん、祝日だよ。",
 "reading": "A:きょう、やすみだったっけ? B:うん、しゅくじつだよ。",
 "en": "A: Was today a day off? B: Yes, it's a holiday.",
-"part": "っけ"
+"part": "っけ",
+"mark": "Was"
 }
 ]
 },
@@ -355,19 +388,22 @@
 "ja": "あの店、おいしいらしいよ。知らんけど。",
 "reading": "あのみせ、おいしいらしいよ。しらんけど。",
 "en": "I hear that shop is good. Not sure, though.",
-"part": "知らんけど"
+"part": "知らんけど",
+"mark": "Not sure, though"
 },
 {
 "ja": "明日は雨やで。知らんけど。",
 "reading": "あしたはあめやで。しらんけど。",
 "en": "It'll rain tomorrow. Or so I guess.",
-"part": "知らんけど"
+"part": "知らんけど",
+"mark": "Or so I guess"
 },
 {
 "ja": "A:あの二人、付き合ってるの? B:たぶんね、知らんけど。",
 "reading": "A:あのふたり、つきあってるの? B:たぶんね、しらんけど。",
 "en": "A: Are those two dating? B: Probably, but who knows.",
-"part": "知らんけど"
+"part": "知らんけど",
+"mark": "who knows"
 }
 ]
 },
@@ -386,19 +422,22 @@
 "ja": "彼は、よくドタキャンする。",
 "reading": "かれは、よくどたきゃんする。",
 "en": "He often cancels at the last minute.",
-"part": "ドタキャン"
+"part": "ドタキャン",
+"mark": "cancels at the last minute"
 },
 {
 "ja": "友達にドタキャンされた。",
 "reading": "ともだちにどたきゃんされた。",
 "en": "My friend bailed on me at the last minute.",
-"part": "ドタキャン"
+"part": "ドタキャン",
+"mark": "bailed on me at the last minute"
 },
 {
 "ja": "A:今日の飲み会、来られる? B:ごめん、ドタキャンしていい?",
 "reading": "A:きょうののみかい、こられる? B:ごめん、どたきゃんしていい?",
 "en": "A: Can you make tonight's drinking party? B: Sorry, can I bail?",
-"part": "ドタキャン"
+"part": "ドタキャン",
+"mark": "bail"
 }
 ]
 },
@@ -417,19 +456,22 @@
 "ja": "最近、韓国ドラマにハマってる。",
 "reading": "さいきん、かんこくどらまにはまってる。",
 "en": "I'm hooked on Korean dramas lately.",
-"part": "ハマってる"
+"part": "ハマってる",
+"mark": "hooked on"
 },
 {
 "ja": "このゲームは、一度ハマると止まらない。",
 "reading": "このげーむは、いちどはまるととまらない。",
 "en": "Once you get into this game, you can't stop.",
-"part": "ハマる"
+"part": "ハマる",
+"mark": "get into"
 },
 {
 "ja": "A:最近、何にハマってる? B:登山かな。",
 "reading": "A:さいきん、なににはまってる? B:とざんかな。",
 "en": "A: What are you into lately? B: Hiking, I guess.",
-"part": "ハマってる"
+"part": "ハマってる",
+"mark": "into"
 }
 ]
 },
@@ -448,19 +490,22 @@
 "ja": "ガチで勉強しないと落ちる。",
 "reading": "がちでべんきょうしないとおちる。",
 "en": "I'll fail unless I seriously study.",
-"part": "ガチで"
+"part": "ガチで",
+"mark": "seriously"
 },
 {
 "ja": "彼はガチで強い。",
 "reading": "かれはがちでつよい。",
 "en": "He's really strong.",
-"part": "ガチで"
+"part": "ガチで",
+"mark": "really"
 },
 {
 "ja": "A:ガチで行くの? B:うん、もう決めた。",
 "reading": "A:がちでいくの? B:うん、もうきめた。",
 "en": "A: Are you seriously going? B: Yes, I already decided.",
-"part": "ガチで"
+"part": "ガチで",
+"mark": "seriously"
 }
 ]
 },
@@ -479,19 +524,22 @@
 "ja": "てか、今何時?",
 "reading": "てか、いまなんじ?",
 "en": "Wait, what time is it now?",
-"part": "てか"
+"part": "てか",
+"mark": "Wait"
 },
 {
 "ja": "おいしいね。てか、安くない?",
 "reading": "おいしいね。てか、やすくない?",
 "en": "It's tasty. And isn't it cheap, too?",
-"part": "てか"
+"part": "てか",
+"mark": "And isn't it"
 },
 {
 "ja": "A:今日、暇? B:てか、宿題は?",
 "reading": "A:きょう、ひま? B:てか、しゅくだいは?",
 "en": "A: Are you free today? B: More to the point, what about homework?",
-"part": "てか"
+"part": "てか",
+"mark": "More to the point"
 }
 ]
 },
@@ -510,19 +558,22 @@
 "ja": "ちょい待ち、すぐ行く。",
 "reading": "ちょいまち、すぐいく。",
 "en": "Hold on, I'm coming.",
-"part": "ちょい待ち"
+"part": "ちょい待ち",
+"mark": "Hold on"
 },
 {
 "ja": "A:行くよ。 B:ちょい待ち、靴下がない。",
 "reading": "A:いくよ。 B:ちょいまち、くつしたがない。",
 "en": "A: Let's go. B: Wait, I can't find my socks.",
-"part": "ちょい待ち"
+"part": "ちょい待ち",
+"mark": "Wait"
 },
 {
 "ja": "ちょい待ち、メモするから。",
 "reading": "ちょいまち、めもするから。",
 "en": "Hang on, let me note that down.",
-"part": "ちょい待ち"
+"part": "ちょい待ち",
+"mark": "Hang on"
 }
 ]
 },
@@ -541,19 +592,22 @@
 "ja": "A:何かあった? B:別に。",
 "reading": "A:なにかあった? B:べつに。",
 "en": "A: Did something happen? B: Nothing.",
-"part": "別に"
+"part": "別に",
+"mark": "Nothing"
 },
 {
 "ja": "別に怒ってないよ。",
 "reading": "べつにおこってないよ。",
 "en": "I'm not mad or anything.",
-"part": "別に"
+"part": "別に",
+"mark": "or anything"
 },
 {
 "ja": "別に好きじゃないけど、食べる。",
 "reading": "べつにすきじゃないけど、たべる。",
 "en": "I don't especially like it, but I'll eat it.",
-"part": "別に"
+"part": "別に",
+"mark": "especially"
 }
 ]
 },
@@ -572,7 +626,8 @@
 "ja": "彼はノリがいいから、みんなに好かれてる。",
 "reading": "かれはのりがいいから、みんなにすかれてる。",
 "en": "He's fun to be around, so everyone likes him.",
-"part": "ノリがいい"
+"part": "ノリがいい",
+"mark": "fun to be around"
 },
 {
 "ja": "A:カラオケ行く? B:いいね、ノリで行こう!",
@@ -583,7 +638,8 @@
 "ja": "今日のクラスはノリが悪かった。",
 "reading": "きょうのくらすはのりがわるかった。",
 "en": "Today's class was kind of dull.",
-"part": "ノリが悪かった"
+"part": "ノリが悪かった",
+"mark": "dull"
 }
 ]
 },
@@ -602,19 +658,22 @@
 "ja": "今日は割り勘にしよう。",
 "reading": "きょうはわりかんにしよう。",
 "en": "Let's split the bill today.",
-"part": "割り勘"
+"part": "割り勘",
+"mark": "split the bill"
 },
 {
 "ja": "A:ここは私が払うよ。 B:いいよ、割り勘で。",
 "reading": "A:ここはわたしがはらうよ。 B:いいよ、わりかんで。",
 "en": "A: I'll pay here. B: No, let's split it.",
-"part": "割り勘"
+"part": "割り勘",
+"mark": "split it"
 },
 {
 "ja": "割り勘だと、一人2000円だね。",
 "reading": "わりかんだと、ひとりにせんえんだね。",
 "en": "Split evenly, it's 2,000 yen each.",
-"part": "割り勘"
+"part": "割り勘",
+"mark": "Split evenly"
 }
 ]
 },
@@ -633,19 +692,22 @@
 "ja": "えっ、本当?",
 "reading": "えっ、ほんとう?",
 "en": "What, really?",
-"part": "えっ"
+"part": "えっ",
+"mark": "What"
 },
 {
 "ja": "えっ、もう帰るの?",
 "reading": "えっ、もうかえるの?",
 "en": "Huh, you're leaving already?",
-"part": "えっ"
+"part": "えっ",
+"mark": "Huh"
 },
 {
 "ja": "A:私、結婚するの。 B:えっ!?",
 "reading": "A:わたし、けっこんするの。 B:えっ!?",
 "en": "A: I'm getting married. B: What!?",
-"part": "えっ"
+"part": "えっ",
+"mark": "What"
 }
 ]
 },
@@ -664,19 +726,22 @@
 "ja": "本当に? 知らなかった。",
 "reading": "ほんとうに? しらなかった。",
 "en": "Really? I didn't know.",
-"part": "本当に"
+"part": "本当に",
+"mark": "Really"
 },
 {
 "ja": "A:宝くじに当たった。 B:ほんと?",
 "reading": "A:たからくじにあたった。 B:ほんと?",
 "en": "A: I won the lottery. B: Really?",
-"part": "ほんと"
+"part": "ほんと",
+"mark": "Really"
 },
 {
 "ja": "本当にいいんですか。",
 "reading": "ほんとうにいいんですか。",
 "en": "Is it really all right?",
-"part": "本当に"
+"part": "本当に",
+"mark": "really"
 }
 ]
 },
@@ -695,19 +760,22 @@
 "ja": "うそ! 信じられない。",
 "reading": "うそ! しんじられない。",
 "en": "No way! I can't believe it.",
-"part": "うそ"
+"part": "うそ",
+"mark": "No way"
 },
 {
 "ja": "A:来週、引っ越すんだ。 B:うそ!",
 "reading": "A:らいしゅう、ひっこすんだ。 B:うそ!",
 "en": "A: I'm moving next week. B: No way!",
-"part": "うそ"
+"part": "うそ",
+"mark": "No way"
 },
 {
 "ja": "うそでしょ?",
 "reading": "うそでしょ?",
 "en": "You're kidding, right?",
-"part": "うそ"
+"part": "うそ",
+"mark": "You're kidding"
 }
 ]
 },
@@ -726,19 +794,22 @@
 "ja": "へえ、そうなんだ。",
 "reading": "へえ、そうなんだ。",
 "en": "Oh, is that so.",
-"part": "へえ"
+"part": "へえ",
+"mark": "Oh"
 },
 {
 "ja": "A:毎日5キロ走ってるよ。 B:へえ、すごいね。",
 "reading": "A:まいにちごきろはしってるよ。 B:へえ、すごいね。",
 "en": "A: I run five kilometers a day. B: Wow, impressive.",
-"part": "へえ"
+"part": "へえ",
+"mark": "Wow"
 },
 {
 "ja": "へえ、知らなかった。",
 "reading": "へえ、しらなかった。",
 "en": "Huh, I didn't know that.",
-"part": "へえ"
+"part": "へえ",
+"mark": "Huh"
 }
 ]
 },
@@ -757,19 +828,22 @@
 "ja": "なるほど、そういうことか。",
 "reading": "なるほど、そういうことか。",
 "en": "I see, so that's what it is.",
-"part": "なるほど"
+"part": "なるほど",
+"mark": "I see"
 },
 {
 "ja": "A:ここを押すと開きます。 B:なるほど。",
 "reading": "A:ここをおすとあきます。 B:なるほど。",
 "en": "A: Press here and it opens. B: I see.",
-"part": "なるほど"
+"part": "なるほど",
+"mark": "I see"
 },
 {
 "ja": "なるほど、わかりやすいですね。",
 "reading": "なるほど、わかりやすいですね。",
 "en": "I see, that's easy to understand.",
-"part": "なるほど"
+"part": "なるほど",
+"mark": "I see"
 }
 ]
 },
@@ -788,19 +862,22 @@
 "ja": "そうなんだ、知らなかった。",
 "reading": "そうなんだ、しらなかった。",
 "en": "Oh, is that right? I didn't know.",
-"part": "そうなんだ"
+"part": "そうなんだ",
+"mark": "Oh, is that right"
 },
 {
 "ja": "A:昨日、引っ越したの。 B:そうなんだ。",
 "reading": "A:きのう、ひっこしたの。 B:そうなんだ。",
 "en": "A: I moved yesterday. B: Oh, I see.",
-"part": "そうなんだ"
+"part": "そうなんだ",
+"mark": "Oh, I see"
 },
 {
 "ja": "そうなんですね、大変でしたね。",
 "reading": "そうなんですね、たいへんでしたね。",
 "en": "I see, that must have been hard.",
-"part": "そうなんですね"
+"part": "そうなんですね",
+"mark": "I see"
 }
 ]
 },
@@ -819,19 +896,22 @@
 "ja": "すごい! 満点だ。",
 "reading": "すごい! まんてんだ。",
 "en": "Wow! Full marks!",
-"part": "すごい"
+"part": "すごい",
+"mark": "Wow"
 },
 {
 "ja": "A:富士山に登ったよ。 B:すごいね!",
 "reading": "A:ふじさんにのぼったよ。 B:すごいね!",
 "en": "A: I climbed Mt. Fuji. B: Amazing!",
-"part": "すごい"
+"part": "すごい",
+"mark": "Amazing"
 },
 {
 "ja": "あの人はすごいですね。",
 "reading": "あのひとはすごいですね。",
 "en": "That person is amazing.",
-"part": "すごい"
+"part": "すごい",
+"mark": "amazing"
 }
 ]
 },
@@ -850,19 +930,22 @@
 "ja": "やった! 合格した!",
 "reading": "やった! ごうかくした!",
 "en": "Yes! I passed!",
-"part": "やった"
+"part": "やった",
+"mark": "Yes"
 },
 {
 "ja": "A:今日は私のおごり。 B:やった!",
 "reading": "A:きょうはわたしのおごり。 B:やった!",
 "en": "A: It's my treat today. B: Yay!",
-"part": "やった"
+"part": "やった",
+"mark": "Yay"
 },
 {
 "ja": "やった、明日休みだ。",
 "reading": "やった、あしたやすみだ。",
 "en": "Yay, I have tomorrow off.",
-"part": "やった"
+"part": "やった",
+"mark": "Yay"
 }
 ]
 },
@@ -881,19 +964,22 @@
 "ja": "よかった、間に合った。",
 "reading": "よかった、まにあった。",
 "en": "Good, I made it in time.",
-"part": "よかった"
+"part": "よかった",
+"mark": "Good"
 },
 {
 "ja": "A:無事に着いたよ。 B:よかった。",
 "reading": "A:ぶじについたよ。 B:よかった。",
 "en": "A: I arrived safely. B: Thank goodness.",
-"part": "よかった"
+"part": "よかった",
+"mark": "Thank goodness"
 },
 {
 "ja": "元気そうでよかったです。",
 "reading": "げんきそうでよかったです。",
 "en": "I'm glad you look well.",
-"part": "よかった"
+"part": "よかった",
+"mark": "I'm glad"
 }
 ]
 },
@@ -912,19 +998,22 @@
 "ja": "それは残念だね。",
 "reading": "それはざんねんだね。",
 "en": "That's too bad.",
-"part": "残念"
+"part": "残念",
+"mark": "That's too bad"
 },
 {
 "ja": "A:試合に負けたよ。 B:残念だったね。",
 "reading": "A:しあいにまけたよ。 B:ざんねんだったね。",
 "en": "A: We lost the match. B: What a shame.",
-"part": "残念"
+"part": "残念",
+"mark": "What a shame"
 },
 {
 "ja": "残念ながら、行けません。",
 "reading": "ざんねんながら、いけません。",
 "en": "Unfortunately, I can't go.",
-"part": "残念"
+"part": "残念",
+"mark": "Unfortunately"
 }
 ]
 },
@@ -943,19 +1032,22 @@
 "ja": "びっくりした! 誰かと思った。",
 "reading": "びっくりした! だれかとおもった。",
 "en": "You startled me! I wondered who it was.",
-"part": "びっくりした"
+"part": "びっくりした",
+"mark": "You startled me"
 },
 {
 "ja": "A:ただいま。 B:わあ、びっくりした。",
 "reading": "A:ただいま。 B:わあ、びっくりした。",
 "en": "A: I'm home. B: Wow, you scared me.",
-"part": "びっくりした"
+"part": "びっくりした",
+"mark": "you scared me"
 },
 {
 "ja": "結果を聞いて、びっくりしました。",
 "reading": "けっかをきいて、びっくりしました。",
 "en": "I was surprised to hear the result.",
-"part": "びっくりしました"
+"part": "びっくりしました",
+"mark": "I was surprised"
 }
 ]
 },
@@ -974,19 +1066,22 @@
 "ja": "まさか、本気じゃないよね?",
 "reading": "まさか、ほんきじゃないよね?",
 "en": "Surely you're not serious?",
-"part": "まさか"
+"part": "まさか",
+"mark": "Surely"
 },
 {
 "ja": "A:彼、社長になったらしい。 B:まさか!",
 "reading": "A:かれ、しゃちょうになったらしい。 B:まさか!",
 "en": "A: I hear he became president. B: No way!",
-"part": "まさか"
+"part": "まさか",
+"mark": "No way"
 },
 {
 "ja": "まさか雨が降るとは思わなかった。",
 "reading": "まさかあめがふるとはおもわなかった。",
 "en": "I never thought it would rain.",
-"part": "まさか"
+"part": "まさか",
+"mark": "I never thought"
 }
 ]
 },
@@ -1005,19 +1100,22 @@
 "ja": "さすが先生、よく知ってますね。",
 "reading": "さすがせんせい、よくしってますね。",
 "en": "As expected of a teacher, you know a lot.",
-"part": "さすが"
+"part": "さすが",
+"mark": "As expected of"
 },
 {
 "ja": "A:また一位だった。 B:さすが!",
 "reading": "A:またいちいだった。 B:さすが!",
 "en": "A: I came first again. B: Impressive as always!",
-"part": "さすが"
+"part": "さすが",
+"mark": "Impressive as always"
 },
 {
 "ja": "さすがプロだ。",
 "reading": "さすがぷろだ。",
 "en": "That's a professional for you.",
-"part": "さすが"
+"part": "さすが",
+"mark": "That's|for you"
 }
 ]
 },
@@ -1036,19 +1134,22 @@
 "ja": "あれ? 鍵がない。",
 "reading": "あれ? かぎがない。",
 "en": "Huh? My key isn't here.",
-"part": "あれ"
+"part": "あれ",
+"mark": "Huh"
 },
 {
 "ja": "あれ、今日は休みだったっけ?",
 "reading": "あれ、きょうはやすみだったっけ?",
 "en": "Hm, was today a day off?",
-"part": "あれ"
+"part": "あれ",
+"mark": "Hm"
 },
 {
 "ja": "A:あれ? 傘が違う。 B:本当だ、間違えたね。",
 "reading": "A:あれ? かさがちがう。 B:ほんとうだ、まちがえたね。",
 "en": "A: Huh? This umbrella is different. B: You're right, you took the wrong one.",
-"part": "あれ"
+"part": "あれ",
+"mark": "Huh"
 }
 ]
 },
@@ -1067,19 +1168,22 @@
 "ja": "うーん、どうしようかな。",
 "reading": "うーん、どうしようかな。",
 "en": "Hmm, what should I do?",
-"part": "うーん"
+"part": "うーん",
+"mark": "Hmm"
 },
 {
 "ja": "A:これ、どう? B:うーん、ちょっと高いね。",
 "reading": "A:これ、どう? B:うーん、ちょっとたかいね。",
 "en": "A: How about this? B: Hmm, it's a bit expensive.",
-"part": "うーん"
+"part": "うーん",
+"mark": "Hmm"
 },
 {
 "ja": "うーん、わからない。",
 "reading": "うーん、わからない。",
 "en": "Hmm, I don't know.",
-"part": "うーん"
+"part": "うーん",
+"mark": "Hmm"
 }
 ]
 },
@@ -1098,19 +1202,22 @@
 "ja": "あ、そうか、今日は日曜日だ。",
 "reading": "あ、そうか、きょうはにちようびだ。",
 "en": "Oh right, today is Sunday.",
-"part": "あ、そうか"
+"part": "あ、そうか",
+"mark": "Oh right"
 },
 {
 "ja": "A:それ、昨日言ったよ。 B:あ、そうか。",
 "reading": "A:それ、きのういったよ。 B:あ、そうか。",
 "en": "A: I said that yesterday. B: Oh, right.",
-"part": "あ、そうか"
+"part": "あ、そうか",
+"mark": "Oh, right"
 },
 {
 "ja": "あ、そっか、だから来なかったんだ。",
 "reading": "あ、そっか、だからこなかったんだ。",
 "en": "Ah, so that's why he didn't come.",
-"part": "あ、そっか"
+"part": "あ、そっか",
+"mark": "Ah, so that's why"
 }
 ]
 },
@@ -1129,19 +1236,22 @@
 "ja": "しまった! 財布を忘れた。",
 "reading": "しまった! さいふをわすれた。",
 "en": "Oops! I forgot my wallet.",
-"part": "しまった"
+"part": "しまった",
+"mark": "Oops"
 },
 {
 "ja": "A:今日、締め切りだよ。 B:しまった!",
 "reading": "A:きょう、しめきりだよ。 B:しまった!",
 "en": "A: Today's the deadline. B: Damn!",
-"part": "しまった"
+"part": "しまった",
+"mark": "Damn"
 },
 {
 "ja": "しまった、電車を間違えた。",
 "reading": "しまった、でんしゃをまちがえた。",
 "en": "Oops, I took the wrong train.",
-"part": "しまった"
+"part": "しまった",
+"mark": "Oops"
 }
 ]
 },
@@ -1160,19 +1270,22 @@
 "ja": "いいね、行こう!",
 "reading": "いいね、いこう!",
 "en": "Sounds good, let's go!",
-"part": "いいね"
+"part": "いいね",
+"mark": "Sounds good"
 },
 {
 "ja": "A:新しい靴を買った。 B:いいね!",
 "reading": "A:あたらしいくつをかった。 B:いいね!",
 "en": "A: I bought new shoes. B: Nice!",
-"part": "いいね"
+"part": "いいね",
+"mark": "Nice"
 },
 {
 "ja": "その考え、いいですね。",
 "reading": "そのかんがえ、いいですね。",
 "en": "That's a nice idea.",
-"part": "いいですね"
+"part": "いいですね",
+"mark": "nice"
 }
 ]
 },
@@ -1191,19 +1304,22 @@
 "ja": "信じられない、本当に優勝した!",
 "reading": "しんじられない、ほんとうにゆうしょうした!",
 "en": "I can't believe it, we actually won!",
-"part": "信じられない"
+"part": "信じられない",
+"mark": "I can't believe it"
 },
 {
 "ja": "A:財布が3回も盗まれた。 B:信じられない。",
 "reading": "A:さいふがさんかいもぬすまれた。 B:しんじられない。",
 "en": "A: My wallet was stolen three times. B: Unbelievable.",
-"part": "信じられない"
+"part": "信じられない",
+"mark": "Unbelievable"
 },
 {
 "ja": "こんな結果は信じられません。",
 "reading": "こんなけっかはしんじられません。",
 "en": "I can't believe such a result.",
-"part": "信じられません"
+"part": "信じられません",
+"mark": "I can't believe"
 }
 ]
 },
@@ -1222,19 +1338,22 @@
 "ja": "どうしよう、道に迷った。",
 "reading": "どうしよう、みちにまよった。",
 "en": "What do I do, I'm lost.",
-"part": "どうしよう"
+"part": "どうしよう",
+"mark": "What do I do"
 },
 {
 "ja": "A:パスポートがない! B:どうしよう!",
 "reading": "A:ぱすぽーとがない! B:どうしよう!",
 "en": "A: I can't find my passport! B: What do we do!",
-"part": "どうしよう"
+"part": "どうしよう",
+"mark": "What do we do"
 },
 {
 "ja": "どうしよう、間に合わない。",
 "reading": "どうしよう、まにあわない。",
 "en": "Oh no, I won't make it.",
-"part": "どうしよう"
+"part": "どうしよう",
+"mark": "Oh no"
 }
 ]
 },
@@ -1253,19 +1372,22 @@
 "ja": "いらっしゃいませ。何名様ですか。",
 "reading": "いらっしゃいませ。なんめいさまですか。",
 "en": "Welcome. How many people?",
-"part": "いらっしゃいませ"
+"part": "いらっしゃいませ",
+"mark": "Welcome"
 },
 {
 "ja": "店に入ると、「いらっしゃいませ」と言われた。",
 "reading": "みせにはいると、「いらっしゃいませ」といわれた。",
 "en": "When I entered the shop, I was greeted with “irasshaimase”.",
-"part": "いらっしゃいませ"
+"part": "いらっしゃいませ",
+"mark": "irasshaimase"
 },
 {
 "ja": "A: いらっしゃいませ。\nB: （軽くうなずく）",
 "reading": "A: いらっしゃいませ。\nB: （かるくうなずく）",
 "en": "A: Welcome. B: (gives a small nod)",
-"part": "いらっしゃいませ"
+"part": "いらっしゃいませ",
+"mark": "Welcome"
 }
 ]
 },
@@ -1284,13 +1406,15 @@
 "ja": "これをください。",
 "reading": "これをください。",
 "en": "I'll take this, please.",
-"part": "これをください"
+"part": "これをください",
+"mark": "I'll take this, please"
 },
 {
 "ja": "すみません、これを二つください。",
 "reading": "すみません、これをふたつください。",
 "en": "Excuse me, two of these, please.",
-"part": "これを二つください"
+"part": "これを二つください",
+"mark": "two of these, please"
 },
 {
 "ja": "A: どれにしますか。\nB: この赤いのをください。",
@@ -1314,19 +1438,22 @@
 "ja": "これはいくらですか。",
 "reading": "これはいくらですか。",
 "en": "How much is this?",
-"part": "いくらですか"
+"part": "いくらですか",
+"mark": "How much is"
 },
 {
 "ja": "全部でいくらですか。",
 "reading": "ぜんぶでいくらですか。",
 "en": "How much is it altogether?",
-"part": "いくらですか"
+"part": "いくらですか",
+"mark": "How much is it"
 },
 {
 "ja": "A: このシャツ、いくらですか。\nB: 三千円です。",
 "reading": "A: このシャツ、いくらですか。\nB: さんぜんえんです。",
 "en": "A: How much is this shirt? B: 3,000 yen.",
-"part": "いくらですか"
+"part": "いくらですか",
+"mark": "How much is"
 }
 ]
 },
@@ -1345,19 +1472,22 @@
 "ja": "見ているだけです。",
 "reading": "みているだけです。",
 "en": "I'm just looking.",
-"part": "見ているだけです"
+"part": "見ているだけです",
+"mark": "I'm just looking"
 },
 {
 "ja": "A: 何かお探しですか。\nB: いえ、見ているだけです。",
 "reading": "A: なにかおさがしですか。\nB: いえ、みているだけです。",
 "en": "A: Looking for something? B: No, just looking.",
-"part": "見ているだけです"
+"part": "見ているだけです",
+"mark": "just looking"
 },
 {
 "ja": "ありがとうございます、見ているだけなので。",
 "reading": "ありがとうございます、みているだけなので。",
 "en": "Thank you, I'm only browsing.",
-"part": "見ているだけ"
+"part": "見ているだけ",
+"mark": "I'm only browsing"
 }
 ]
 },
@@ -1376,7 +1506,8 @@
 "ja": "これ、試着してもいいですか。",
 "reading": "これ、しちゃくしてもいいですか。",
 "en": "May I try this on?",
-"part": "試着してもいいですか"
+"part": "試着してもいいですか",
+"mark": "May I try this on"
 },
 {
 "ja": "試着室はどこですか。",
@@ -1405,13 +1536,15 @@
 "ja": "うーん、ちょっと高いですね。",
 "reading": "うーん、ちょっとたかいですね。",
 "en": "Hmm, it's a bit pricey.",
-"part": "ちょっと高いですね"
+"part": "ちょっと高いですね",
+"mark": "it's a bit pricey"
 },
 {
 "ja": "A: 一万円です。\nB: ちょっと高いですね。",
 "reading": "A: いちまんえんです。\nB: ちょっとたかいですね。",
 "en": "A: It's 10,000 yen. B: A bit expensive.",
-"part": "ちょっと高いですね"
+"part": "ちょっと高いですね",
+"mark": "A bit expensive"
 },
 {
 "ja": "もう少し安いのはありますか。",
@@ -1435,7 +1568,8 @@
 "ja": "他の色はありますか。",
 "reading": "ほかのいろはありますか。",
 "en": "Do you have other colors?",
-"part": "他の色はありますか"
+"part": "他の色はありますか",
+"mark": "Do you have other colors"
 },
 {
 "ja": "もう少し大きいサイズはありますか。",
@@ -1464,7 +1598,8 @@
 "ja": "カードで払えますか。",
 "reading": "カードではらえますか。",
 "en": "Can I pay by card?",
-"part": "カードで払えますか"
+"part": "カードで払えますか",
+"mark": "Can I pay by card"
 },
 {
 "ja": "クレジットカードは使えますか。",
@@ -1493,7 +1628,8 @@
 "ja": "袋はいりません。",
 "reading": "ふくろはいりません。",
 "en": "I don't need a bag.",
-"part": "袋はいりません"
+"part": "袋はいりません",
+"mark": "I don't need a bag"
 },
 {
 "ja": "A: 袋はご利用ですか。\nB: いえ、大丈夫です。",
@@ -1504,7 +1640,8 @@
 "ja": "エコバッグを持っているので、袋はいりません。",
 "reading": "エコバッグをもっているので、ふくろはいりません。",
 "en": "I have my own bag, so no bag.",
-"part": "袋はいりません"
+"part": "袋はいりません",
+"mark": "no bag"
 }
 ]
 },
@@ -1523,13 +1660,15 @@
 "ja": "すみません、お会計お願いします。",
 "reading": "すみません、おかいけいおねがいします。",
 "en": "Excuse me, the bill please.",
-"part": "お会計お願いします"
+"part": "お会計お願いします",
+"mark": "the bill please"
 },
 {
 "ja": "レジでお会計をお願いします。",
 "reading": "レジでおかいけいをおねがいします。",
 "en": "Please pay at the register.",
-"part": "お会計をお願いします"
+"part": "お会計をお願いします",
+"mark": "pay"
 },
 {
 "ja": "A: お会計は一緒ですか。\nB: はい、一緒でお願いします。",
@@ -1553,7 +1692,8 @@
 "ja": "レシートをお願いします。",
 "reading": "レシートをおねがいします。",
 "en": "Receipt, please.",
-"part": "レシートをお願いします"
+"part": "レシートをお願いします",
+"mark": "Receipt, please"
 },
 {
 "ja": "A: レシートはご利用ですか。\nB: はい、お願いします。",
@@ -1582,7 +1722,8 @@
 "ja": "会計は別々にお願いします。",
 "reading": "かいけいはべつべつにおねがいします。",
 "en": "Separate bills, please.",
-"part": "別々にお願いします"
+"part": "別々にお願いします",
+"mark": "Separate bills, please"
 },
 {
 "ja": "プレゼントなので、別々に包んでください。",
@@ -1593,7 +1734,8 @@
 "ja": "A: ご一緒ですか。\nB: いえ、別々でお願いします。",
 "reading": "A: ごいっしょですか。\nB: いえ、べつべつでおねがいします。",
 "en": "A: Together? B: No, separately.",
-"part": "別々でお願いします"
+"part": "別々でお願いします",
+"mark": "separately"
 }
 ]
 },
@@ -1612,19 +1754,22 @@
 "ja": "これの在庫はありますか。",
 "reading": "これのざいこはありますか。",
 "en": "Do you have this in stock?",
-"part": "在庫はありますか"
+"part": "在庫はありますか",
+"mark": "Do you have this in stock"
 },
 {
 "ja": "A: Mサイズの在庫はありますか。\nB: 確認いたします。",
 "reading": "A: Mサイズのざいこはありますか。\nB: かくにんいたします。",
 "en": "A: Is size M in stock? B: I'll check.",
-"part": "在庫はありますか"
+"part": "在庫はありますか",
+"mark": "Is|in stock"
 },
 {
 "ja": "在庫がなければ、取り寄せできますか。",
 "reading": "ざいこがなければ、とりよせできますか。",
 "en": "If it's out of stock, can you order it in?",
-"part": "在庫がなければ"
+"part": "在庫がなければ",
+"mark": "If it's out of stock"
 }
 ]
 },
@@ -1643,7 +1788,8 @@
 "ja": "領収書をください。",
 "reading": "りょうしゅうしょをください。",
 "en": "A receipt, please.",
-"part": "領収書をください"
+"part": "領収書をください",
+"mark": "A receipt, please"
 },
 {
 "ja": "A: 宛名はどうしますか。\nB: 会社名でお願いします。",
@@ -1672,13 +1818,15 @@
 "ja": "ポイントカードはお持ちですか。",
 "reading": "ポイントカードはおもちですか。",
 "en": "Do you have a points card?",
-"part": "ポイントカードはお持ちですか"
+"part": "ポイントカードはお持ちですか",
+"mark": "Do you have a points card"
 },
 {
 "ja": "A: ポイントカードはお持ちですか。\nB: いいえ、持っていません。",
 "reading": "A: ポイントカードはおもちですか。\nB: いいえ、もっていません。",
 "en": "A: Do you have a points card? B: No, I don't.",
-"part": "ポイントカードはお持ちですか"
+"part": "ポイントカードはお持ちですか",
+"mark": "Do you have a points card"
 },
 {
 "ja": "アプリのポイントを使います。",
@@ -1702,7 +1850,8 @@
 "ja": "これを返品できますか。",
 "reading": "これをへんぴんできますか。",
 "en": "Can I return this?",
-"part": "返品できますか"
+"part": "返品できますか",
+"mark": "Can I return this"
 },
 {
 "ja": "サイズが合わないので、交換してもらえますか。",
@@ -1731,7 +1880,8 @@
 "ja": "免税でお願いします。",
 "reading": "めんぜいでおねがいします。",
 "en": "Tax-free, please.",
-"part": "免税でお願いします"
+"part": "免税でお願いします",
+"mark": "Tax-free, please"
 },
 {
 "ja": "パスポートを見せてください。",
@@ -1760,13 +1910,15 @@
 "ja": "もう少し安くなりませんか。",
 "reading": "もうすこしやすくなりませんか。",
 "en": "Can you lower the price a bit?",
-"part": "もう少し安くなりませんか"
+"part": "もう少し安くなりませんか",
+"mark": "Can you lower the price a bit"
 },
 {
 "ja": "まとめて買うので、安くなりませんか。",
 "reading": "まとめてかうので、やすくなりませんか。",
 "en": "I'm buying several, so could you discount it?",
-"part": "安くなりませんか"
+"part": "安くなりませんか",
+"mark": "could you discount it"
 },
 {
 "ja": "A: 二千円でどうですか。\nB: うーん、千八百円なら。",
@@ -1790,19 +1942,22 @@
 "ja": "セールで衝動買いしてしまった。",
 "reading": "セールでしょうどうがいしてしまった。",
 "en": "I bought on impulse at the sale.",
-"part": "衝動買い"
+"part": "衝動買い",
+"mark": "bought on impulse"
 },
 {
 "ja": "衝動買いを防ぐために、リストを作る。",
 "reading": "しょうどうがいをふせぐために、リストをつくる。",
 "en": "I make a list to prevent impulse buys.",
-"part": "衝動買い"
+"part": "衝動買い",
+"mark": "impulse buys"
 },
 {
 "ja": "A: またそのバッグ買ったの？\nB: うん、衝動買い。",
 "reading": "A: またそのバッグかったの？\nB: うん、しょうどうがい。",
 "en": "A: You bought that bag again? B: Yeah, impulse buy.",
-"part": "衝動買い"
+"part": "衝動買い",
+"mark": "impulse buy"
 }
 ]
 },
@@ -1821,19 +1976,22 @@
 "ja": "古着屋で掘り出し物を見つけた。",
 "reading": "ふるぎやでほりだしものをみつけた。",
 "en": "I found a real bargain at a vintage shop.",
-"part": "掘り出し物"
+"part": "掘り出し物",
+"mark": "real bargain"
 },
 {
 "ja": "フリマには掘り出し物が多い。",
 "reading": "フリマにはほりだしものがおおい。",
 "en": "Flea markets have lots of finds.",
-"part": "掘り出し物"
+"part": "掘り出し物",
+"mark": "finds"
 },
 {
 "ja": "A: この時計、五百円だったよ。\nB: それは掘り出し物だね。",
 "reading": "A: このとけい、ごひゃくえんだったよ。\nB: それはほりだしものだね。",
 "en": "A: This watch was 500 yen. B: Wow, what a find.",
-"part": "掘り出し物"
+"part": "掘り出し物",
+"mark": "find"
 }
 ]
 },
@@ -1852,13 +2010,15 @@
 "ja": "何名様ですか。",
 "reading": "なんめいさまですか。",
 "en": "How many people?",
-"part": "何名様ですか"
+"part": "何名様ですか",
+"mark": "How many people"
 },
 {
 "ja": "A: 何名様ですか。\nB: 二人です。",
 "reading": "A: なんめいさまですか。\nB: ふたりです。",
 "en": "A: How many? B: Two.",
-"part": "何名様ですか"
+"part": "何名様ですか",
+"mark": "How many"
 },
 {
 "ja": "四人で、後から二人来ます。",
@@ -1882,7 +2042,8 @@
 "ja": "すみません、メニューをください。",
 "reading": "すみません、メニューをください。",
 "en": "Excuse me, a menu please.",
-"part": "メニューをください"
+"part": "メニューをください",
+"mark": "a menu please"
 },
 {
 "ja": "英語のメニューはありますか。",
@@ -1911,7 +2072,8 @@
 "ja": "おすすめは何ですか。",
 "reading": "おすすめはなんですか。",
 "en": "What do you recommend?",
-"part": "おすすめは何ですか"
+"part": "おすすめは何ですか",
+"mark": "What do you recommend"
 },
 {
 "ja": "A: この店の名物は何ですか。\nB: ラーメンです。",
@@ -1940,7 +2102,8 @@
 "ja": "すみません、注文お願いします。",
 "reading": "すみません、ちゅうもんおねがいします。",
 "en": "Excuse me, I'd like to order.",
-"part": "注文お願いします"
+"part": "注文お願いします",
+"mark": "I'd like to order"
 },
 {
 "ja": "カレーを一つお願いします。",
@@ -1969,19 +2132,22 @@
 "ja": "手を合わせて、「いただきます」。",
 "reading": "てをあわせて、「いただきます」。",
 "en": "Hands together: “itadakimasu”.",
-"part": "いただきます"
+"part": "いただきます",
+"mark": "itadakimasu"
 },
 {
 "ja": "A: どうぞ、召し上がれ。\nB: いただきます。",
 "reading": "A: どうぞ、めしあがれ。\nB: いただきます。",
 "en": "A: Please eat. B: Thank you for the food.",
-"part": "いただきます"
+"part": "いただきます",
+"mark": "Thank you for the food"
 },
 {
 "ja": "みんなで「いただきます」と言った。",
 "reading": "みんなで「いただきます」といった。",
 "en": "We all said “itadakimasu”.",
-"part": "いただきます"
+"part": "いただきます",
+"mark": "itadakimasu"
 }
 ]
 },
@@ -2000,19 +2166,22 @@
 "ja": "おいしかったです。ごちそうさまでした。",
 "reading": "おいしかったです。ごちそうさまでした。",
 "en": "It was delicious. Thank you for the meal.",
-"part": "ごちそうさまでした"
+"part": "ごちそうさまでした",
+"mark": "Thank you for the meal"
 },
 {
 "ja": "A: ありがとうございました。\nB: ごちそうさまでした。",
 "reading": "A: ありがとうございました。\nB: ごちそうさまでした。",
 "en": "A: Thank you. B: Thanks for the meal.",
-"part": "ごちそうさまでした"
+"part": "ごちそうさまでした",
+"mark": "Thanks for the meal"
 },
 {
 "ja": "おごってもらって、ごちそうさまでした。",
 "reading": "おごってもらって、ごちそうさまでした。",
 "en": "Thank you for treating me.",
-"part": "ごちそうさまでした"
+"part": "ごちそうさまでした",
+"mark": "Thank you for treating me"
 }
 ]
 },
@@ -2031,7 +2200,8 @@
 "ja": "お水をください。",
 "reading": "おみずをください。",
 "en": "Water, please.",
-"part": "お水をください"
+"part": "お水をください",
+"mark": "Water, please"
 },
 {
 "ja": "お冷やをもう一杯お願いします。",
@@ -2042,7 +2212,8 @@
 "ja": "A: お飲み物は？\nB: とりあえずお水を。",
 "reading": "A: おのみものは？\nB: とりあえずおみずを。",
 "en": "A: Drinks? B: Water for now.",
-"part": "お水を"
+"part": "お水を",
+"mark": "Water"
 }
 ]
 },
@@ -2061,13 +2232,15 @@
 "ja": "とりあえず、生で。",
 "reading": "とりあえず、なまで。",
 "en": "Draft beer for now.",
-"part": "とりあえず、生で"
+"part": "とりあえず、生で",
+"mark": "Draft beer for now"
 },
 {
 "ja": "A: お飲み物は？\nB: とりあえず生三つ。",
 "reading": "A: おのみものは？\nB: とりあえずなまみっつ。",
 "en": "A: Drinks? B: Three drafts for now.",
-"part": "とりあえず生"
+"part": "とりあえず生",
+"mark": "drafts for now"
 },
 {
 "ja": "飲めない人はウーロン茶でもいい。",
@@ -2091,13 +2264,15 @@
 "ja": "お持ち帰りでお願いします。",
 "reading": "おもちかえりでおねがいします。",
 "en": "To go, please.",
-"part": "お持ち帰りで"
+"part": "お持ち帰りで",
+"mark": "To go, please"
 },
 {
 "ja": "A: 店内ですか、お持ち帰りですか。\nB: 持ち帰りで。",
 "reading": "A: てんないですか、おもちかえりですか。\nB: もちかえりで。",
 "en": "A: Eat in or take out? B: Take out.",
-"part": "お持ち帰りで"
+"part": "お持ち帰りで",
+"mark": "Take out"
 },
 {
 "ja": "残りは持ち帰れますか。",
@@ -2121,13 +2296,15 @@
 "ja": "店内で食べます。",
 "reading": "てんないでたべます。",
 "en": "I'll eat here.",
-"part": "店内で食べます"
+"part": "店内で食べます",
+"mark": "I'll eat here"
 },
 {
 "ja": "A: こちらでお召し上がりですか。\nB: はい、店内で。",
 "reading": "A: こちらでおめしあがりですか。\nB: はい、てんないで。",
 "en": "A: Eating here? B: Yes, here.",
-"part": "店内で"
+"part": "店内で",
+"mark": "here#2"
 },
 {
 "ja": "店内は禁煙です。",
@@ -2151,7 +2328,8 @@
 "ja": "卵アレルギーがあります。",
 "reading": "たまごアレルギーがあります。",
 "en": "I have an egg allergy.",
-"part": "アレルギーがあります"
+"part": "アレルギーがあります",
+"mark": "I have an|allergy"
 },
 {
 "ja": "これにはナッツが入っていますか。",
@@ -2162,7 +2340,8 @@
 "ja": "A: 苦手なものはありますか。\nB: えびのアレルギーです。",
 "reading": "A: にがてなものはありますか。\nB: えびのアレルギーです。",
 "en": "A: Anything you can't eat? B: Shrimp allergy.",
-"part": "アレルギーです"
+"part": "アレルギーです",
+"mark": "allergy"
 }
 ]
 },
@@ -2181,7 +2360,8 @@
 "ja": "辛さ控えめでお願いします。",
 "reading": "からさひかえめでおねがいします。",
 "en": "Less spicy, please.",
-"part": "辛さ控えめでお願いします"
+"part": "辛さ控えめでお願いします",
+"mark": "Less spicy, please"
 },
 {
 "ja": "A: 辛さはどうしますか。\nB: 普通でお願いします。",
@@ -2210,7 +2390,8 @@
 "ja": "ご飯のおかわりをください。",
 "reading": "ごはんのおかわりをください。",
 "en": "A refill of rice, please.",
-"part": "おかわりをください"
+"part": "おかわりをください",
+"mark": "A refill of|please"
 },
 {
 "ja": "コーヒーおかわりできますか。",
@@ -2239,13 +2420,15 @@
 "ja": "禁煙席をお願いします。",
 "reading": "きんえんせきをおねがいします。",
 "en": "Non-smoking seat, please.",
-"part": "禁煙席をお願いします"
+"part": "禁煙席をお願いします",
+"mark": "Non-smoking seat, please"
 },
 {
 "ja": "A: 喫煙ですか、禁煙ですか。\nB: 禁煙でお願いします。",
 "reading": "A: きつえんですか、きんえんですか。\nB: きんえんでおねがいします。",
 "en": "A: Smoking or non-smoking? B: Non-smoking.",
-"part": "禁煙でお願いします"
+"part": "禁煙でお願いします",
+"mark": "Non-smoking"
 },
 {
 "ja": "カウンター席でもいいです。",
@@ -2269,7 +2452,8 @@
 "ja": "予約していた田中です。",
 "reading": "よやくしていたたなかです。",
 "en": "I have a reservation under Tanaka.",
-"part": "予約していた田中です"
+"part": "予約していた田中です",
+"mark": "I have a reservation under Tanaka"
 },
 {
 "ja": "七時に四名で予約したいのですが。",
@@ -2298,13 +2482,15 @@
 "ja": "今日は割り勘にしよう。",
 "reading": "きょうはわりかんにしよう。",
 "en": "Let's split the bill today.",
-"part": "割り勘にしよう"
+"part": "割り勘にしよう",
+"mark": "Let's split the bill"
 },
 {
 "ja": "A: 一人二千円ずつね。\nB: 了解、割り勘で。",
 "reading": "A: ひとりにせんえんずつね。\nB: りょうかい、わりかんで。",
 "en": "A: 2,000 yen each. B: OK, split.",
-"part": "割り勘で"
+"part": "割り勘で",
+"mark": "split"
 },
 {
 "ja": "飲み会は割り勘が普通だ。",
@@ -2328,19 +2514,22 @@
 "ja": "今日は私がおごるよ。",
 "reading": "きょうはわたしがおごるよ。",
 "en": "It's on me today.",
-"part": "おごるよ"
+"part": "おごるよ",
+"mark": "It's on me"
 },
 {
 "ja": "A: 払うよ。\nB: いいよ、ここは俺がおごる。",
 "reading": "A: はらうよ。\nB: いいよ、ここはおれがおごる。",
 "en": "A: I'll pay. B: No, this one's on me.",
-"part": "おごる"
+"part": "おごる",
+"mark": "this one's on me"
 },
 {
 "ja": "先輩におごってもらった。",
 "reading": "せんぱいにおごってもらった。",
 "en": "My senior treated me.",
-"part": "おごってもらった"
+"part": "おごってもらった",
+"mark": "treated me"
 }
 ]
 },
@@ -2359,13 +2548,15 @@
 "ja": "取り皿をください。",
 "reading": "とりざらをください。",
 "en": "Small plates, please.",
-"part": "取り皿をください"
+"part": "取り皿をください",
+"mark": "Small plates, please"
 },
 {
 "ja": "すみません、取り皿を人数分お願いします。",
 "reading": "すみません、とりざらをにんずうぶんおねがいします。",
 "en": "Plates for everyone, please.",
-"part": "取り皿を人数分お願いします"
+"part": "取り皿を人数分お願いします",
+"mark": "Plates for everyone, please"
 },
 {
 "ja": "A: 取り皿、要りますか。\nB: はい、四枚ください。",
@@ -2389,7 +2580,8 @@
 "ja": "ラストオーダーは何時ですか。",
 "reading": "ラストオーダーはなんじですか。",
 "en": "What time is last order?",
-"part": "ラストオーダーは何時ですか"
+"part": "ラストオーダーは何時ですか",
+"mark": "What time is last order"
 },
 {
 "ja": "A: ラストオーダーです。\nB: じゃあ、デザートをお願いします。",
@@ -2418,19 +2610,22 @@
 "ja": "お口に合うか分かりませんが、どうぞ。",
 "reading": "おくちにあうかわかりませんが、どうぞ。",
 "en": "I don't know if it suits your taste, but please.",
-"part": "お口に合う"
+"part": "お口に合う",
+"mark": "suits your taste"
 },
 {
 "ja": "A: お口に合いましたか。\nB: はい、とても美味しかったです。",
 "reading": "A: おくちにあいましたか。\nB: はい、とてもおいしかったです。",
 "en": "A: Was it to your taste? B: Yes, very delicious.",
-"part": "お口に合いましたか"
+"part": "お口に合いましたか",
+"mark": "Was it to your taste"
 },
 {
 "ja": "彼の口に合わなかったようだ。",
 "reading": "かれのくちにあわなかったようだ。",
 "en": "It seems it wasn't to his taste.",
-"part": "口に合わなかった"
+"part": "口に合わなかった",
+"mark": "wasn't to his taste"
 }
 ]
 },
@@ -2449,19 +2644,22 @@
 "ja": "おはようございます。今日もいい天気ですね。",
 "reading": "おはようございます。きょうもいいてんきですね。",
 "en": "Good morning. Nice weather today again.",
-"part": "おはようございます"
+"part": "おはようございます",
+"mark": "Good morning"
 },
 {
 "ja": "先生、おはようございます。",
 "reading": "せんせい、おはようございます。",
 "en": "Good morning, teacher.",
-"part": "おはようございます"
+"part": "おはようございます",
+"mark": "Good morning"
 },
 {
 "ja": "A: おはよう!\nB: おはよう。早いね。",
 "reading": "A: おはよう!\nB: おはよう。はやいね。",
 "en": "A: Morning! B: Morning. You're early.",
-"part": "おはよう"
+"part": "おはよう",
+"mark": "Morning|Morning#2"
 }
 ]
 },
@@ -2480,19 +2678,22 @@
 "ja": "こんにちは。はじめまして。",
 "reading": "こんにちは。はじめまして。",
 "en": "Hello. Nice to meet you.",
-"part": "こんにちは"
+"part": "こんにちは",
+"mark": "Hello"
 },
 {
 "ja": "A: こんにちは。\nB: こんにちは。暑いですね。",
 "reading": "A: こんにちは。\nB: こんにちは。あついですね。",
 "en": "A: Hello. B: Hello. It's hot, isn't it?",
-"part": "こんにちは"
+"part": "こんにちは",
+"mark": "Hello|Hello#2"
 },
 {
 "ja": "お隣の方にこんにちはと言いました。",
 "reading": "おとなりのかたにこんにちはといいました。",
 "en": "I said hello to my neighbour.",
-"part": "こんにちは"
+"part": "こんにちは",
+"mark": "hello"
 }
 ]
 },
@@ -2511,19 +2712,22 @@
 "ja": "こんばんは。お邪魔します。",
 "reading": "こんばんは。おじゃまします。",
 "en": "Good evening. Excuse me for coming in.",
-"part": "こんばんは"
+"part": "こんばんは",
+"mark": "Good evening"
 },
 {
 "ja": "A: こんばんは。\nB: こんばんは。今帰りですか。",
 "reading": "A: こんばんは。\nB: こんばんは。いまかえりですか。",
 "en": "A: Good evening. B: Good evening. Heading home now?",
-"part": "こんばんは"
+"part": "こんばんは",
+"mark": "Good evening|Good evening#2"
 },
 {
 "ja": "夜に会ったら、こんばんはと言います。",
 "reading": "よるにあったら、こんばんはといいます。",
 "en": "When you meet someone at night, you say こんばんは.",
-"part": "こんばんは"
+"part": "こんばんは",
+"mark": "こんばんは"
 }
 ]
 },
@@ -2542,19 +2746,22 @@
 "ja": "おやすみなさい。また明日。",
 "reading": "おやすみなさい。またあした。",
 "en": "Good night. See you tomorrow.",
-"part": "おやすみなさい"
+"part": "おやすみなさい",
+"mark": "Good night"
 },
 {
 "ja": "A: もう寝るね。おやすみ。\nB: おやすみ。",
 "reading": "A: もうねるね。おやすみ。\nB: おやすみ。",
 "en": "A: I'm going to bed. Night. B: Night.",
-"part": "おやすみ"
+"part": "おやすみ",
+"mark": "Night|Night#2"
 },
 {
 "ja": "お母さん、おやすみなさい。",
 "reading": "おかあさん、おやすみなさい。",
 "en": "Good night, Mom.",
-"part": "おやすみなさい"
+"part": "おやすみなさい",
+"mark": "Good night"
 }
 ]
 },
@@ -2573,19 +2780,22 @@
 "ja": "はじめまして。田中です。",
 "reading": "はじめまして。たなかです。",
 "en": "Nice to meet you. I'm Tanaka.",
-"part": "はじめまして"
+"part": "はじめまして",
+"mark": "Nice to meet you"
 },
 {
 "ja": "A: はじめまして、スミスです。\nB: はじめまして、佐藤です。",
 "reading": "A: はじめまして、スミスです。\nB: はじめまして、さとうです。",
 "en": "A: Nice to meet you, I'm Smith. B: Nice to meet you, I'm Sato.",
-"part": "はじめまして"
+"part": "はじめまして",
+"mark": "Nice to meet you|Nice to meet you#2"
 },
 {
 "ja": "はじめまして。よろしくお願いします。",
 "reading": "はじめまして。よろしくおねがいします。",
 "en": "Nice to meet you. I look forward to working with you.",
-"part": "はじめまして"
+"part": "はじめまして",
+"mark": "Nice to meet you"
 }
 ]
 },
@@ -2604,19 +2814,22 @@
 "ja": "今日からお世話になります。よろしくお願いします。",
 "reading": "きょうからおせわになります。よろしくおねがいします。",
 "en": "I'll be in your care from today. Nice to work with you.",
-"part": "よろしくお願いします"
+"part": "よろしくお願いします",
+"mark": "Nice to work with you"
 },
 {
 "ja": "A: 資料をお願いします。\nB: はい。よろしくお願いします。",
 "reading": "A: しりょうをおねがいします。\nB: はい。よろしくおねがいします。",
 "en": "A: Please prepare the documents. B: Yes. Thank you in advance.",
-"part": "よろしくお願いします"
+"part": "よろしくお願いします",
+"mark": "Thank you in advance"
 },
 {
 "ja": "こちらこそ、よろしくお願いします。",
 "reading": "こちらこそ、よろしくおねがいします。",
 "en": "The pleasure is mine; likewise.",
-"part": "よろしくお願いします"
+"part": "よろしくお願いします",
+"mark": "likewise"
 }
 ]
 },
@@ -2635,19 +2848,22 @@
 "ja": "じゃあね、また明日。",
 "reading": "じゃあね、またあした。",
 "en": "See you, tomorrow.",
-"part": "じゃあね"
+"part": "じゃあね",
+"mark": "See you"
 },
 {
 "ja": "A: もう帰るよ。じゃあね。\nB: うん、じゃあね。",
 "reading": "A: もうかえるよ。じゃあね。\nB: うん、じゃあね。",
 "en": "A: I'm heading home. Bye. B: Yeah, bye.",
-"part": "じゃあね"
+"part": "じゃあね",
+"mark": "Bye|bye"
 },
 {
 "ja": "じゃあね、気をつけて。",
 "reading": "じゃあね、きをつけて。",
 "en": "Bye, take care.",
-"part": "じゃあね"
+"part": "じゃあね",
+"mark": "Bye"
 }
 ]
 },
@@ -2666,19 +2882,22 @@
 "ja": "田中さん、お久しぶりです。",
 "reading": "たなかさん、おひさしぶりです。",
 "en": "Mr. Tanaka, long time no see.",
-"part": "お久しぶりです"
+"part": "お久しぶりです",
+"mark": "long time no see"
 },
 {
 "ja": "A: お久しぶりです。\nB: お久しぶりです。お元気でしたか。",
 "reading": "A: おひさしぶりです。\nB: おひさしぶりです。おげんきでしたか。",
 "en": "A: Long time no see. B: Long time no see. Have you been well?",
-"part": "お久しぶりです"
+"part": "お久しぶりです",
+"mark": "Long time no see|Long time no see#2"
 },
 {
 "ja": "三年ぶりですね。お久しぶりです。",
 "reading": "さんねんぶりですね。おひさしぶりです。",
 "en": "It's been three years. Long time no see.",
-"part": "お久しぶりです"
+"part": "お久しぶりです",
+"mark": "Long time no see"
 }
 ]
 },
@@ -2697,19 +2916,22 @@
 "ja": "行ってきます!",
 "reading": "いってきます!",
 "en": "I'm off!",
-"part": "行ってきます"
+"part": "行ってきます",
+"mark": "I'm off"
 },
 {
 "ja": "A: 行ってきます。\nB: いってらっしゃい。",
 "reading": "A: いってきます。\nB: いってらっしゃい。",
 "en": "A: I'm going. B: See you later.",
-"part": "行ってきます"
+"part": "行ってきます",
+"mark": "I'm going"
 },
 {
 "ja": "ちょっと買い物に行ってきます。",
 "reading": "ちょっとかいものにいってきます。",
 "en": "I'm going out shopping for a bit.",
-"part": "行ってきます"
+"part": "行ってきます",
+"mark": "I'm going out"
 }
 ]
 },
@@ -2728,19 +2950,22 @@
 "ja": "いってらっしゃい。気をつけてね。",
 "reading": "いってらっしゃい。きをつけてね。",
 "en": "Have a good day. Be careful.",
-"part": "いってらっしゃい"
+"part": "いってらっしゃい",
+"mark": "Have a good day"
 },
 {
 "ja": "A: 行ってきます。\nB: いってらっしゃい!",
 "reading": "A: いってきます。\nB: いってらっしゃい!",
 "en": "A: I'm off. B: See you later!",
-"part": "いってらっしゃい"
+"part": "いってらっしゃい",
+"mark": "See you later"
 },
 {
 "ja": "お父さん、いってらっしゃい。",
 "reading": "おとうさん、いってらっしゃい。",
 "en": "Bye, Dad. Have a good day.",
-"part": "いってらっしゃい"
+"part": "いってらっしゃい",
+"mark": "Have a good day"
 }
 ]
 },
@@ -2759,19 +2984,22 @@
 "ja": "ただいま!",
 "reading": "ただいま!",
 "en": "I'm home!",
-"part": "ただいま"
+"part": "ただいま",
+"mark": "I'm home"
 },
 {
 "ja": "A: ただいま。\nB: おかえり。",
 "reading": "A: ただいま。\nB: おかえり。",
 "en": "A: I'm back. B: Welcome back.",
-"part": "ただいま"
+"part": "ただいま",
+"mark": "I'm back"
 },
 {
 "ja": "ただいま戻りました。",
 "reading": "ただいまもどりました。",
 "en": "I'm back (at the office).",
-"part": "ただいま"
+"part": "ただいま",
+"mark": "I'm back"
 }
 ]
 },
@@ -2790,19 +3018,22 @@
 "ja": "おかえりなさい。お疲れ様。",
 "reading": "おかえりなさい。おつかれさま。",
 "en": "Welcome home. You must be tired.",
-"part": "おかえりなさい"
+"part": "おかえりなさい",
+"mark": "Welcome home"
 },
 {
 "ja": "A: ただいま。\nB: おかえりなさい。ご飯できてるよ。",
 "reading": "A: ただいま。\nB: おかえりなさい。ごはんできてるよ。",
 "en": "A: I'm home. B: Welcome back. Dinner's ready.",
-"part": "おかえりなさい"
+"part": "おかえりなさい",
+"mark": "Welcome back"
 },
 {
 "ja": "おかえり、早かったね。",
 "reading": "おかえり、はやかったね。",
 "en": "Welcome back, you're early.",
-"part": "おかえり"
+"part": "おかえり",
+"mark": "Welcome back"
 }
 ]
 },
@@ -2821,19 +3052,22 @@
 "ja": "お疲れ様です。田中です。",
 "reading": "おつかれさまです。たなかです。",
 "en": "Hello, this is Tanaka (on the phone).",
-"part": "お疲れ様です"
+"part": "お疲れ様です",
+"mark": "Hello"
 },
 {
 "ja": "A: お疲れ様でした。\nB: お疲れ様でした。",
 "reading": "A: おつかれさまでした。\nB: おつかれさまでした。",
 "en": "A: Good work today. B: Good work today.",
-"part": "お疲れ様でした"
+"part": "お疲れ様でした",
+"mark": "Good work today|Good work today#2"
 },
 {
 "ja": "今日もお疲れ様です。",
 "reading": "きょうもおつかれさまです。",
 "en": "Thanks for your work again today.",
-"part": "お疲れ様です"
+"part": "お疲れ様です",
+"mark": "Thanks for your work"
 }
 ]
 },
@@ -2852,19 +3086,22 @@
 "ja": "お先に失礼します。",
 "reading": "おさきにしつれいします。",
 "en": "I'll leave now, excuse me.",
-"part": "お先に失礼します"
+"part": "お先に失礼します",
+"mark": "I'll leave now, excuse me"
 },
 {
 "ja": "A: お先に失礼します。\nB: お疲れ様でした。",
 "reading": "A: おさきにしつれいします。\nB: おつかれさまでした。",
 "en": "A: I'll be going ahead. B: Good work today.",
-"part": "お先に失礼します"
+"part": "お先に失礼します",
+"mark": "I'll be going ahead"
 },
 {
 "ja": "すみません、今日は先に失礼します。",
 "reading": "すみません、きょうはさきにしつれいします。",
 "en": "Sorry, I'll leave first today.",
-"part": "先に失礼します"
+"part": "先に失礼します",
+"mark": "I'll leave first"
 }
 ]
 },
@@ -2883,19 +3120,22 @@
 "ja": "お邪魔します。",
 "reading": "おじゃまします。",
 "en": "Sorry for the intrusion.",
-"part": "お邪魔します"
+"part": "お邪魔します",
+"mark": "Sorry for the intrusion"
 },
 {
 "ja": "A: どうぞ、上がってください。\nB: お邪魔します。",
 "reading": "A: どうぞ、あがってください。\nB: おじゃまします。",
 "en": "A: Please come in. B: Excuse me.",
-"part": "お邪魔します"
+"part": "お邪魔します",
+"mark": "Excuse me"
 },
 {
 "ja": "今日はお邪魔しました。",
 "reading": "きょうはおじゃましました。",
 "en": "Thank you for having me today.",
-"part": "お邪魔しました"
+"part": "お邪魔しました",
+"mark": "Thank you for having me"
 }
 ]
 },
@@ -2914,19 +3154,22 @@
 "ja": "お世話になっております。山田商事の佐藤です。",
 "reading": "おせわになっております。やまだしょうじのさとうです。",
 "en": "Thank you for your continued support. This is Sato of Yamada Shoji.",
-"part": "お世話になっております"
+"part": "お世話になっております",
+"mark": "Thank you for your continued support"
 },
 {
 "ja": "A: お世話になっております。\nB: こちらこそお世話になっております。",
 "reading": "A: おせわになっております。\nB: こちらこそおせわになっております。",
 "en": "A: Thank you for your support. B: Likewise.",
-"part": "お世話になっております"
+"part": "お世話になっております",
+"mark": "Thank you for your support"
 },
 {
 "ja": "いつもお世話になっております。",
 "reading": "いつもおせわになっております。",
 "en": "Thank you as always for your support.",
-"part": "お世話になっております"
+"part": "お世話になっております",
+"mark": "Thank you as always for your support"
 }
 ]
 },
@@ -2945,19 +3188,22 @@
 "ja": "お大事にしてください。",
 "reading": "おだいじにしてください。",
 "en": "Please take care of yourself.",
-"part": "お大事に"
+"part": "お大事に",
+"mark": "Please take care of yourself"
 },
 {
 "ja": "A: 風邪をひきました。\nB: それはいけませんね。お大事に。",
 "reading": "A: かぜをひきました。\nB: それはいけませんね。おだいじに。",
 "en": "A: I caught a cold. B: Oh no. Get well soon.",
-"part": "お大事に"
+"part": "お大事に",
+"mark": "Get well soon"
 },
 {
 "ja": "では、お大事に。",
 "reading": "では、おだいじに。",
 "en": "Well then, take care.",
-"part": "お大事に"
+"part": "お大事に",
+"mark": "take care"
 }
 ]
 },
@@ -2976,19 +3222,22 @@
 "ja": "では、良いお年を。",
 "reading": "では、よいおとしを。",
 "en": "Well then, have a good New Year.",
-"part": "良いお年を"
+"part": "良いお年を",
+"mark": "have a good New Year"
 },
 {
 "ja": "A: 今年もお世話になりました。\nB: 良いお年を。",
 "reading": "A: ことしもおせわになりました。\nB: よいおとしを。",
 "en": "A: Thank you for this year. B: Have a good New Year.",
-"part": "良いお年を"
+"part": "良いお年を",
+"mark": "Have a good New Year"
 },
 {
 "ja": "みなさん、良いお年をお迎えください。",
 "reading": "みなさん、よいおとしをおむかえください。",
 "en": "Everyone, have a happy New Year.",
-"part": "良いお年を"
+"part": "良いお年を",
+"mark": "have a happy New Year"
 }
 ]
 },
@@ -3007,19 +3256,22 @@
 "ja": "ありがとう!助かったよ。",
 "reading": "ありがとう!たすかったよ。",
 "en": "Thanks! You saved me.",
-"part": "ありがとう"
+"part": "ありがとう",
+"mark": "Thanks"
 },
 {
 "ja": "A: これ、あげる。\nB: ありがとう!",
 "reading": "A: これ、あげる。\nB: ありがとう!",
 "en": "A: Here, this is for you. B: Thanks!",
-"part": "ありがとう"
+"part": "ありがとう",
+"mark": "Thanks"
 },
 {
 "ja": "いつもありがとう。",
 "reading": "いつもありがとう。",
 "en": "Thanks, as always.",
-"part": "ありがとう"
+"part": "ありがとう",
+"mark": "Thanks"
 }
 ]
 },
@@ -3038,19 +3290,22 @@
 "ja": "どうもありがとうございます。",
 "reading": "どうもありがとうございます。",
 "en": "Thank you very much.",
-"part": "どうもありがとうございます"
+"part": "どうもありがとうございます",
+"mark": "Thank you very much"
 },
 {
 "ja": "A: こちらです。\nB: どうもありがとうございます。",
 "reading": "A: こちらです。\nB: どうもありがとうございます。",
 "en": "A: Here you are. B: Thank you very much.",
-"part": "どうもありがとうございます"
+"part": "どうもありがとうございます",
+"mark": "Thank you very much"
 },
 {
 "ja": "ご親切にどうもありがとうございます。",
 "reading": "ごしんせつにどうもありがとうございます。",
 "en": "Thank you very much for your kindness.",
-"part": "どうもありがとうございます"
+"part": "どうもありがとうございます",
+"mark": "Thank you very much"
 }
 ]
 },
@@ -3069,19 +3324,22 @@
 "ja": "どういたしまして。",
 "reading": "どういたしまして。",
 "en": "You're welcome.",
-"part": "どういたしまして"
+"part": "どういたしまして",
+"mark": "You're welcome"
 },
 {
 "ja": "A: ありがとうございました。\nB: どういたしまして。",
 "reading": "A: ありがとうございました。\nB: どういたしまして。",
 "en": "A: Thank you very much. B: You're welcome.",
-"part": "どういたしまして"
+"part": "どういたしまして",
+"mark": "You're welcome"
 },
 {
 "ja": "いいえ、どういたしまして。",
 "reading": "いいえ、どういたしまして。",
 "en": "No, you're welcome.",
-"part": "どういたしまして"
+"part": "どういたしまして",
+"mark": "you're welcome"
 }
 ]
 },
@@ -3100,19 +3358,22 @@
 "ja": "いえいえ、気にしないでください。",
 "reading": "いえいえ、きにしないでください。",
 "en": "Not at all, please don't worry.",
-"part": "いえいえ"
+"part": "いえいえ",
+"mark": "Not at all"
 },
 {
 "ja": "A: 本当に助かりました。\nB: いえいえ。",
 "reading": "A: ほんとうにたすかりました。\nB: いえいえ。",
 "en": "A: You really helped me. B: Not at all.",
-"part": "いえいえ"
+"part": "いえいえ",
+"mark": "Not at all"
 },
 {
 "ja": "いえいえ、とんでもないです。",
 "reading": "いえいえ、とんでもないです。",
 "en": "No no, not at all.",
-"part": "いえいえ"
+"part": "いえいえ",
+"mark": "No no"
 }
 ]
 },
@@ -3131,19 +3392,22 @@
 "ja": "すみません、駅はどこですか。",
 "reading": "すみません、えきはどこですか。",
 "en": "Excuse me, where is the station?",
-"part": "すみません"
+"part": "すみません",
+"mark": "Excuse me"
 },
 {
 "ja": "A: 傘をお貸しします。\nB: あ、すみません。",
 "reading": "A: かさをおかしします。\nB: あ、すみません。",
 "en": "A: Let me lend you an umbrella. B: Oh, thank you.",
-"part": "すみません"
+"part": "すみません",
+"mark": "thank you"
 },
 {
 "ja": "遅れてすみません。",
 "reading": "おくれてすみません。",
 "en": "Sorry I'm late.",
-"part": "すみません"
+"part": "すみません",
+"mark": "Sorry"
 }
 ]
 },
@@ -3162,19 +3426,22 @@
 "ja": "遅くなってごめんね。",
 "reading": "おそくなってごめんね。",
 "en": "Sorry I'm late.",
-"part": "ごめんね"
+"part": "ごめんね",
+"mark": "Sorry"
 },
 {
 "ja": "A: ごめん、忘れてた。\nB: いいよ、大丈夫。",
 "reading": "A: ごめん、わすれてた。\nB: いいよ、だいじょうぶ。",
 "en": "A: Sorry, I forgot. B: It's fine, no problem.",
-"part": "ごめん"
+"part": "ごめん",
+"mark": "Sorry"
 },
 {
 "ja": "ごめんね、また今度ね。",
 "reading": "ごめんね、またこんどね。",
 "en": "Sorry, let's do it another time.",
-"part": "ごめんね"
+"part": "ごめんね",
+"mark": "Sorry"
 }
 ]
 },
@@ -3193,19 +3460,22 @@
 "ja": "ごめんなさい。わざとじゃないんです。",
 "reading": "ごめんなさい。わざとじゃないんです。",
 "en": "I'm sorry. I didn't do it on purpose.",
-"part": "ごめんなさい"
+"part": "ごめんなさい",
+"mark": "I'm sorry"
 },
 {
 "ja": "A: あ、ごめんなさい!\nB: いえ、大丈夫です。",
 "reading": "A: あ、ごめんなさい!\nB: いえ、だいじょうぶです。",
 "en": "A: Oh, I'm sorry! B: No, it's fine.",
-"part": "ごめんなさい"
+"part": "ごめんなさい",
+"mark": "I'm sorry"
 },
 {
 "ja": "本当にごめんなさい。",
 "reading": "ほんとうにごめんなさい。",
 "en": "I'm truly sorry.",
-"part": "ごめんなさい"
+"part": "ごめんなさい",
+"mark": "sorry"
 }
 ]
 },
@@ -3224,19 +3494,22 @@
 "ja": "あ、失礼しました。",
 "reading": "あ、しつれいしました。",
 "en": "Oh, excuse me.",
-"part": "失礼しました"
+"part": "失礼しました",
+"mark": "excuse me"
 },
 {
 "ja": "A: こちらは田中ですが。\nB: 失礼しました。間違えました。",
 "reading": "A: こちらはたなかですが。\nB: しつれいしました。まちがえました。",
 "en": "A: This is Tanaka. B: Sorry, I have the wrong number.",
-"part": "失礼しました"
+"part": "失礼しました",
+"mark": "Sorry"
 },
 {
 "ja": "先ほどは失礼しました。",
 "reading": "さきほどはしつれいしました。",
 "en": "Please excuse my rudeness earlier.",
-"part": "失礼しました"
+"part": "失礼しました",
+"mark": "Please excuse my rudeness"
 }
 ]
 },
@@ -3255,19 +3528,22 @@
 "ja": "ご迷惑をおかけして、申し訳ありません。",
 "reading": "ごめいわくをおかけして、もうしわけありません。",
 "en": "I'm very sorry for the trouble.",
-"part": "申し訳ありません"
+"part": "申し訳ありません",
+"mark": "I'm very sorry"
 },
 {
 "ja": "A: 商品が届いていません。\nB: 申し訳ありません。すぐ確認します。",
 "reading": "A: しょうひんがとどいていません。\nB: もうしわけありません。すぐかくにんします。",
 "en": "A: My order hasn't arrived. B: We apologise. We'll check at once.",
-"part": "申し訳ありません"
+"part": "申し訳ありません",
+"mark": "We apologise"
 },
 {
 "ja": "返事が遅くなり、申し訳ありません。",
 "reading": "へんじがおそくなり、もうしわけありません。",
 "en": "I apologise for the late reply.",
-"part": "申し訳ありません"
+"part": "申し訳ありません",
+"mark": "I apologise"
 }
 ]
 },
@@ -3286,19 +3562,22 @@
 "ja": "お待たせしました。こちらがメニューです。",
 "reading": "おまたせしました。こちらがメニューです。",
 "en": "Sorry for the wait. Here is the menu.",
-"part": "お待たせしました"
+"part": "お待たせしました",
+"mark": "Sorry for the wait"
 },
 {
 "ja": "A: お待たせ!\nB: ううん、今来たところ。",
 "reading": "A: おまたせ!\nB: ううん、いまきたところ。",
 "en": "A: Sorry to keep you waiting! B: No, I just got here.",
-"part": "お待たせ"
+"part": "お待たせ",
+"mark": "Sorry to keep you waiting"
 },
 {
 "ja": "お待たせいたしました。",
 "reading": "おまたせいたしました。",
 "en": "Thank you for waiting.",
-"part": "お待たせいたしました"
+"part": "お待たせいたしました",
+"mark": "Thank you for waiting"
 }
 ]
 },
@@ -3317,19 +3596,22 @@
 "ja": "お気遣いありがとうございます。",
 "reading": "おきづかいありがとうございます。",
 "en": "Thank you for your thoughtfulness.",
-"part": "お気遣いありがとうございます"
+"part": "お気遣いありがとうございます",
+"mark": "Thank you for your thoughtfulness"
 },
 {
 "ja": "A: 体調はいかがですか。\nB: お気遣いありがとうございます。",
 "reading": "A: たいちょうはいかがですか。\nB: おきづかいありがとうございます。",
 "en": "A: How are you feeling? B: Thank you for asking.",
-"part": "お気遣いありがとうございます"
+"part": "お気遣いありがとうございます",
+"mark": "Thank you for asking"
 },
 {
 "ja": "温かいお気遣い、感謝いたします。",
 "reading": "あたたかいおきづかい、かんしゃいたします。",
 "en": "I appreciate your warm consideration.",
-"part": "お気遣い、感謝いたします"
+"part": "お気遣い、感謝いたします",
+"mark": "I appreciate your|consideration"
 }
 ]
 },
@@ -3348,19 +3630,22 @@
 "ja": "恐れ入ります。ありがとうございます。",
 "reading": "おそれいります。ありがとうございます。",
 "en": "I'm much obliged. Thank you.",
-"part": "恐れ入ります"
+"part": "恐れ入ります",
+"mark": "I'm much obliged"
 },
 {
 "ja": "A: こちらにどうぞ。\nB: 恐れ入ります。",
 "reading": "A: こちらにどうぞ。\nB: おそれいります。",
 "en": "A: This way, please. B: Thank you.",
-"part": "恐れ入ります"
+"part": "恐れ入ります",
+"mark": "Thank you"
 },
 {
 "ja": "恐れ入りますが、少々お待ちください。",
 "reading": "おそれいりますが、しょうしょうおまちください。",
 "en": "Excuse me, but please wait a moment.",
-"part": "恐れ入ります"
+"part": "恐れ入ります",
+"mark": "Excuse me"
 }
 ]
 },
@@ -3379,19 +3664,22 @@
 "ja": "どうぞお構いなく。",
 "reading": "どうぞおかまいなく。",
 "en": "Please don't trouble yourself.",
-"part": "お構いなく"
+"part": "お構いなく",
+"mark": "Please don't trouble yourself"
 },
 {
 "ja": "A: お茶をどうぞ。\nB: あ、お構いなく。",
 "reading": "A: おちゃをどうぞ。\nB: あ、おかまいなく。",
 "en": "A: Please have some tea. B: Oh, please don't bother.",
-"part": "お構いなく"
+"part": "お構いなく",
+"mark": "please don't bother"
 },
 {
 "ja": "お構いなく、すぐ帰りますので。",
 "reading": "おかまいなく、すぐかえりますので。",
 "en": "Please don't mind me, I'll be leaving soon.",
-"part": "お構いなく"
+"part": "お構いなく",
+"mark": "Please don't mind me"
 }
 ]
 },
@@ -3410,19 +3698,22 @@
 "ja": "手伝ってくれて助かりました。",
 "reading": "てつだってくれてたすかりました。",
 "en": "Thanks for helping, it was a big help.",
-"part": "助かりました"
+"part": "助かりました",
+"mark": "it was a big help"
 },
 {
 "ja": "A: 資料を送っておいたよ。\nB: 助かる、ありがとう。",
 "reading": "A: しりょうをおくっておいたよ。\nB: たすかる、ありがとう。",
 "en": "A: I sent the documents. B: That helps, thanks.",
-"part": "助かる"
+"part": "助かる",
+"mark": "That helps"
 },
 {
 "ja": "教えていただいて、本当に助かりました。",
 "reading": "おしえていただいて、ほんとうにたすかりました。",
 "en": "Thank you for teaching me, it really helped.",
-"part": "助かりました"
+"part": "助かりました",
+"mark": "it really helped"
 }
 ]
 },
@@ -3441,19 +3732,22 @@
 "ja": "おかげさまで、元気です。",
 "reading": "おかげさまで、げんきです。",
 "en": "Thanks, I'm well.",
-"part": "おかげさまで"
+"part": "おかげさまで",
+"mark": "Thanks"
 },
 {
 "ja": "A: ご結婚おめでとうございます。\nB: おかげさまで、幸せです。",
 "reading": "A: ごけっこんおめでとうございます。\nB: おかげさまで、しあわせです。",
 "en": "A: Congratulations on your marriage. B: Thank you, I'm happy.",
-"part": "おかげさまで"
+"part": "おかげさまで",
+"mark": "Thank you"
 },
 {
 "ja": "おかげさまで、無事に終わりました。",
 "reading": "おかげさまで、ぶじにおわりました。",
 "en": "Thanks to you, it ended safely.",
-"part": "おかげさまで"
+"part": "おかげさまで",
+"mark": "Thanks to you"
 }
 ]
 },
@@ -3472,19 +3766,22 @@
 "ja": "三年間、大変お世話になりました。",
 "reading": "さんねんかん、たいへんおせわになりました。",
 "en": "Thank you very much for these three years.",
-"part": "お世話になりました"
+"part": "お世話になりました",
+"mark": "Thank you very much"
 },
 {
 "ja": "A: 今日で最後です。お世話になりました。\nB: こちらこそ。",
 "reading": "A: きょうでさいごです。おせわになりました。\nB: こちらこそ。",
 "en": "A: Today is my last day. Thank you for everything. B: Likewise.",
-"part": "お世話になりました"
+"part": "お世話になりました",
+"mark": "Thank you for everything"
 },
 {
 "ja": "先生には本当にお世話になりました。",
 "reading": "せんせいにはほんとうにおせわになりました。",
 "en": "I owe the teacher so much.",
-"part": "お世話になりました"
+"part": "お世話になりました",
+"mark": "I owe|so much"
 }
 ]
 },
@@ -3503,7 +3800,8 @@
 "ja": "先日はご迷惑をおかけしました。",
 "reading": "せんじつはごめいわくをおかけしました。",
 "en": "I apologise for the trouble the other day.",
-"part": "ご迷惑をおかけしました"
+"part": "ご迷惑をおかけしました",
+"mark": "I apologise for the trouble"
 },
 {
 "ja": "A: 昨日は申し訳ありません。\nB: いえ、ご迷惑なんてことはないですよ。",
@@ -3514,7 +3812,8 @@
 "ja": "ご迷惑をおかけしました。",
 "reading": "ごめいわくをおかけしました。",
 "en": "I caused you trouble, I'm sorry.",
-"part": "ご迷惑をおかけしました"
+"part": "ご迷惑をおかけしました",
+"mark": "I caused you trouble"
 }
 ]
 },
@@ -3533,19 +3832,22 @@
 "ja": "気にしないでください。",
 "reading": "きにしないでください。",
 "en": "Please don't worry about it.",
-"part": "気にしないで"
+"part": "気にしないで",
+"mark": "don't worry about it"
 },
 {
 "ja": "A: ごめん、遅れた!\nB: 気にしないで。",
 "reading": "A: ごめん、おくれた!\nB: きにしないで。",
 "en": "A: Sorry I'm late! B: Don't worry.",
-"part": "気にしないで"
+"part": "気にしないで",
+"mark": "Don't worry"
 },
 {
 "ja": "そんなこと、気にしないでね。",
 "reading": "そんなこと、きにしないでね。",
 "en": "Don't worry about something like that.",
-"part": "気にしないで"
+"part": "気にしないで",
+"mark": "Don't worry"
 }
 ]
 },
@@ -3564,19 +3866,22 @@
 "ja": "ご不便をおかけしたことをお詫び申し上げます。",
 "reading": "ごふべんをおかけしたことをおわびもうしあげます。",
 "en": "We apologise for the inconvenience.",
-"part": "お詫び申し上げます"
+"part": "お詫び申し上げます",
+"mark": "We apologise"
 },
 {
 "ja": "A: 事故の件、いかがですか。\nB: 深くお詫び申し上げます。",
 "reading": "A: じこのけん、いかがですか。\nB: ふかくおわびもうしあげます。",
 "en": "A: About the accident? B: We sincerely apologise.",
-"part": "お詫び申し上げます"
+"part": "お詫び申し上げます",
+"mark": "We sincerely apologise"
 },
 {
 "ja": "心よりお詫び申し上げます。",
 "reading": "こころよりおわびもうしあげます。",
 "en": "We apologise from the bottom of our hearts.",
-"part": "お詫び申し上げます"
+"part": "お詫び申し上げます",
+"mark": "We apologise"
 }
 ]
 },
@@ -3595,19 +3900,22 @@
 "ja": "お褒めいただき、恐縮です。",
 "reading": "おほめいただき、きょうしゅくです。",
 "en": "I'm honoured by your praise.",
-"part": "恐縮です"
+"part": "恐縮です",
+"mark": "I'm honoured"
 },
 {
 "ja": "A: 資料、とても分かりやすかったです。\nB: 恐縮です。",
 "reading": "A: しりょう、とてもわかりやすかったです。\nB: きょうしゅくです。",
 "en": "A: Your document was very clear. B: You're too kind.",
-"part": "恐縮です"
+"part": "恐縮です",
+"mark": "You're too kind"
 },
 {
 "ja": "恐縮ですが、ご確認をお願いします。",
 "reading": "きょうしゅくですが、ごかくにんをおねがいします。",
 "en": "I'm sorry to ask, but please check it.",
-"part": "恐縮です"
+"part": "恐縮です",
+"mark": "I'm sorry to ask"
 }
 ]
 },
@@ -3626,19 +3934,22 @@
 "ja": "コーヒーをお願いします。",
 "reading": "こーひーをおねがいします。",
 "en": "Coffee, please.",
-"part": "お願いします"
+"part": "お願いします",
+"mark": "please"
 },
 {
 "ja": "A: 会計をお願いします。\nB: はい、少々お待ちください。",
 "reading": "A: かいけいをおねがいします。\nB: はい、しょうしょうおまちください。",
 "en": "A: The bill, please.\nB: Yes, one moment please.",
-"part": "お願いします"
+"part": "お願いします",
+"mark": "please"
 },
 {
 "ja": "駅までお願いします。",
 "reading": "えきまでおねがいします。",
 "en": "To the station, please (to a taxi driver).",
-"part": "お願いします"
+"part": "お願いします",
+"mark": "please"
 }
 ]
 },
@@ -3657,19 +3968,22 @@
 "ja": "これをください。",
 "reading": "これをください。",
 "en": "Please give me this.",
-"part": "をください"
+"part": "をください",
+"mark": "Please give me"
 },
 {
 "ja": "A: いらっしゃいませ。\nB: みかんを三つください。",
 "reading": "A: いらっしゃいませ。\nB: みかんをみっつください。",
 "en": "A: Welcome.\nB: Three mandarins, please.",
-"part": "を三つください"
+"part": "を三つください",
+"mark": "Three|please"
 },
 {
 "ja": "水を一杯ください。",
 "reading": "みずをいっぱいください。",
 "en": "A glass of water, please.",
-"part": "を一杯ください"
+"part": "を一杯ください",
+"mark": "A glass of|please"
 }
 ]
 },
@@ -3688,19 +4002,22 @@
 "ja": "どうぞ、座ってください。",
 "reading": "どうぞ、すわってください。",
 "en": "Please, have a seat.",
-"part": "どうぞ"
+"part": "どうぞ",
+"mark": "Please"
 },
 {
 "ja": "A: ここに座ってもいいですか。\nB: はい、どうぞ。",
 "reading": "A: ここにすわってもいいですか。\nB: はい、どうぞ。",
 "en": "A: May I sit here?\nB: Yes, go ahead.",
-"part": "どうぞ"
+"part": "どうぞ",
+"mark": "go ahead"
 },
 {
 "ja": "お茶をどうぞ。",
 "reading": "おちゃをどうぞ。",
 "en": "Here is some tea, please.",
-"part": "どうぞ"
+"part": "どうぞ",
+"mark": "Here is|please"
 }
 ]
 },
@@ -3719,19 +4036,22 @@
 "ja": "先生、ちょっといいですか。",
 "reading": "せんせい、ちょっといいですか。",
 "en": "Teacher, do you have a moment?",
-"part": "ちょっといいですか"
+"part": "ちょっといいですか",
+"mark": "do you have a moment"
 },
 {
 "ja": "A: ちょっといい？\nB: うん、何？",
 "reading": "A: ちょっといい？\nB: うん、なに？",
 "en": "A: Got a sec?\nB: Yeah, what is it?",
-"part": "ちょっといい"
+"part": "ちょっといい",
+"mark": "Got a sec"
 },
 {
 "ja": "すみません、ちょっといいですか。道を聞きたいんですが。",
 "reading": "すみません、ちょっといいですか。みちをききたいんですが。",
 "en": "Excuse me, do you have a moment? I would like to ask directions.",
-"part": "ちょっといいですか"
+"part": "ちょっといいですか",
+"mark": "do you have a moment"
 }
 ]
 },
@@ -3750,19 +4070,22 @@
 "ja": "写真を撮ってもいいですか。",
 "reading": "しゃしんをとってもいいですか。",
 "en": "May I take a photo?",
-"part": "てもいいですか"
+"part": "てもいいですか",
+"mark": "May I"
 },
 {
 "ja": "A: 窓を開けてもいいですか。\nB: ええ、どうぞ。",
 "reading": "A: まどをあけてもいいですか。\nB: ええ、どうぞ。",
 "en": "A: May I open the window?\nB: Yes, go ahead.",
-"part": "てもいいですか"
+"part": "てもいいですか",
+"mark": "May I"
 },
 {
 "ja": "ここでお弁当を食べてもいいですか。",
 "reading": "ここでおべんとうをたべてもいいですか。",
 "en": "Is it okay to eat my lunch here?",
-"part": "てもいいですか"
+"part": "てもいいですか",
+"mark": "Is it okay to"
 }
 ]
 },
@@ -3786,7 +4109,8 @@
 "ja": "A: 手伝いましょうか。\nB: ありがとう、助かります。",
 "reading": "A: てつだいましょうか。\nB: ありがとう、たすかります。",
 "en": "A: Shall I help?\nB: Thanks, that would be a help.",
-"part": "手伝いましょうか"
+"part": "手伝いましょうか",
+"mark": "Shall I help"
 },
 {
 "ja": "ドアを開けましょうか。",
@@ -3810,19 +4134,22 @@
 "ja": "ちょっとこれ持ってくれない？",
 "reading": "ちょっとこれもってくれない？",
 "en": "Could you hold this for a sec?",
-"part": "てくれない"
+"part": "てくれない",
+"mark": "Could you"
 },
 {
 "ja": "A: 明日、車貸してくれない？\nB: いいよ。",
 "reading": "A: あした、くるまかしてくれない？\nB: いいよ。",
 "en": "A: Could you lend me your car tomorrow?\nB: Sure.",
-"part": "てくれない"
+"part": "てくれない",
+"mark": "Could you"
 },
 {
 "ja": "駅まで迎えに来てくれない？",
 "reading": "えきまでむかえにきてくれない？",
 "en": "Could you come pick me up at the station?",
-"part": "てくれない"
+"part": "てくれない",
+"mark": "Could you"
 }
 ]
 },
@@ -3841,19 +4168,22 @@
 "ja": "もう一度言ってもらえますか。",
 "reading": "もういちどいってもらえますか。",
 "en": "Could you say that once more?",
-"part": "てもらえますか"
+"part": "てもらえますか",
+"mark": "Could you"
 },
 {
 "ja": "A: 写真を撮ってもらえますか。\nB: はい、いいですよ。",
 "reading": "A: しゃしんをとってもらえますか。\nB: はい、いいですよ。",
 "en": "A: Could you take a photo for me?\nB: Sure.",
-"part": "てもらえますか"
+"part": "てもらえますか",
+"mark": "Could you"
 },
 {
 "ja": "少し静かにしてもらえますか。",
 "reading": "すこししずかにしてもらえますか。",
 "en": "Could you be a little quieter?",
-"part": "てもらえますか"
+"part": "てもらえますか",
+"mark": "Could you"
 }
 ]
 },
@@ -3872,19 +4202,22 @@
 "ja": "お菓子、よかったらどうぞ。",
 "reading": "おかし、よかったらどうぞ。",
 "en": "Have some sweets, if you like.",
-"part": "よかったらどうぞ"
+"part": "よかったらどうぞ",
+"mark": "Have some|if you like"
 },
 {
 "ja": "A: このペン、よかったらどうぞ。\nB: いいんですか。ありがとう。",
 "reading": "A: このぺん、よかったらどうぞ。\nB: いいんですか。ありがとう。",
 "en": "A: Please take this pen if you like.\nB: Really? Thank you.",
-"part": "よかったらどうぞ"
+"part": "よかったらどうぞ",
+"mark": "Please take|if you like"
 },
 {
 "ja": "傘、よかったら使ってください。",
 "reading": "かさ、よかったらつかってください。",
 "en": "Please use my umbrella, if you like.",
-"part": "よかったら使ってください"
+"part": "よかったら使ってください",
+"mark": "Please use|if you like"
 }
 ]
 },
@@ -3903,19 +4236,22 @@
 "ja": "エレベーターです。お先にどうぞ。",
 "reading": "えれべーたーです。おさきにどうぞ。",
 "en": "Here is the elevator. After you.",
-"part": "お先にどうぞ"
+"part": "お先にどうぞ",
+"mark": "After you"
 },
 {
 "ja": "A: お先にどうぞ。\nB: すみません、では失礼します。",
 "reading": "A: おさきにどうぞ。\nB: すみません、ではしつれいします。",
 "en": "A: After you.\nB: Thank you, then I will go ahead.",
-"part": "お先にどうぞ"
+"part": "お先にどうぞ",
+"mark": "After you"
 },
 {
 "ja": "私は後でいいので、お先にどうぞ。",
 "reading": "わたしはあとでいいので、おさきにどうぞ。",
 "en": "I can go later, so please go first.",
-"part": "お先にどうぞ"
+"part": "お先にどうぞ",
+"mark": "please go first"
 }
 ]
 },
@@ -3934,19 +4270,22 @@
 "ja": "この書類を確認していただけませんか。",
 "reading": "このしょるいをかくにんしていただけませんか。",
 "en": "Would you please check this document?",
-"part": "ていただけませんか"
+"part": "ていただけませんか",
+"mark": "Would you please"
 },
 {
 "ja": "A: 少し待っていただけませんか。\nB: はい、かしこまりました。",
 "reading": "A: すこしまっていただけませんか。\nB: はい、かしこまりました。",
 "en": "A: Would you mind waiting a moment?\nB: Certainly.",
-"part": "ていただけませんか"
+"part": "ていただけませんか",
+"mark": "Would you mind"
 },
 {
 "ja": "住所を書いていただけませんか。",
 "reading": "じゅうしょをかいていただけませんか。",
 "en": "Would you kindly write down your address?",
-"part": "ていただけませんか"
+"part": "ていただけませんか",
+"mark": "Would you kindly"
 }
 ]
 },
@@ -3965,19 +4304,22 @@
 "ja": "パンフレットはご自由にどうぞ。",
 "reading": "ぱんふれっとはごじゆうにどうぞ。",
 "en": "Please help yourself to the brochures.",
-"part": "ご自由にどうぞ"
+"part": "ご自由にどうぞ",
+"mark": "Please help yourself"
 },
 {
 "ja": "A: 飲み物はありますか。\nB: あちらにあります。ご自由にどうぞ。",
 "reading": "A: のみものはありますか。\nB: あちらにあります。ごじゆうにどうぞ。",
 "en": "A: Are there drinks?\nB: Over there. Please help yourself.",
-"part": "ご自由にどうぞ"
+"part": "ご自由にどうぞ",
+"mark": "Please help yourself"
 },
 {
 "ja": "コピー機はご自由にお使いください。",
 "reading": "こぴーきはごじゆうにおつかいください。",
 "en": "Please feel free to use the copier.",
-"part": "ご自由にお使いください"
+"part": "ご自由にお使いください",
+"mark": "Please feel free to use"
 }
 ]
 },
@@ -3996,19 +4338,22 @@
 "ja": "わからないことは、ご遠慮なくお聞きください。",
 "reading": "わからないことは、ごえんりょなくおききください。",
 "en": "If you don't understand, please don't hesitate to ask.",
-"part": "ご遠慮なく"
+"part": "ご遠慮なく",
+"mark": "please don't hesitate"
 },
 {
 "ja": "A: もう少しいかがですか。\nB: では、遠慮なくいただきます。",
 "reading": "A: もうすこしいかがですか。\nB: では、えんりょなくいただきます。",
 "en": "A: Would you like a bit more?\nB: Then I will gladly have some.",
-"part": "遠慮なく"
+"part": "遠慮なく",
+"mark": "gladly"
 },
 {
 "ja": "何かあれば、ご遠慮なくお電話ください。",
 "reading": "なにかあれば、ごえんりょなくおでんわください。",
 "en": "If anything comes up, please feel free to call.",
-"part": "ご遠慮なく"
+"part": "ご遠慮なく",
+"mark": "please feel free"
 }
 ]
 },
@@ -4027,19 +4372,22 @@
 "ja": "よろしければ、お持ちしましょうか。",
 "reading": "よろしければ、おもちしましょうか。",
 "en": "If you like, shall I carry it for you?",
-"part": "よろしければ"
+"part": "よろしければ",
+"mark": "If you like"
 },
 {
 "ja": "A: よろしければ、こちらにお座りください。\nB: ありがとうございます。",
 "reading": "A: よろしければ、こちらにおすわりください。\nB: ありがとうございます。",
 "en": "A: Please sit here, if you like.\nB: Thank you.",
-"part": "よろしければ"
+"part": "よろしければ",
+"mark": "if you like"
 },
 {
 "ja": "よろしければ、ご一緒しませんか。",
 "reading": "よろしければ、ごいっしょしませんか。",
 "en": "If you would like, why don't we go together?",
-"part": "よろしければ"
+"part": "よろしければ",
+"mark": "If you would like"
 }
 ]
 },
@@ -4058,19 +4406,22 @@
 "ja": "先生、ちょっとお願いがあるんですが。",
 "reading": "せんせい、ちょっとおねがいがあるんですが。",
 "en": "Teacher, I have a small favor to ask.",
-"part": "ちょっとお願いがあるんですが"
+"part": "ちょっとお願いがあるんですが",
+"mark": "I have a small favor to ask"
 },
 {
 "ja": "A: ちょっとお願いがあるんだけど。\nB: 何？",
 "reading": "A: ちょっとおねがいがあるんだけど。\nB: なに？",
 "en": "A: I have a favor to ask.\nB: What is it?",
-"part": "ちょっとお願いがあるんだけど"
+"part": "ちょっとお願いがあるんだけど",
+"mark": "I have a favor to ask"
 },
 {
 "ja": "実は、ちょっとお願いがあるんですが、お時間ありますか。",
 "reading": "じつは、ちょっとおねがいがあるんですが、おじかんありますか。",
 "en": "Actually, I have a small favor to ask; do you have time?",
-"part": "ちょっとお願いがあるんですが"
+"part": "ちょっとお願いがあるんですが",
+"mark": "I have a small favor to ask"
 }
 ]
 },
@@ -4089,19 +4440,22 @@
 "ja": "恐れ入りますが、お名前をお願いします。",
 "reading": "おそれいりますが、おなまえをおねがいします。",
 "en": "Excuse me, may I have your name?",
-"part": "恐れ入りますが"
+"part": "恐れ入りますが",
+"mark": "Excuse me"
 },
 {
 "ja": "A: 恐れ入りますが、少々お待ちください。\nB: はい。",
 "reading": "A: おそれいりますが、しょうしょうおまちください。\nB: はい。",
 "en": "A: I'm sorry, please wait a moment.\nB: Yes.",
-"part": "恐れ入りますが"
+"part": "恐れ入りますが",
+"mark": "I'm sorry"
 },
 {
 "ja": "恐れ入りますが、席をお譲りいただけますか。",
 "reading": "おそれいりますが、せきをおゆずりいただけますか。",
 "en": "Excuse me, would you kindly give up your seat?",
-"part": "恐れ入りますが"
+"part": "恐れ入りますが",
+"mark": "Excuse me"
 }
 ]
 },
@@ -4120,19 +4474,22 @@
 "ja": "お手数ですが、ご記入の上、ご返送ください。",
 "reading": "おてすうですが、ごきにゅうのうえ、ごへんそうください。",
 "en": "Sorry for the trouble, but please fill this in and send it back.",
-"part": "お手数ですが"
+"part": "お手数ですが",
+"mark": "Sorry for the trouble"
 },
 {
 "ja": "A: お手数ですが、もう一度お願いします。\nB: かしこまりました。",
 "reading": "A: おてすうですが、もういちどおねがいします。\nB: かしこまりました。",
 "en": "A: Sorry to trouble you, but once more please.\nB: Certainly.",
-"part": "お手数ですが"
+"part": "お手数ですが",
+"mark": "Sorry to trouble you"
 },
 {
 "ja": "お手数ですが、こちらにサインをお願いします。",
 "reading": "おてすうですが、こちらにさいんをおねがいします。",
 "en": "Sorry for the bother, but please sign here.",
-"part": "お手数ですが"
+"part": "お手数ですが",
+"mark": "Sorry for the bother"
 }
 ]
 },
@@ -4151,19 +4508,22 @@
 "ja": "では、お言葉に甘えて、お願いします。",
 "reading": "では、おことばにあまえて、おねがいします。",
 "en": "Then, taking you up on your kind offer, please.",
-"part": "お言葉に甘えて"
+"part": "お言葉に甘えて",
+"mark": "taking you up on your kind offer"
 },
 {
 "ja": "A: 泊まっていってください。\nB: それでは、お言葉に甘えて。",
 "reading": "A: とまっていってください。\nB: それでは、おことばにあまえて。",
 "en": "A: Please stay the night.\nB: Then I'll gladly accept.",
-"part": "お言葉に甘えて"
+"part": "お言葉に甘えて",
+"mark": "gladly accept"
 },
 {
 "ja": "お言葉に甘えて、先に失礼します。",
 "reading": "おことばにあまえて、さきにしつれいします。",
 "en": "Thank you for your kindness; I will leave first.",
-"part": "お言葉に甘えて"
+"part": "お言葉に甘えて",
+"mark": "Thank you for your kindness"
 }
 ]
 },
@@ -4182,19 +4542,22 @@
 "ja": "写真を撮らせていただけませんか。",
 "reading": "しゃしんをとらせていただけませんか。",
 "en": "May I take a photo, please?",
-"part": "撮らせていただけませんか"
+"part": "撮らせていただけませんか",
+"mark": "May I take a photo, please"
 },
 {
 "ja": "A: 明日、休ませていただけませんか。\nB: はい、大丈夫ですよ。",
 "reading": "A: あした、やすませていただけませんか。\nB: はい、だいじょうぶですよ。",
 "en": "A: May I take tomorrow off?\nB: Yes, that's fine.",
-"part": "休ませていただけませんか"
+"part": "休ませていただけませんか",
+"mark": "May I take|off"
 },
 {
 "ja": "一言、説明させていただけませんか。",
 "reading": "ひとこと、せつめいさせていただけませんか。",
 "en": "May I say a few words of explanation?",
-"part": "させていただけませんか"
+"part": "させていただけませんか",
+"mark": "May I"
 }
 ]
 },
@@ -4213,19 +4576,22 @@
 "ja": "差し支えなければ、ご住所を教えてください。",
 "reading": "さしつかえなければ、ごじゅうしょをおしえてください。",
 "en": "If you don't mind, please tell me your address.",
-"part": "差し支えなければ"
+"part": "差し支えなければ",
+"mark": "If you don't mind"
 },
 {
 "ja": "A: 差し支えなければ、理由をお聞かせください。\nB: はい、実は…",
 "reading": "A: さしつかえなければ、りゆうをおきかせください。\nB: はい、じつは…",
 "en": "A: If it's no trouble, could you tell me the reason?\nB: Yes, actually...",
-"part": "差し支えなければ"
+"part": "差し支えなければ",
+"mark": "If it's no trouble"
 },
 {
 "ja": "差し支えなければ、ご同席させていただきます。",
 "reading": "さしつかえなければ、ごどうせきさせていただきます。",
 "en": "If you don't mind, I will join you.",
-"part": "差し支えなければ"
+"part": "差し支えなければ",
+"mark": "If you don't mind"
 }
 ]
 },
@@ -4244,19 +4610,22 @@
 "ja": "そうですね、いい天気ですね。",
 "reading": "そうですね、いいてんきですね。",
 "en": "That's right, nice weather.",
-"part": "そうですね"
+"part": "そうですね",
+"mark": "That's right"
 },
 {
 "ja": "A: 今日は暑いですね。\nB: そうですね。",
 "reading": "A: きょうはあついですね。\nB: そうですね。",
 "en": "A: It's hot today.\nB: Yes, it is.",
-"part": "そうですね"
+"part": "そうですね",
+"mark": "Yes, it is"
 },
 {
 "ja": "そうですね…どこがいいかな。",
 "reading": "そうですね…どこがいいかな。",
 "en": "Hmm, let me see... where would be good?",
-"part": "そうですね"
+"part": "そうですね",
+"mark": "let me see"
 }
 ]
 },
@@ -4275,19 +4644,22 @@
 "ja": "A: 一緒に行きませんか。\nB: いいですよ。",
 "reading": "A: いっしょにいきませんか。\nB: いいですよ。",
 "en": "A: Shall we go together?\nB: Sure.",
-"part": "いいですよ"
+"part": "いいですよ",
+"mark": "Sure"
 },
 {
 "ja": "いいですよ、手伝います。",
 "reading": "いいですよ、てつだいます。",
 "en": "Sure, I'll help.",
-"part": "いいですよ"
+"part": "いいですよ",
+"mark": "Sure"
 },
 {
 "ja": "A: これ、借りてもいい？\nB: うん、いいよ。",
 "reading": "A: これ、かりてもいい？\nB: うん、いいよ。",
 "en": "A: Can I borrow this?\nB: Yeah, sure.",
-"part": "いいよ"
+"part": "いいよ",
+"mark": "Yeah, sure"
 }
 ]
 },
@@ -4306,19 +4678,22 @@
 "ja": "A: 今夜、飲みに行かない？\nB: 今夜はちょっと…",
 "reading": "A: こんや、のみにいかない？\nB: こんやはちょっと…",
 "en": "A: Want to go for a drink tonight?\nB: Tonight is a bit...hard.",
-"part": "ちょっと"
+"part": "ちょっと",
+"mark": "a bit...hard"
 },
 {
 "ja": "その日はちょっと…",
 "reading": "そのひはちょっと…",
 "en": "That day is a bit...difficult.",
-"part": "ちょっと"
+"part": "ちょっと",
+"mark": "a bit...difficult"
 },
 {
 "ja": "A: これ、食べる？\nB: ちょっと…苦手で。",
 "reading": "A: これ、たべる？\nB: ちょっと…にがてで。",
 "en": "A: Want to eat this?\nB: Um... I'm not good with it.",
-"part": "ちょっと"
+"part": "ちょっと",
+"mark": "Um... I'm not good with it"
 }
 ]
 },
@@ -4337,19 +4712,22 @@
 "ja": "いえ、結構です。",
 "reading": "いえ、けっこうです。",
 "en": "No, thank you.",
-"part": "結構です"
+"part": "結構です",
+"mark": "No, thank you"
 },
 {
 "ja": "A: 袋はご利用ですか。\nB: いえ、結構です。",
 "reading": "A: ふくろはごりようですか。\nB: いえ、けっこうです。",
 "en": "A: Would you like a bag?\nB: No, I'm fine.",
-"part": "結構です"
+"part": "結構です",
+"mark": "I'm fine"
 },
 {
 "ja": "ありがとうございます。でも、もう結構です。",
 "reading": "ありがとうございます。でも、もうけっこうです。",
 "en": "Thank you, but I have had enough.",
-"part": "結構です"
+"part": "結構です",
+"mark": "I have had enough"
 }
 ]
 },
@@ -4368,19 +4746,22 @@
 "ja": "私もそう思います。",
 "reading": "わたしもそうおもいます。",
 "en": "I think so too.",
-"part": "私もそう思います"
+"part": "私もそう思います",
+"mark": "I think so too"
 },
 {
 "ja": "A: この映画はおもしろいですね。\nB: 私もそう思います。",
 "reading": "A: このえいがはおもしろいですね。\nB: わたしもそうおもいます。",
 "en": "A: This movie is interesting.\nB: I think so too.",
-"part": "私もそう思います"
+"part": "私もそう思います",
+"mark": "I think so too"
 },
 {
 "ja": "田中さんの意見に、私もそう思います。",
 "reading": "たなかさんのいけんに、わたしもそうおもいます。",
 "en": "I agree with Tanaka's opinion.",
-"part": "私もそう思います"
+"part": "私もそう思います",
+"mark": "I agree"
 }
 ]
 },
@@ -4399,19 +4780,22 @@
 "ja": "A: 手伝ってくれる？\nB: もちろん！",
 "reading": "A: てつだってくれる？\nB: もちろん！",
 "en": "A: Will you help me?\nB: Of course!",
-"part": "もちろん"
+"part": "もちろん",
+"mark": "Of course"
 },
 {
 "ja": "もちろんです。いつでもどうぞ。",
 "reading": "もちろんです。いつでもどうぞ。",
 "en": "Of course. Anytime.",
-"part": "もちろん"
+"part": "もちろん",
+"mark": "Of course"
 },
 {
 "ja": "もちろん行きますよ。",
 "reading": "もちろんいきますよ。",
 "en": "Of course I'll go.",
-"part": "もちろん"
+"part": "もちろん",
+"mark": "Of course"
 }
 ]
 },
@@ -4430,19 +4814,22 @@
 "ja": "確かに、その通りですね。",
 "reading": "たしかに、そのとおりですね。",
 "en": "Indeed, you are right.",
-"part": "確かに"
+"part": "確かに",
+"mark": "Indeed"
 },
 {
 "ja": "A: この店、高いよね。\nB: 確かに。でもおいしいよ。",
 "reading": "A: このみせ、たかいよね。\nB: たしかに。でもおいしいよ。",
 "en": "A: This place is expensive.\nB: True. But it's tasty.",
-"part": "確かに"
+"part": "確かに",
+"mark": "True"
 },
 {
 "ja": "確かに便利ですが、少し高いです。",
 "reading": "たしかにべんりですが、すこしたかいです。",
 "en": "It's certainly convenient, but a bit expensive.",
-"part": "確かに"
+"part": "確かに",
+"mark": "certainly"
 }
 ]
 },
@@ -4466,13 +4853,15 @@
 "ja": "A: 時間が足りないですよね。\nB: その通りです。",
 "reading": "A: じかんがたりないですよね。\nB: そのとおりです。",
 "en": "A: We don't have enough time.\nB: Exactly.",
-"part": "その通りです"
+"part": "その通りです",
+"mark": "Exactly"
 },
 {
 "ja": "まさにその通りだと思います。",
 "reading": "まさにそのとおりだとおもいます。",
 "en": "I think that is exactly right.",
-"part": "その通りだ"
+"part": "その通りだ",
+"mark": "exactly right"
 }
 ]
 },
@@ -4491,19 +4880,22 @@
 "ja": "その案に賛成です。",
 "reading": "そのあんにさんせいです。",
 "en": "I agree with that plan.",
-"part": "賛成です"
+"part": "賛成です",
+"mark": "I agree"
 },
 {
 "ja": "A: 来週、旅行に行きませんか。\nB: いいですね、賛成です。",
 "reading": "A: らいしゅう、りょこうにいきませんか。\nB: いいですね、さんせいです。",
 "en": "A: Shall we travel next week?\nB: Nice, I'm in.",
-"part": "賛成です"
+"part": "賛成です",
+"mark": "I'm in"
 },
 {
 "ja": "私は賛成ですが、みんなはどうですか。",
 "reading": "わたしはさんせいですが、みんなはどうですか。",
 "en": "I'm in favor; what about everyone else?",
-"part": "賛成です"
+"part": "賛成です",
+"mark": "I'm in favor"
 }
 ]
 },
@@ -4522,19 +4914,22 @@
 "ja": "私はその案に反対です。",
 "reading": "わたしはそのあんにはんたいです。",
 "en": "I am against that plan.",
-"part": "反対です"
+"part": "反対です",
+"mark": "I am against"
 },
 {
 "ja": "A: 引っ越しませんか。\nB: 私は反対です。今の家が好きです。",
 "reading": "A: ひっこしませんか。\nB: わたしははんたいです。いまのいえがすきです。",
 "en": "A: Shall we move?\nB: I'm against it. I like our house.",
-"part": "反対です"
+"part": "反対です",
+"mark": "I'm against it"
 },
 {
 "ja": "親は留学に反対しています。",
 "reading": "おやはりゅうがくにはんたいしています。",
 "en": "My parents are against studying abroad.",
-"part": "反対しています"
+"part": "反対しています",
+"mark": "are against"
 }
 ]
 },
@@ -4553,19 +4948,22 @@
 "ja": "私の考えでは、もう少し待つべきです。",
 "reading": "わたしのかんがえでは、もうすこしまつべきです。",
 "en": "In my opinion, we should wait a bit longer.",
-"part": "私の考えでは"
+"part": "私の考えでは",
+"mark": "In my opinion"
 },
 {
 "ja": "A: どう思いますか。\nB: 私の考えでは、問題ないと思います。",
 "reading": "A: どうおもいますか。\nB: わたしのかんがえでは、もんだいないとおもいます。",
 "en": "A: What do you think?\nB: In my opinion, there's no problem.",
-"part": "私の考えでは"
+"part": "私の考えでは",
+"mark": "In my opinion"
 },
 {
 "ja": "私の考えでは、その方法が一番です。",
 "reading": "わたしのかんがえでは、そのほうほうがいちばんです。",
 "en": "In my view, that method is best.",
-"part": "私の考えでは"
+"part": "私の考えでは",
+"mark": "In my view"
 }
 ]
 },
@@ -4584,19 +4982,22 @@
 "ja": "残念ながら、その日は行けません。",
 "reading": "ざんねんながら、そのひはいけません。",
 "en": "Unfortunately, I can't go that day.",
-"part": "残念ながら"
+"part": "残念ながら",
+"mark": "Unfortunately"
 },
 {
 "ja": "A: 参加できますか。\nB: 残念ながら、用事があります。",
 "reading": "A: さんかできますか。\nB: ざんねんながら、ようじがあります。",
 "en": "A: Can you join?\nB: Unfortunately I have something on.",
-"part": "残念ながら"
+"part": "残念ながら",
+"mark": "Unfortunately"
 },
 {
 "ja": "残念ながら、満席です。",
 "reading": "ざんねんながら、まんせきです。",
 "en": "Unfortunately, we are fully booked.",
-"part": "残念ながら"
+"part": "残念ながら",
+"mark": "Unfortunately"
 }
 ]
 },
@@ -4615,19 +5016,22 @@
 "ja": "今日はお酒は遠慮しておきます。",
 "reading": "きょうはおさけはえんりょしておきます。",
 "en": "I'll pass on alcohol today.",
-"part": "遠慮しておきます"
+"part": "遠慮しておきます",
+"mark": "I'll pass"
 },
 {
 "ja": "A: ケーキ、いかがですか。\nB: ありがとうございます。でも、遠慮しておきます。",
 "reading": "A: けーき、いかがですか。\nB: ありがとうございます。でも、えんりょしておきます。",
 "en": "A: Would you like some cake?\nB: Thank you, but I'll pass.",
-"part": "遠慮しておきます"
+"part": "遠慮しておきます",
+"mark": "I'll pass"
 },
 {
 "ja": "二次会は遠慮しておきます。",
 "reading": "にじかいはえんりょしておきます。",
 "en": "I'll skip the second party.",
-"part": "遠慮しておきます"
+"part": "遠慮しておきます",
+"mark": "I'll skip"
 }
 ]
 },
@@ -4646,19 +5050,22 @@
 "ja": "お返事は、少し考えておきます。",
 "reading": "おへんじは、すこしかんがえておきます。",
 "en": "I'll think about my answer for a while.",
-"part": "考えておきます"
+"part": "考えておきます",
+"mark": "I'll think about"
 },
 {
 "ja": "A: 一緒に来ませんか。\nB: うーん、考えておきます。",
 "reading": "A: いっしょにきませんか。\nB: うーん、かんがえておきます。",
 "en": "A: Won't you come with us?\nB: Hmm, I'll think about it.",
-"part": "考えておきます"
+"part": "考えておきます",
+"mark": "I'll think about it"
 },
 {
 "ja": "その件は考えておきます。",
 "reading": "そのけんはかんがえておきます。",
 "en": "I'll think about that matter.",
-"part": "考えておきます"
+"part": "考えておきます",
+"mark": "I'll think about"
 }
 ]
 },
@@ -4677,19 +5084,22 @@
 "ja": "その意見には同感です。",
 "reading": "そのいけんにはどうかんです。",
 "en": "I share that opinion.",
-"part": "同感です"
+"part": "同感です",
+"mark": "I share that opinion"
 },
 {
 "ja": "A: 最近の天気は異常ですね。\nB: 同感です。",
 "reading": "A: さいきんのてんきはいじょうですね。\nB: どうかんです。",
 "en": "A: The weather lately is unusual.\nB: I feel the same.",
-"part": "同感です"
+"part": "同感です",
+"mark": "I feel the same"
 },
 {
 "ja": "彼の考えに全く同感です。",
 "reading": "かれのかんがえにまったくどうかんです。",
 "en": "I completely agree with his thinking.",
-"part": "同感です"
+"part": "同感です",
+"mark": "I completely agree"
 }
 ]
 },
@@ -4708,19 +5118,22 @@
 "ja": "それも一理ありますね。",
 "reading": "それもいちりありますね。",
 "en": "There's something in that, too.",
-"part": "一理あります"
+"part": "一理あります",
+"mark": "There's something in that"
 },
 {
 "ja": "A: 安いほうがいいと思う。\nB: 一理あるけど、品質も大事だよ。",
 "reading": "A: やすいほうがいいとおもう。\nB: いちりあるけど、ひんしつもだいじだよ。",
 "en": "A: Cheaper is better, I think.\nB: There's something in that, but quality matters.",
-"part": "一理ある"
+"part": "一理ある",
+"mark": "There's something in that"
 },
 {
 "ja": "君の言うことにも一理ある。",
 "reading": "きみのいうことにもいちりある。",
 "en": "What you say has some merit.",
-"part": "一理ある"
+"part": "一理ある",
+"mark": "has some merit"
 }
 ]
 },
@@ -4739,19 +5152,22 @@
 "ja": "日本人はみんなそうだとは、一概には言えません。",
 "reading": "にほんじんはみんなそうだとは、いちがいにはいえません。",
 "en": "You can't say all Japanese people are like that.",
-"part": "一概には言えません"
+"part": "一概には言えません",
+"mark": "You can't say all"
 },
 {
 "ja": "A: 大企業のほうが安定してるよね。\nB: 一概には言えないよ。",
 "reading": "A: だいきぎょうのほうがあんていしてるよね。\nB: いちがいにはいえないよ。",
 "en": "A: Big companies are more stable, right?\nB: You can't say that for sure.",
-"part": "一概には言えない"
+"part": "一概には言えない",
+"mark": "You can't say that for sure"
 },
 {
 "ja": "結果は一概には言えません。",
 "reading": "けっかはいちがいにはいえません。",
 "en": "The outcome can't be stated in general.",
-"part": "一概には言えません"
+"part": "一概には言えません",
+"mark": "can't be stated in general"
 }
 ]
 },
@@ -4770,19 +5186,22 @@
 "ja": "あまり気が進まないんです。",
 "reading": "あまりきがすすまないんです。",
 "en": "I'm not very keen on it.",
-"part": "気が進まない"
+"part": "気が進まない",
+"mark": "not very keen"
 },
 {
 "ja": "A: 飲み会、行く？\nB: うーん、ちょっと気が進まないな。",
 "reading": "A: のみかい、いく？\nB: うーん、ちょっときがすすまないな。",
 "en": "A: Are you going to the drinking party?\nB: Hmm, I'm not really feeling it.",
-"part": "気が進まない"
+"part": "気が進まない",
+"mark": "I'm not really feeling it"
 },
 {
 "ja": "気が進まないけど、行ってくるよ。",
 "reading": "きがすすまないけど、いってくるよ。",
 "en": "I don't feel like it, but I'll go.",
-"part": "気が進まない"
+"part": "気が進まない",
+"mark": "I don't feel like it"
 }
 ]
 },
@@ -4801,19 +5220,22 @@
 "ja": "その方針に異論はありません。",
 "reading": "そのほうしんにいろんはありません。",
 "en": "I have no objection to that policy.",
-"part": "異論はありません"
+"part": "異論はありません",
+"mark": "I have no objection"
 },
 {
 "ja": "A: この案でよろしいですか。\nB: はい、異論はありません。",
 "reading": "A: このあんでよろしいですか。\nB: はい、いろんはありません。",
 "en": "A: Is this plan acceptable?\nB: Yes, no objections.",
-"part": "異論はありません"
+"part": "異論はありません",
+"mark": "no objections"
 },
 {
 "ja": "特に異論がなければ、これで進めます。",
 "reading": "とくにいろんがなければ、これですすめます。",
 "en": "If there are no objections, we will proceed with this.",
-"part": "異論がなければ"
+"part": "異論がなければ",
+"mark": "If there are no objections"
 }
 ]
 },
@@ -4832,19 +5254,22 @@
 "ja": "申し訳ありませんが、お断りします。",
 "reading": "もうしわけありませんが、おことわりします。",
 "en": "I'm sorry, but I must decline.",
-"part": "お断りします"
+"part": "お断りします",
+"mark": "I must decline"
 },
 {
 "ja": "A: この条件で契約しませんか。\nB: 残念ですが、お断りします。",
 "reading": "A: このじょうけんでけいやくしませんか。\nB: ざんねんですが、おことわりします。",
 "en": "A: Shall we sign on these terms?\nB: Regrettably, I must decline.",
-"part": "お断りします"
+"part": "お断りします",
+"mark": "I must decline"
 },
 {
 "ja": "勧誘は、お断りします。",
 "reading": "かんゆうは、おことわりします。",
 "en": "Solicitation is declined.",
-"part": "お断りします"
+"part": "お断りします",
+"mark": "is declined"
 }
 ]
 },
@@ -4863,19 +5288,22 @@
 "ja": "準備は早いに越したことはない。",
 "reading": "じゅんびははやいにこしたことはない。",
 "en": "It's best to prepare early.",
-"part": "に越したことはない"
+"part": "に越したことはない",
+"mark": "It's best to"
 },
 {
 "ja": "A: 保険に入るべき？\nB: 入るに越したことはないよ。",
 "reading": "A: ほけんにはいるべき？\nB: はいるにこしたことはないよ。",
 "en": "A: Should I get insurance?\nB: It's certainly better if you do.",
-"part": "に越したことはない"
+"part": "に越したことはない",
+"mark": "It's certainly better if"
 },
 {
 "ja": "安全に越したことはありません。",
 "reading": "あんぜんにこしたことはありません。",
 "en": "Nothing beats being safe.",
-"part": "に越したことはありません"
+"part": "に越したことはありません",
+"mark": "Nothing beats"
 }
 ]
 },
@@ -4894,13 +5322,15 @@
 "ja": "お名前は何ですか。",
 "reading": "おなまえはなんですか。",
 "en": "What is your name?",
-"part": "お名前は何ですか"
+"part": "お名前は何ですか",
+"mark": "What is your name"
 },
 {
 "ja": "A：お名前は何ですか。\nB：リーです。",
 "reading": "A：おなまえはなんですか。\nB：リーです。",
 "en": "A: What is your name?\nB: It's Lee.",
-"part": "お名前は何ですか"
+"part": "お名前は何ですか",
+"mark": "What is your name"
 },
 {
 "ja": "お名前を教えてください。",
@@ -4924,19 +5354,22 @@
 "ja": "アメリカから来ました。",
 "reading": "アメリカからきました。",
 "en": "I'm from America.",
-"part": "から来ました"
+"part": "から来ました",
+"mark": "I'm from"
 },
 {
 "ja": "A：どちらから来ましたか。\nB：ブラジルから来ました。",
 "reading": "A：どちらからきましたか。\nB：ブラジルからきました。",
 "en": "A: Where are you from?\nB: I'm from Brazil.",
-"part": "から来ました"
+"part": "から来ました",
+"mark": "I'm from"
 },
 {
 "ja": "大阪から来ました、鈴木です。",
 "reading": "おおさかからきました、すずきです。",
 "en": "I'm Suzuki, from Osaka.",
-"part": "から来ました"
+"part": "から来ました",
+"mark": "from"
 }
 ]
 },
@@ -4955,19 +5388,22 @@
 "ja": "日本語はまだ上手じゃありません。",
 "reading": "にほんごはまだじょうずじゃありません。",
 "en": "My Japanese isn't good yet.",
-"part": "日本語はまだ上手じゃありません"
+"part": "日本語はまだ上手じゃありません",
+"mark": "My Japanese isn't good yet"
 },
 {
 "ja": "A：日本語がお上手ですね。\nB：いえ、まだ上手じゃありません。",
 "reading": "A：にほんごがおじょうずですね。\nB：いえ、まだじょうずじゃありません。",
 "en": "A: Your Japanese is good.\nB: No, it's not good yet.",
-"part": "まだ上手じゃありません"
+"part": "まだ上手じゃありません",
+"mark": "it's not good yet"
 },
 {
 "ja": "まだ上手じゃありませんが、頑張ります。",
 "reading": "まだじょうずじゃありませんが、がんばります。",
 "en": "It isn't good yet, but I'll do my best.",
-"part": "まだ上手じゃありません"
+"part": "まだ上手じゃありません",
+"mark": "It isn't good yet"
 }
 ]
 },
@@ -4986,19 +5422,22 @@
 "ja": "こちらこそ、よろしくお願いします。",
 "reading": "こちらこそ、よろしくおねがいします。",
 "en": "Likewise, pleased to meet you.",
-"part": "こちらこそ"
+"part": "こちらこそ",
+"mark": "Likewise"
 },
 {
 "ja": "A：ありがとうございました。\nB：いえ、こちらこそ。",
 "reading": "A：ありがとうございました。\nB：いえ、こちらこそ。",
 "en": "A: Thank you very much.\nB: No, thank you.",
-"part": "こちらこそ"
+"part": "こちらこそ",
+"mark": "No, thank you"
 },
 {
 "ja": "A：お会いできてうれしいです。\nB：こちらこそ！",
 "reading": "A：おあいできてうれしいです。\nB：こちらこそ！",
 "en": "A: I'm glad to meet you.\nB: Me too!",
-"part": "こちらこそ"
+"part": "こちらこそ",
+"mark": "Me too"
 }
 ]
 },
@@ -5017,19 +5456,22 @@
 "ja": "お会いできて嬉しいです。",
 "reading": "おあいできてうれしいです。",
 "en": "I'm glad to meet you.",
-"part": "お会いできて嬉しいです"
+"part": "お会いできて嬉しいです",
+"mark": "I'm glad to meet you"
 },
 {
 "ja": "A：やっとお会いできて嬉しいです。\nB：私もです。",
 "reading": "A：やっとおあいできてうれしいです。\nB：わたしもです。",
 "en": "A: I'm glad to finally meet you.\nB: Me too.",
-"part": "お会いできて嬉しいです"
+"part": "お会いできて嬉しいです",
+"mark": "I'm glad to|meet you"
 },
 {
 "ja": "今日はお会いできて嬉しかったです。",
 "reading": "きょうはおあいできてうれしかったです。",
 "en": "I was glad to meet you today.",
-"part": "お会いできて嬉しかったです"
+"part": "お会いできて嬉しかったです",
+"mark": "I was glad to meet you"
 }
 ]
 },
@@ -5048,13 +5490,15 @@
 "ja": "ご出身はどちらですか。",
 "reading": "ごしゅっしんはどちらですか。",
 "en": "Where are you from?",
-"part": "ご出身はどちらですか"
+"part": "ご出身はどちらですか",
+"mark": "Where are you from"
 },
 {
 "ja": "A：出身はどちらですか。\nB：北海道です。",
 "reading": "A：しゅっしんはどちらですか。\nB：ほっかいどうです。",
 "en": "A: Where are you from?\nB: Hokkaido.",
-"part": "出身はどちらですか"
+"part": "出身はどちらですか",
+"mark": "Where are you from"
 },
 {
 "ja": "私は京都の出身です。",
@@ -5078,13 +5522,15 @@
 "ja": "お仕事は何ですか。",
 "reading": "おしごとはなんですか。",
 "en": "What do you do for work?",
-"part": "お仕事は何ですか"
+"part": "お仕事は何ですか",
+"mark": "What do you do for work"
 },
 {
 "ja": "A：お仕事は何ですか。\nB：先生です。",
 "reading": "A：おしごとはなんですか。\nB：せんせいです。",
 "en": "A: What do you do?\nB: I'm a teacher.",
-"part": "お仕事は何ですか"
+"part": "お仕事は何ですか",
+"mark": "What do you do"
 },
 {
 "ja": "どんなお仕事をされていますか。",
@@ -5108,19 +5554,22 @@
 "ja": "銀行で働いています。",
 "reading": "ぎんこうではたらいています。",
 "en": "I work at a bank.",
-"part": "で働いています"
+"part": "で働いています",
+"mark": "I work at"
 },
 {
 "ja": "A：どこで働いていますか。\nB：東京の病院で働いています。",
 "reading": "A：どこではたらいていますか。\nB：とうきょうのびょういんではたらいています。",
 "en": "A: Where do you work?\nB: I work at a hospital in Tokyo.",
-"part": "で働いています"
+"part": "で働いています",
+"mark": "I work at"
 },
 {
 "ja": "今はカフェで働いています。",
 "reading": "いまはカフェではたらいています。",
 "en": "Right now I work at a cafe.",
-"part": "で働いています"
+"part": "で働いています",
+"mark": "I work at"
 }
 ]
 },
@@ -5139,13 +5588,15 @@
 "ja": "趣味は何ですか。",
 "reading": "しゅみはなんですか。",
 "en": "What's your hobby?",
-"part": "趣味は何ですか"
+"part": "趣味は何ですか",
+"mark": "What's your hobby"
 },
 {
 "ja": "A：趣味は何ですか。\nB：料理です。",
 "reading": "A：しゅみはなんですか。\nB：りょうりです。",
 "en": "A: What are your hobbies?\nB: Cooking.",
-"part": "趣味は何ですか"
+"part": "趣味は何ですか",
+"mark": "What are your hobbies"
 },
 {
 "ja": "私の趣味は旅行です。",
@@ -5169,19 +5620,22 @@
 "ja": "ケンと呼んでください。",
 "reading": "ケンとよんでください。",
 "en": "Please call me Ken.",
-"part": "と呼んでください"
+"part": "と呼んでください",
+"mark": "Please call me"
 },
 {
 "ja": "A：何とお呼びしましょうか。\nB：マリーと呼んでください。",
 "reading": "A：なんとおよびしましょうか。\nB：マリーとよんでください。",
 "en": "A: What shall I call you?\nB: Please call me Marie.",
-"part": "と呼んでください"
+"part": "と呼んでください",
+"mark": "Please call me"
 },
 {
 "ja": "下の名前で呼んでください。",
 "reading": "したのなまえでよんでください。",
 "en": "Please call me by my first name.",
-"part": "で呼んでください"
+"part": "で呼んでください",
+"mark": "Please call me"
 }
 ]
 },
@@ -5200,13 +5654,15 @@
 "ja": "ご紹介します。こちらは山本さんです。",
 "reading": "ごしょうかいします。こちらはやまもとさんです。",
 "en": "Let me introduce you. This is Mr. Yamamoto.",
-"part": "ご紹介します"
+"part": "ご紹介します",
+"mark": "Let me introduce you"
 },
 {
 "ja": "A：友達を紹介します。\nB：はじめまして。",
 "reading": "A：ともだちをしょうかいします。\nB：はじめまして。",
 "en": "A: I'll introduce my friend.\nB: Nice to meet you.",
-"part": "紹介します"
+"part": "紹介します",
+"mark": "I'll introduce"
 },
 {
 "ja": "こちらが私の上司です。",
@@ -5230,19 +5686,22 @@
 "ja": "以前お会いしましたね。",
 "reading": "いぜんおあいしましたね。",
 "en": "We've met before, haven't we?",
-"part": "以前お会いしましたね"
+"part": "以前お会いしましたね",
+"mark": "We've met before, haven't we"
 },
 {
 "ja": "A：以前お会いしましたよね。\nB：ええ、去年の会議で。",
 "reading": "A：いぜんおあいしましたよね。\nB：ええ、きょねんのかいぎで。",
 "en": "A: We've met before, right?\nB: Yes, at last year's meeting.",
-"part": "以前お会いしましたよね"
+"part": "以前お会いしましたよね",
+"mark": "We've met before, right"
 },
 {
 "ja": "どこかでお会いしましたか。",
 "reading": "どこかでおあいしましたか。",
 "en": "Have we met somewhere?",
-"part": "お会いしましたか"
+"part": "お会いしましたか",
+"mark": "Have we met"
 }
 ]
 },
@@ -5261,19 +5720,22 @@
 "ja": "では、自己紹介させていただきます。",
 "reading": "では、じこしょうかいさせていただきます。",
 "en": "Well then, allow me to introduce myself.",
-"part": "自己紹介させていただきます"
+"part": "自己紹介させていただきます",
+"mark": "allow me to introduce myself"
 },
 {
 "ja": "A：自己紹介をお願いします。\nB：はい、自己紹介させていただきます。",
 "reading": "A：じこしょうかいをおねがいします。\nB：はい、じこしょうかいさせていただきます。",
 "en": "A: Please introduce yourself.\nB: Yes, allow me to do so.",
-"part": "自己紹介させていただきます"
+"part": "自己紹介させていただきます",
+"mark": "allow me to do so"
 },
 {
 "ja": "まず自己紹介させていただきます。",
 "reading": "まずじこしょうかいさせていただきます。",
 "en": "First, let me introduce myself.",
-"part": "自己紹介させていただきます"
+"part": "自己紹介させていただきます",
+"mark": "let me introduce myself"
 }
 ]
 },
@@ -5292,13 +5754,15 @@
 "ja": "失礼ですが、どちら様ですか。",
 "reading": "しつれいですが、どちらさまですか。",
 "en": "Excuse me, who are you, please?",
-"part": "失礼ですが、どちら様ですか"
+"part": "失礼ですが、どちら様ですか",
+"mark": "Excuse me, who are you, please"
 },
 {
 "ja": "A：失礼ですが、どちら様でしょうか。\nB：山田商事の佐藤です。",
 "reading": "A：しつれいですが、どちらさまでしょうか。\nB：やまだしょうじのさとうです。",
 "en": "A: Excuse me, who may I say is calling?\nB: Sato from Yamada Trading.",
-"part": "失礼ですが、どちら様でしょうか"
+"part": "失礼ですが、どちら様でしょうか",
+"mark": "Excuse me, who may I say is calling"
 },
 {
 "ja": "失礼ですが、お名前は？",
@@ -5322,19 +5786,22 @@
 "ja": "今後ともよろしくお願いいたします。",
 "reading": "こんごともよろしくおねがいいたします。",
 "en": "I look forward to your continued support.",
-"part": "今後ともよろしくお願いいたします"
+"part": "今後ともよろしくお願いいたします",
+"mark": "I look forward to your continued support"
 },
 {
 "ja": "A：本日はありがとうございました。\nB：今後ともよろしくお願いいたします。",
 "reading": "A：ほんじつはありがとうございました。\nB：こんごともよろしくおねがいいたします。",
 "en": "A: Thank you for today.\nB: We look forward to working with you.",
-"part": "今後ともよろしくお願いいたします"
+"part": "今後ともよろしくお願いいたします",
+"mark": "We look forward to working with you"
 },
 {
 "ja": "今後ともどうぞよろしくお願いいたします。",
 "reading": "こんごともどうぞよろしくおねがいいたします。",
 "en": "We hope for your continued favor.",
-"part": "今後ともどうぞよろしくお願いいたします"
+"part": "今後ともどうぞよろしくお願いいたします",
+"mark": "We hope for your continued favor"
 }
 ]
 },
@@ -5353,13 +5820,15 @@
 "ja": "名刺を頂戴します。",
 "reading": "めいしをちょうだいします。",
 "en": "I'll receive your card.",
-"part": "名刺を頂戴します"
+"part": "名刺を頂戴します",
+"mark": "I'll receive your card"
 },
 {
 "ja": "A：名刺を交換させてください。\nB：はい、頂戴します。",
 "reading": "A：めいしをこうかんさせてください。\nB：はい、ちょうだいします。",
 "en": "A: Let's exchange business cards.\nB: Yes, thank you, I'll take it.",
-"part": "頂戴します"
+"part": "頂戴します",
+"mark": "I'll take it"
 },
 {
 "ja": "申し遅れましたが、名刺をどうぞ。",
@@ -5383,19 +5852,22 @@
 "ja": "初めてお目にかかります。",
 "reading": "はじめておめにかかります。",
 "en": "I have the honor of meeting you for the first time.",
-"part": "初めてお目にかかります"
+"part": "初めてお目にかかります",
+"mark": "I have the honor of meeting you for the first time"
 },
 {
 "ja": "A：初めてお目にかかります。\nB：こちらこそ、お会いできて光栄です。",
 "reading": "A：はじめておめにかかります。\nB：こちらこそ、おあいできてこうえいです。",
 "en": "A: I have the honor of meeting you.\nB: The honor is mine.",
-"part": "初めてお目にかかります"
+"part": "初めてお目にかかります",
+"mark": "I have the honor of meeting you"
 },
 {
 "ja": "お目にかかれて光栄です。",
 "reading": "おめにかかれてこうえいです。",
 "en": "It's an honor to meet you.",
-"part": "お目にかかれて"
+"part": "お目にかかれて",
+"mark": "meet you"
 }
 ]
 },
@@ -5414,19 +5886,22 @@
 "ja": "お名前はかねがね伺っております。",
 "reading": "おなまえはかねがねうかがっております。",
 "en": "I've heard your name for a long time.",
-"part": "お名前はかねがね伺っております"
+"part": "お名前はかねがね伺っております",
+"mark": "I've heard your name for a long time"
 },
 {
 "ja": "A：先生のお名前はかねがね伺っております。\nB：恐れ入ります。",
 "reading": "A：せんせいのおなまえはかねがねうかがっております。\nB：おそれいります。",
 "en": "A: I've long heard of you, professor.\nB: You are too kind.",
-"part": "お名前はかねがね伺っております"
+"part": "お名前はかねがね伺っております",
+"mark": "I've long heard of you"
 },
 {
 "ja": "お噂はかねがね伺っております。",
 "reading": "おうわさはかねがねうかがっております。",
 "en": "I've heard much about you.",
-"part": "かねがね伺っております"
+"part": "かねがね伺っております",
+"mark": "I've heard much about you"
 }
 ]
 },
@@ -5445,19 +5920,22 @@
 "ja": "お元気ですか。",
 "reading": "おげんきですか。",
 "en": "How are you?",
-"part": "お元気ですか"
+"part": "お元気ですか",
+"mark": "How are you"
 },
 {
 "ja": "A：お元気ですか。\nB：はい、元気です。あなたは？",
 "reading": "A：おげんきですか。\nB：はい、げんきです。あなたは？",
 "en": "A: How are you?\nB: I'm fine. And you?",
-"part": "お元気ですか"
+"part": "お元気ですか",
+"mark": "How are you"
 },
 {
 "ja": "先生、お久しぶりです。お元気ですか。",
 "reading": "せんせい、おひさしぶりです。おげんきですか。",
 "en": "Teacher, it's been a while. How are you?",
-"part": "お元気ですか"
+"part": "お元気ですか",
+"mark": "How are you"
 }
 ]
 },
@@ -5476,19 +5954,22 @@
 "ja": "最近どう？",
 "reading": "さいきんどう？",
 "en": "How's it going lately?",
-"part": "最近どう"
+"part": "最近どう",
+"mark": "How's it going lately"
 },
 {
 "ja": "A：最近どう？\nB：まあまあかな。",
 "reading": "A：さいきんどう？\nB：まあまあかな。",
 "en": "A: How are things?\nB: So-so, I guess.",
-"part": "最近どう"
+"part": "最近どう",
+"mark": "How are things"
 },
 {
 "ja": "最近いかがですか。",
 "reading": "さいきんいかがですか。",
 "en": "How have you been recently?",
-"part": "最近いかがですか"
+"part": "最近いかがですか",
+"mark": "How have you been recently"
 }
 ]
 },
@@ -5507,19 +5988,22 @@
 "ja": "今日はいい天気ですね。",
 "reading": "きょうはいいてんきですね。",
 "en": "It's nice weather today.",
-"part": "いい天気ですね"
+"part": "いい天気ですね",
+"mark": "It's nice weather"
 },
 {
 "ja": "A：いい天気ですね。\nB：本当ですね。",
 "reading": "A：いいてんきですね。\nB：ほんとうですね。",
 "en": "A: Nice weather.\nB: It really is.",
-"part": "いい天気ですね"
+"part": "いい天気ですね",
+"mark": "Nice weather"
 },
 {
 "ja": "明日もいい天気だといいですね。",
 "reading": "あしたもいいてんきだといいですね。",
 "en": "I hope tomorrow is nice too.",
-"part": "いい天気だ"
+"part": "いい天気だ",
+"mark": "nice"
 }
 ]
 },
@@ -5538,13 +6022,15 @@
 "ja": "寒くなりましたね。",
 "reading": "さむくなりましたね。",
 "en": "It's gotten cold, hasn't it?",
-"part": "寒くなりましたね"
+"part": "寒くなりましたね",
+"mark": "It's gotten cold, hasn't it"
 },
 {
 "ja": "A：だいぶ寒くなりましたね。\nB：ええ、もう冬ですね。",
 "reading": "A：だいぶさむくなりましたね。\nB：ええ、もうふゆですね。",
 "en": "A: It's gotten quite cold.\nB: Yes, it's already winter.",
-"part": "寒くなりましたね"
+"part": "寒くなりましたね",
+"mark": "It's gotten quite cold"
 },
 {
 "ja": "急に暑くなりましたね。",
@@ -5568,19 +6054,22 @@
 "ja": "そのバッグ、素敵ですね。",
 "reading": "そのバッグ、すてきですね。",
 "en": "That bag is lovely.",
-"part": "素敵ですね"
+"part": "素敵ですね",
+"mark": "lovely"
 },
 {
 "ja": "A：新しい家に引っ越しました。\nB：素敵ですね。",
 "reading": "A：あたらしいいえにひっこしました。\nB：すてきですね。",
 "en": "A: I moved into a new house.\nB: How nice.",
-"part": "素敵ですね"
+"part": "素敵ですね",
+"mark": "How nice"
 },
 {
 "ja": "素敵なお店ですね。",
 "reading": "すてきなおみせですね。",
 "en": "It's a lovely shop.",
-"part": "素敵な"
+"part": "素敵な",
+"mark": "lovely"
 }
 ]
 },
@@ -5599,19 +6088,22 @@
 "ja": "この猫、かわいい！",
 "reading": "このねこ、かわいい！",
 "en": "This cat is so cute!",
-"part": "かわいい"
+"part": "かわいい",
+"mark": "cute"
 },
 {
 "ja": "A：見て、このキーホルダー。\nB：わあ、かわいい。",
 "reading": "A：みて、このキーホルダー。\nB：わあ、かわいい。",
 "en": "A: Look at this key chain.\nB: Wow, cute.",
-"part": "かわいい"
+"part": "かわいい",
+"mark": "cute"
 },
 {
 "ja": "赤ちゃん、かわいいですね。",
 "reading": "あかちゃん、かわいいですね。",
 "en": "Your baby is cute.",
-"part": "かわいい"
+"part": "かわいい",
+"mark": "cute"
 }
 ]
 },
@@ -5630,19 +6122,22 @@
 "ja": "満点ですか。すごいですね。",
 "reading": "まんてんですか。すごいですね。",
 "en": "A perfect score? Amazing.",
-"part": "すごいですね"
+"part": "すごいですね",
+"mark": "Amazing"
 },
 {
 "ja": "A：毎日走っています。\nB：すごいですね。",
 "reading": "A：まいにちはしっています。\nB：すごいですね。",
 "en": "A: I run every day.\nB: That's amazing.",
-"part": "すごいですね"
+"part": "すごいですね",
+"mark": "That's amazing"
 },
 {
 "ja": "五か国語を話せるなんて、すごい。",
 "reading": "ごかこくごをはなせるなんて、すごい。",
 "en": "Speaking five languages, wow.",
-"part": "すごい"
+"part": "すごい",
+"mark": "wow"
 }
 ]
 },
@@ -5661,19 +6156,22 @@
 "ja": "いえいえ、まだまだです。",
 "reading": "いえいえ、まだまだです。",
 "en": "No no, I still have a long way to go.",
-"part": "いえいえ、まだまだです"
+"part": "いえいえ、まだまだです",
+"mark": "No no, I still have a long way to go"
 },
 {
 "ja": "A：日本語がお上手ですね。\nB：いえいえ、まだまだです。",
 "reading": "A：にほんごがおじょうずですね。\nB：いえいえ、まだまだです。",
 "en": "A: Your Japanese is good.\nB: No no, I have far to go.",
-"part": "いえいえ、まだまだです"
+"part": "いえいえ、まだまだです",
+"mark": "No no, I have far to go"
 },
 {
 "ja": "まだまだ勉強中です。",
 "reading": "まだまだべんきょうちゅうです。",
 "en": "I'm still studying.",
-"part": "まだまだ"
+"part": "まだまだ",
+"mark": "still"
 }
 ]
 },
@@ -5692,19 +6190,22 @@
 "ja": "今日は楽しかったです。",
 "reading": "きょうはたのしかったです。",
 "en": "Today was fun.",
-"part": "楽しかったです"
+"part": "楽しかったです",
+"mark": "was fun"
 },
 {
 "ja": "A：旅行はどうでしたか。\nB：とても楽しかったです。",
 "reading": "A：りょこうはどうでしたか。\nB：とてもたのしかったです。",
 "en": "A: How was the trip?\nB: It was a lot of fun.",
-"part": "楽しかったです"
+"part": "楽しかったです",
+"mark": "It was a lot of fun"
 },
 {
 "ja": "また遊びましょう。楽しかったです。",
 "reading": "またあそびましょう。たのしかったです。",
 "en": "Let's hang out again. It was fun.",
-"part": "楽しかったです"
+"part": "楽しかったです",
+"mark": "It was fun"
 }
 ]
 },
@@ -5723,19 +6224,22 @@
 "ja": "ああ、疲れた。",
 "reading": "ああ、つかれた。",
 "en": "Ah, I'm tired.",
-"part": "疲れた"
+"part": "疲れた",
+"mark": "I'm tired"
 },
 {
 "ja": "A：今日はどうだった？\nB：疲れたよ。",
 "reading": "A：きょうはどうだった？\nB：つかれたよ。",
 "en": "A: How was your day?\nB: I'm tired.",
-"part": "疲れた"
+"part": "疲れた",
+"mark": "I'm tired"
 },
 {
 "ja": "今日は朝から疲れました。",
 "reading": "きょうはあさからつかれました。",
 "en": "I've been tired since the morning.",
-"part": "疲れました"
+"part": "疲れました",
+"mark": "I've been tired"
 }
 ]
 },
@@ -5754,19 +6258,22 @@
 "ja": "初めてなので、緊張します。",
 "reading": "はじめてなので、きんちょうします。",
 "en": "It's my first time, so I'm nervous.",
-"part": "緊張します"
+"part": "緊張します",
+"mark": "I'm nervous"
 },
 {
 "ja": "A：面接、緊張します。\nB：大丈夫、頑張って。",
 "reading": "A：めんせつ、きんちょうします。\nB：だいじょうぶ、がんばって。",
 "en": "A: I'm nervous about the interview.\nB: It'll be fine, good luck.",
-"part": "緊張します"
+"part": "緊張します",
+"mark": "I'm nervous"
 },
 {
 "ja": "人前で話すと緊張します。",
 "reading": "ひとまえではなすときんちょうします。",
 "en": "I get nervous speaking in front of people.",
-"part": "緊張します"
+"part": "緊張します",
+"mark": "I get nervous"
 }
 ]
 },
@@ -5785,19 +6292,22 @@
 "ja": "友達がいなくなってさみしいです。",
 "reading": "ともだちがいなくなってさみしいです。",
 "en": "I feel lonely without my friend.",
-"part": "さみしいです"
+"part": "さみしいです",
+"mark": "I feel lonely"
 },
 {
 "ja": "A：来週、帰国します。\nB：えっ、さみしくなりますね。",
 "reading": "A：らいしゅう、きこくします。\nB：えっ、さみしくなりますね。",
 "en": "A: I go home next week.\nB: Oh, I'll miss you.",
-"part": "さみしくなります"
+"part": "さみしくなります",
+"mark": "I'll miss you"
 },
 {
 "ja": "一人だとさみしいです。",
 "reading": "ひとりだとさみしいです。",
 "en": "I feel lonely when I'm alone.",
-"part": "さみしいです"
+"part": "さみしいです",
+"mark": "I feel lonely"
 }
 ]
 },
@@ -5816,19 +6326,22 @@
 "ja": "試合に勝てなくて残念ですね。",
 "reading": "しあいにかてなくてざんねんですね。",
 "en": "It's too bad you couldn't win the match.",
-"part": "残念ですね"
+"part": "残念ですね",
+"mark": "It's too bad"
 },
 {
 "ja": "A：行けなくなりました。\nB：それは残念ですね。",
 "reading": "A：いけなくなりました。\nB：それはざんねんですね。",
 "en": "A: I can't go anymore.\nB: That's a shame.",
-"part": "残念ですね"
+"part": "残念ですね",
+"mark": "That's a shame"
 },
 {
 "ja": "みんなに会えなくて残念でした。",
 "reading": "みんなにあえなくてざんねんでした。",
 "en": "It was a pity I couldn't meet everyone.",
-"part": "残念でした"
+"part": "残念でした",
+"mark": "It was a pity"
 }
 ]
 },
@@ -5847,19 +6360,22 @@
 "ja": "合格したんですか。それはよかったですね。",
 "reading": "ごうかくしたんですか。それはよかったですね。",
 "en": "You passed? That's great.",
-"part": "それはよかったですね"
+"part": "それはよかったですね",
+"mark": "That's great"
 },
 {
 "ja": "A：病気が治りました。\nB：それはよかったですね。",
 "reading": "A：びょうきがなおりました。\nB：それはよかったですね。",
 "en": "A: I've recovered from my illness.\nB: That's good to hear.",
-"part": "それはよかったですね"
+"part": "それはよかったですね",
+"mark": "That's good to hear"
 },
 {
 "ja": "無事に着いてよかったね。",
 "reading": "ぶじについてよかったね。",
 "en": "Glad you arrived safely.",
-"part": "よかったね"
+"part": "よかったね",
+"mark": "Glad"
 }
 ]
 },
@@ -5878,19 +6394,22 @@
 "ja": "来月ヨーロッパへ行くんですか。羨ましいです。",
 "reading": "らいげつヨーロッパへいくんですか。うらやましいです。",
 "en": "You're going to Europe next month? I'm jealous.",
-"part": "羨ましいです"
+"part": "羨ましいです",
+"mark": "I'm jealous"
 },
 {
 "ja": "A：明日から休みなんだ。\nB：羨ましいなあ。",
 "reading": "A：あしたからやすみなんだ。\nB：うらやましいなあ。",
 "en": "A: I'm off from tomorrow.\nB: I'm so jealous.",
-"part": "羨ましい"
+"part": "羨ましい",
+"mark": "I'm so jealous"
 },
 {
 "ja": "あなたの才能が羨ましいです。",
 "reading": "あなたのさいのうがうらやましいです。",
 "en": "I envy your talent.",
-"part": "羨ましいです"
+"part": "羨ましいです",
+"mark": "I envy"
 }
 ]
 },
@@ -5909,19 +6428,22 @@
 "ja": "その映画に感動しました。",
 "reading": "そのえいがにかんどうしました。",
 "en": "I was deeply moved by that film.",
-"part": "感動しました"
+"part": "感動しました",
+"mark": "I was deeply moved"
 },
 {
 "ja": "A：コンサートはどうでしたか。\nB：感動しました。",
 "reading": "A：コンサートはどうでしたか。\nB：かんどうしました。",
 "en": "A: How was the concert?\nB: I was moved.",
-"part": "感動しました"
+"part": "感動しました",
+"mark": "I was moved"
 },
 {
 "ja": "先生のお話に感動しました。",
 "reading": "せんせいのおはなしにかんどうしました。",
 "en": "I was moved by your talk, teacher.",
-"part": "感動しました"
+"part": "感動しました",
+"mark": "I was moved"
 }
 ]
 },
@@ -5940,19 +6462,22 @@
 "ja": "無事に終わってほっとしました。",
 "reading": "ぶじにおわってほっとしました。",
 "en": "I'm relieved it ended safely.",
-"part": "ほっとしました"
+"part": "ほっとしました",
+"mark": "I'm relieved"
 },
 {
 "ja": "A：試験、受かったよ。\nB：ほっとしたでしょう。",
 "reading": "A：しけん、うかったよ。\nB：ほっとしたでしょう。",
 "en": "A: I passed the exam.\nB: You must be relieved.",
-"part": "ほっとした"
+"part": "ほっとした",
+"mark": "You must be relieved"
 },
 {
 "ja": "あなたの声を聞いてほっとしました。",
 "reading": "あなたのこえをきいてほっとしました。",
 "en": "Hearing your voice made me relieved.",
-"part": "ほっとしました"
+"part": "ほっとしました",
+"mark": "made me relieved"
 }
 ]
 },
@@ -5971,19 +6496,22 @@
 "ja": "明日の旅行にわくわくします。",
 "reading": "あしたのりょこうにわくわくします。",
 "en": "I'm excited for tomorrow's trip.",
-"part": "わくわくします"
+"part": "わくわくします",
+"mark": "I'm excited"
 },
 {
 "ja": "A：もうすぐ誕生日だね。\nB：うん、わくわくする。",
 "reading": "A：もうすぐたんじょうびだね。\nB：うん、わくわくする。",
 "en": "A: Your birthday is soon.\nB: Yeah, I'm excited.",
-"part": "わくわくする"
+"part": "わくわくする",
+"mark": "I'm excited"
 },
 {
 "ja": "新しい仕事にわくわくしています。",
 "reading": "あたらしいしごとにわくわくしています。",
 "en": "I'm excited about the new job.",
-"part": "わくわくしています"
+"part": "わくわくしています",
+"mark": "I'm excited"
 }
 ]
 },
@@ -6002,19 +6530,22 @@
 "ja": "明日の会議を思うと気が重い。",
 "reading": "あしたのかいぎをおもうときがおもい。",
 "en": "I dread tomorrow's meeting.",
-"part": "気が重い"
+"part": "気が重い",
+"mark": "I dread"
 },
 {
 "ja": "A：どうしたの？\nB：試験のことで気が重いんだ。",
 "reading": "A：どうしたの？\nB：しけんのことできがおもいんだ。",
 "en": "A: What's wrong?\nB: I'm dreading the exam.",
-"part": "気が重い"
+"part": "気が重い",
+"mark": "I'm dreading"
 },
 {
 "ja": "謝りに行くのは気が重いです。",
 "reading": "あやまりにいくのはきがおもいです。",
 "en": "I dread going to apologise.",
-"part": "気が重い"
+"part": "気が重い",
+"mark": "I dread"
 }
 ]
 },
@@ -6033,19 +6564,22 @@
 "ja": "先生には頭が上がりません。",
 "reading": "せんせいにはあたまがあがりません。",
 "en": "I can never repay my teacher's kindness.",
-"part": "頭が上がりません"
+"part": "頭が上がりません",
+"mark": "I can never repay"
 },
 {
 "ja": "A：奥さんには頭が上がらないんだ。\nB：どこも同じですよ。",
 "reading": "A：おくさんにはあたまがあがらないんだ。\nB：どこもおなじですよ。",
 "en": "A: I can't stand up to my wife.\nB: It's the same everywhere.",
-"part": "頭が上がらない"
+"part": "頭が上がらない",
+"mark": "I can't stand up to"
 },
 {
 "ja": "あなたの親切には頭が上がりません。",
 "reading": "あなたのしんせつにはあたまがあがりません。",
 "en": "I'm forever in your debt for your kindness.",
-"part": "頭が上がりません"
+"part": "頭が上がりません",
+"mark": "I'm forever in your debt"
 }
 ]
 },
@@ -6064,19 +6598,22 @@
 "ja": "あなたの努力には脱帽です。",
 "reading": "あなたのどりょくにはだつぼうです。",
 "en": "I take my hat off to your effort.",
-"part": "脱帽です"
+"part": "脱帽です",
+"mark": "I take my hat off"
 },
 {
 "ja": "A：一人で完成させたんです。\nB：それは脱帽です。",
 "reading": "A：ひとりでかんせいさせたんです。\nB：それはだつぼうです。",
 "en": "A: I finished it all by myself.\nB: I'm in awe.",
-"part": "脱帽です"
+"part": "脱帽です",
+"mark": "I'm in awe"
 },
 {
 "ja": "その技術には脱帽です。",
 "reading": "そのぎじゅつにはだつぼうです。",
 "en": "I'm in awe of that skill.",
-"part": "脱帽です"
+"part": "脱帽です",
+"mark": "I'm in awe"
 }
 ]
 },
@@ -6095,19 +6632,22 @@
 "ja": "そのシャツ、センスがいいですね。",
 "reading": "そのシャツ、センスがいいですね。",
 "en": "That shirt shows good taste.",
-"part": "センスがいいですね"
+"part": "センスがいいですね",
+"mark": "shows good taste"
 },
 {
 "ja": "A：この部屋は私が選びました。\nB：センスがいいですね。",
 "reading": "A：このへやはわたしがえらびました。\nB：センスがいいですね。",
 "en": "A: I chose this room's design.\nB: You have good taste.",
-"part": "センスがいいですね"
+"part": "センスがいいですね",
+"mark": "You have good taste"
 },
 {
 "ja": "音楽のセンスがいいですね。",
 "reading": "おんがくのセンスがいいですね。",
 "en": "You have good taste in music.",
-"part": "センスがいいですね"
+"part": "センスがいいですね",
+"mark": "You have good taste"
 }
 ]
 },
@@ -6126,19 +6666,22 @@
 "ja": "歌が上手ですね。",
 "reading": "うたがじょうずですね。",
 "en": "You're good at singing.",
-"part": "上手ですね"
+"part": "上手ですね",
+"mark": "You're good at"
 },
 {
 "ja": "A：これ、私が作りました。\nB：お上手ですね。",
 "reading": "A：これ、わたしがつくりました。\nB：おじょうずですね。",
 "en": "A: I made this.\nB: You're so good.",
-"part": "上手ですね"
+"part": "上手ですね",
+"mark": "You're so good"
 },
 {
 "ja": "料理がお上手ですね。",
 "reading": "りょうりがおじょうずですね。",
 "en": "You cook very well.",
-"part": "上手ですね"
+"part": "上手ですね",
+"mark": "very well"
 }
 ]
 },
@@ -6157,19 +6700,22 @@
 "ja": "すみません、駅はどこですか。",
 "reading": "すみません、えきはどこですか。",
 "en": "Excuse me, where is the station?",
-"part": "はどこですか"
+"part": "はどこですか",
+"mark": "where is"
 },
 {
 "ja": "トイレはどこですか。",
 "reading": "トイレはどこですか。",
 "en": "Where is the toilet?",
-"part": "はどこですか"
+"part": "はどこですか",
+"mark": "Where is"
 },
 {
 "ja": "A：郵便局はどこですか。\nB：あのビルの隣です。",
 "reading": "A：ゆうびんきょくはどこですか。\nB：あのビルのとなりです。",
 "en": "A: Where is the post office?\nB: Next to that building.",
-"part": "はどこですか"
+"part": "はどこですか",
+"mark": "Where is"
 }
 ]
 },
@@ -6188,19 +6734,22 @@
 "ja": "この道をまっすぐ行ってください。",
 "reading": "このみちをまっすぐいってください。",
 "en": "Please go straight along this road.",
-"part": "まっすぐ行ってください"
+"part": "まっすぐ行ってください",
+"mark": "Please go straight"
 },
 {
 "ja": "信号までまっすぐ行ってください。",
 "reading": "しんごうまでまっすぐいってください。",
 "en": "Go straight to the traffic light.",
-"part": "まっすぐ行ってください"
+"part": "まっすぐ行ってください",
+"mark": "Go straight"
 },
 {
 "ja": "A：銀行はどこですか。\nB：まっすぐ行って、左です。",
 "reading": "A：ぎんこうはどこですか。\nB：まっすぐいって、ひだりです。",
 "en": "A: Where is the bank?\nB: Go straight, then it's on the left.",
-"part": "まっすぐ行って"
+"part": "まっすぐ行って",
+"mark": "Go straight"
 }
 ]
 },
@@ -6219,7 +6768,8 @@
 "ja": "次の角を右に曲がってください。",
 "reading": "つぎのかどをみぎにまがってください。",
 "en": "Turn right at the next corner.",
-"part": "右に曲がってください"
+"part": "右に曲がってください",
+"mark": "Turn right"
 },
 {
 "ja": "信号を左に曲がってください。",
@@ -6230,7 +6780,8 @@
 "ja": "A：どう行きますか。\nB：二つ目の角を右に曲がってください。",
 "reading": "A：どういきますか。\nB：ふたつめのかどをみぎにまがってください。",
 "en": "A: How do I get there?\nB: Turn right at the second corner.",
-"part": "右に曲がってください"
+"part": "右に曲がってください",
+"mark": "Turn right"
 }
 ]
 },
@@ -6249,19 +6800,22 @@
 "ja": "東京駅までお願いします。",
 "reading": "とうきょうえきまでおねがいします。",
 "en": "To Tokyo Station, please.",
-"part": "までお願いします"
+"part": "までお願いします",
+"mark": "To|please"
 },
 {
 "ja": "この住所までお願いします。",
 "reading": "このじゅうしょまでおねがいします。",
 "en": "To this address, please.",
-"part": "までお願いします"
+"part": "までお願いします",
+"mark": "To|please"
 },
 {
 "ja": "A：どちらまで？\nB：空港までお願いします。",
 "reading": "A：どちらまで？\nB：くうこうまでおねがいします。",
 "en": "A: Where to?\nB: To the airport, please.",
-"part": "までお願いします"
+"part": "までお願いします",
+"mark": "To|please"
 }
 ]
 },
@@ -6280,7 +6834,8 @@
 "ja": "すみません、次の駅は何ですか。",
 "reading": "すみません、つぎのえきはなんですか。",
 "en": "Excuse me, what is the next station?",
-"part": "次の駅は何ですか"
+"part": "次の駅は何ですか",
+"mark": "what is the next station"
 },
 {
 "ja": "次は新宿ですか。",
@@ -6309,7 +6864,8 @@
 "ja": "東京まで往復でお願いします。",
 "reading": "とうきょうまでおうふくでおねがいします。",
 "en": "A round trip to Tokyo, please.",
-"part": "往復でお願いします"
+"part": "往復でお願いします",
+"mark": "A round trip|please"
 },
 {
 "ja": "片道でいいです。",
@@ -6320,7 +6876,8 @@
 "ja": "A：往復ですか、片道ですか。\nB：往復でお願いします。",
 "reading": "A：おうふくですか、かたみちですか。\nB：おうふくでおねがいします。",
 "en": "A: Round trip or one way?\nB: Round trip, please.",
-"part": "往復でお願いします"
+"part": "往復でお願いします",
+"mark": "Round trip, please"
 }
 ]
 },
@@ -6339,7 +6896,8 @@
 "ja": "空港行きのバスはどこから出ますか。",
 "reading": "くうこういきのバスはどこからでますか。",
 "en": "Where does the airport bus leave from?",
-"part": "行きのバスはどこから出ますか"
+"part": "行きのバスはどこから出ますか",
+"mark": "Where does the|bus leave from"
 },
 {
 "ja": "京都行きは何番乗り場ですか。",
@@ -6373,7 +6931,8 @@
 "ja": "乗り換えはどこですか。",
 "reading": "のりかえはどこですか。",
 "en": "Where do I transfer?",
-"part": "乗り換えはどこですか"
+"part": "乗り換えはどこですか",
+"mark": "Where do I transfer"
 },
 {
 "ja": "A：京都まで行きたいです。\nB：名古屋で乗り換えです。",
@@ -6397,7 +6956,8 @@
 "ja": "終電は何時ですか。",
 "reading": "しゅうでんはなんじですか。",
 "en": "What time is the last train?",
-"part": "終電は何時ですか"
+"part": "終電は何時ですか",
+"mark": "What time is the last train"
 },
 {
 "ja": "終電に間に合いませんでした。",
@@ -6408,7 +6968,8 @@
 "ja": "A：もう帰らないと。\nB：終電は何時？",
 "reading": "A：もうかえらないと。\nB：しゅうでんはなんじ？",
 "en": "A: I have to go home now.\nB: What time is the last train?",
-"part": "終電は何時"
+"part": "終電は何時",
+"mark": "What time is the last train"
 }
 ]
 },
@@ -6427,19 +6988,22 @@
 "ja": "すみません、道に迷いました。",
 "reading": "すみません、みちにまよいました。",
 "en": "Excuse me, I'm lost.",
-"part": "道に迷いました"
+"part": "道に迷いました",
+"mark": "I'm lost"
 },
 {
 "ja": "道に迷って遅れました。",
 "reading": "みちにまよっておくれました。",
 "en": "I got lost and was late.",
-"part": "道に迷って"
+"part": "道に迷って",
+"mark": "I got lost"
 },
 {
 "ja": "A：どうしたんですか。\nB：道に迷いました。助けてください。",
 "reading": "A：どうしたんですか。\nB：みちにまよいました。たすけてください。",
 "en": "A: What's wrong?\nB: I'm lost. Please help me.",
-"part": "道に迷いました"
+"part": "道に迷いました",
+"mark": "I'm lost"
 }
 ]
 },
@@ -6458,13 +7022,15 @@
 "ja": "この地図で教えてもらえますか。",
 "reading": "このちずでおしえてもらえますか。",
 "en": "Could you show me on this map?",
-"part": "地図で教えてもらえますか"
+"part": "地図で教えてもらえますか",
+"mark": "Could you show me on this map"
 },
 {
 "ja": "今どこにいますか。地図で教えてください。",
 "reading": "いまどこにいますか。ちずでおしえてください。",
 "en": "Where am I now? Please show me on the map.",
-"part": "地図で教えてください"
+"part": "地図で教えてください",
+"mark": "Please show me on the map"
 },
 {
 "ja": "A：ここに行きたいんですが。\nB：地図で説明しますね。",
@@ -6488,7 +7054,8 @@
 "ja": "電車に忘れ物をしました。",
 "reading": "でんしゃにわすれものをしました。",
 "en": "I left something on the train.",
-"part": "忘れ物をしました"
+"part": "忘れ物をしました",
+"mark": "I left something"
 },
 {
 "ja": "傘を忘れてしまいました。",
@@ -6517,7 +7084,8 @@
 "ja": "予約したスミスです。",
 "reading": "よやくしたスミスです。",
 "en": "I have a reservation under Smith.",
-"part": "予約したスミスです"
+"part": "予約したスミスです",
+"mark": "I have a reservation under Smith"
 },
 {
 "ja": "チェックインをお願いします。",
@@ -6546,7 +7114,8 @@
 "ja": "チェックアウトは何時ですか。",
 "reading": "チェックアウトはなんじですか。",
 "en": "What time is check-out?",
-"part": "チェックアウトは何時ですか"
+"part": "チェックアウトは何時ですか",
+"mark": "What time is check-out"
 },
 {
 "ja": "朝食は何時からですか。",
@@ -6575,7 +7144,8 @@
 "ja": "荷物を預かってもらえますか。",
 "reading": "にもつをあずかってもらえますか。",
 "en": "Could you keep my luggage?",
-"part": "荷物を預かってもらえますか"
+"part": "荷物を預かってもらえますか",
+"mark": "Could you keep my luggage"
 },
 {
 "ja": "チェックアウトの後、荷物を預けたいです。",
@@ -6586,7 +7156,8 @@
 "ja": "A：何時までお預かりできますか。\nB：夜八時までです。",
 "reading": "A：なんじまでおあずかりできますか。\nB：よるはちじまでです。",
 "en": "A: Until what time can you hold them?\nB: Until eight in the evening.",
-"part": "お預かりできますか"
+"part": "お預かりできますか",
+"mark": "can you hold them"
 }
 ]
 },
@@ -6605,7 +7176,8 @@
 "ja": "この部屋は朝食付きですか。",
 "reading": "このへやはちょうしょくつきですか。",
 "en": "Does this room include breakfast?",
-"part": "朝食付きですか"
+"part": "朝食付きですか",
+"mark": "Does this room include breakfast"
 },
 {
 "ja": "一泊二食付きでお願いします。",
@@ -6616,7 +7188,8 @@
 "ja": "A：朝食は付いていますか。\nB：はい、七時からです。",
 "reading": "A：ちょうしょくはついていますか。\nB：はい、しちじからです。",
 "en": "A: Is breakfast included?\nB: Yes, from seven.",
-"part": "朝食は付いていますか"
+"part": "朝食は付いていますか",
+"mark": "Is breakfast included"
 }
 ]
 },
@@ -6635,7 +7208,8 @@
 "ja": "Wi-Fiのパスワードを教えてください。",
 "reading": "ワイファイのパスワードをおしえてください。",
 "en": "Please tell me the Wi-Fi password.",
-"part": "Wi-Fiのパスワードを教えてください"
+"part": "Wi-Fiのパスワードを教えてください",
+"mark": "Please tell me the Wi-Fi password"
 },
 {
 "ja": "部屋でもWi-Fiが使えますか。",
@@ -6664,7 +7238,8 @@
 "ja": "隣の音がうるさいので、部屋を替えてもらえませんか。",
 "reading": "となりのおとがうるさいので、へやをかえてもらえませんか。",
 "en": "Next door is loud, could I change rooms?",
-"part": "部屋を替えてもらえませんか"
+"part": "部屋を替えてもらえませんか",
+"mark": "could I change rooms"
 },
 {
 "ja": "エアコンが壊れています。",
@@ -6693,7 +7268,8 @@
 "ja": "事故で電車が遅れています。",
 "reading": "じこででんしゃがおくれています。",
 "en": "The train is delayed because of an accident.",
-"part": "電車が遅れています"
+"part": "電車が遅れています",
+"mark": "The train is delayed"
 },
 {
 "ja": "電車が止まって、会社に遅れます。",
@@ -6704,7 +7280,8 @@
 "ja": "A：どうして遅刻したの？\nB：電車が遅れていたんです。",
 "reading": "A：どうしてちこくしたの？\nB：でんしゃがおくれていたんです。",
 "en": "A: Why were you late?\nB: The train was delayed.",
-"part": "電車が遅れていた"
+"part": "電車が遅れていた",
+"mark": "The train was delayed"
 }
 ]
 },
@@ -6723,7 +7300,8 @@
 "ja": "寝ていて乗り過ごしてしまいました。",
 "reading": "ねていてのりすごしてしまいました。",
 "en": "I fell asleep and missed my stop.",
-"part": "乗り過ごしてしまいました"
+"part": "乗り過ごしてしまいました",
+"mark": "missed my stop"
 },
 {
 "ja": "乗り越し精算をお願いします。",
@@ -6734,7 +7312,8 @@
 "ja": "A：遅いね。\nB：二駅も乗り過ごしちゃって。",
 "reading": "A：おそいね。\nB：ふたえきものりすごしちゃって。",
 "en": "A: You're late.\nB: I went two stations too far.",
-"part": "乗り過ごしちゃって"
+"part": "乗り過ごしちゃって",
+"mark": "went two stations too far"
 }
 ]
 },
@@ -6753,19 +7332,22 @@
 "ja": "助けてください！",
 "reading": "たすけてください！",
 "en": "Please help!",
-"part": "助けてください"
+"part": "助けてください",
+"mark": "Please help"
 },
 {
 "ja": "誰か助けて！",
 "reading": "だれかたすけて！",
 "en": "Somebody help!",
-"part": "助けて"
+"part": "助けて",
+"mark": "help"
 },
 {
 "ja": "A：どうしましたか。\nB：友達が倒れました。助けてください。",
 "reading": "A：どうしましたか。\nB：ともだちがたおれました。たすけてください。",
 "en": "A: What happened?\nB: My friend collapsed. Please help.",
-"part": "助けてください"
+"part": "助けてください",
+"mark": "Please help"
 }
 ]
 },
@@ -6784,7 +7366,8 @@
 "ja": "救急車を呼んでください。",
 "reading": "きゅうきゅうしゃをよんでください。",
 "en": "Please call an ambulance.",
-"part": "救急車を呼んでください"
+"part": "救急車を呼んでください",
+"mark": "Please call an ambulance"
 },
 {
 "ja": "百十九番に電話してください。",
@@ -6813,19 +7396,22 @@
 "ja": "すみません、具合が悪いです。",
 "reading": "すみません、ぐあいがわるいです。",
 "en": "Sorry, I don't feel well.",
-"part": "具合が悪いです"
+"part": "具合が悪いです",
+"mark": "I don't feel well"
 },
 {
 "ja": "今日は具合が悪いので、帰ります。",
 "reading": "きょうはぐあいがわるいので、かえります。",
 "en": "I'm unwell today, so I'm going home.",
-"part": "具合が悪い"
+"part": "具合が悪い",
+"mark": "I'm unwell"
 },
 {
 "ja": "A：顔色が悪いですよ。\nB：実は、朝から具合が悪くて。",
 "reading": "A：かおいろがわるいですよ。\nB：じつは、あさからぐあいがわるくて。",
 "en": "A: You look pale.\nB: Actually, I've felt unwell since morning.",
-"part": "具合が悪くて"
+"part": "具合が悪くて",
+"mark": "I've felt unwell"
 }
 ]
 },
@@ -6844,7 +7430,8 @@
 "ja": "頭が痛いです。",
 "reading": "あたまがいたいです。",
 "en": "I have a headache.",
-"part": "頭が痛いです"
+"part": "頭が痛いです",
+"mark": "I have a headache"
 },
 {
 "ja": "お腹が痛いです。",
@@ -6873,7 +7460,8 @@
 "ja": "熱があります。",
 "reading": "ねつがあります。",
 "en": "I have a fever.",
-"part": "熱があります"
+"part": "熱があります",
+"mark": "I have a fever"
 },
 {
 "ja": "昨日の夜から熱が出ました。",
@@ -6902,19 +7490,22 @@
 "ja": "風邪をひきました。",
 "reading": "かぜをひきました。",
 "en": "I caught a cold.",
-"part": "風邪をひきました"
+"part": "風邪をひきました",
+"mark": "I caught a cold"
 },
 {
 "ja": "風邪をひいたので、今日は休みます。",
 "reading": "かぜをひいたので、きょうはやすみます。",
 "en": "I have a cold, so I'm taking today off.",
-"part": "風邪をひいた"
+"part": "風邪をひいた",
+"mark": "I have a cold"
 },
 {
 "ja": "A：声が変ですね。\nB：ええ、風邪をひいたみたいです。",
 "reading": "A：こえがへんですね。\nB：ええ、かぜをひいたみたいです。",
 "en": "A: Your voice sounds off.\nB: Yes, I seem to have caught a cold.",
-"part": "風邪をひいた"
+"part": "風邪をひいた",
+"mark": "caught a cold"
 }
 ]
 },
@@ -6933,7 +7524,8 @@
 "ja": "吐き気がします。",
 "reading": "はきけがします。",
 "en": "I feel nauseous.",
-"part": "吐き気がします"
+"part": "吐き気がします",
+"mark": "I feel nauseous"
 },
 {
 "ja": "寒気がして、頭も痛いです。",
@@ -6944,7 +7536,8 @@
 "ja": "A：気持ち悪いですか。\nB：はい、吐き気がします。",
 "reading": "A：きもちわるいですか。\nB：はい、はきけがします。",
 "en": "A: Do you feel sick?\nB: Yes, I'm nauseous.",
-"part": "吐き気がします"
+"part": "吐き気がします",
+"mark": "I'm nauseous"
 }
 ]
 },
@@ -6963,7 +7556,8 @@
 "ja": "立つとめまいがします。",
 "reading": "たつとめまいがします。",
 "en": "I get dizzy when I stand up.",
-"part": "めまいがします"
+"part": "めまいがします",
+"mark": "I get dizzy"
 },
 {
 "ja": "少しふらふらします。座ってもいいですか。",
@@ -6974,7 +7568,8 @@
 "ja": "A：どうしましたか。\nB：朝からめまいがするんです。",
 "reading": "A：どうしましたか。\nB：あさからめまいがするんです。",
 "en": "A: What's wrong?\nB: I've been dizzy since morning.",
-"part": "めまいがする"
+"part": "めまいがする",
+"mark": "I've been dizzy"
 }
 ]
 },
@@ -6993,7 +7588,8 @@
 "ja": "この薬はどう飲みますか。",
 "reading": "このくすりはどうのみますか。",
 "en": "How do I take this medicine?",
-"part": "この薬はどう飲みますか"
+"part": "この薬はどう飲みますか",
+"mark": "How do I take this medicine"
 },
 {
 "ja": "一日三回、食後に飲んでください。",
@@ -7022,7 +7618,8 @@
 "ja": "足首を捻挫したみたいです。",
 "reading": "あしくびをねんざしたみたいです。",
 "en": "I think I sprained my ankle.",
-"part": "捻挫したみたいです"
+"part": "捻挫したみたいです",
+"mark": "I think I sprained my ankle"
 },
 {
 "ja": "転んで手を怪我しました。",
@@ -7051,7 +7648,8 @@
 "ja": "病院に連れて行ってください。",
 "reading": "びょういんにつれていってください。",
 "en": "Please take me to a hospital.",
-"part": "病院に連れて行ってください"
+"part": "病院に連れて行ってください",
+"mark": "Please take me to a hospital"
 },
 {
 "ja": "一番近い病院はどこですか。",
@@ -7080,7 +7678,8 @@
 "ja": "電車で財布を盗まれました。",
 "reading": "でんしゃでさいふをぬすまれました。",
 "en": "My wallet was stolen on the train.",
-"part": "財布を盗まれました"
+"part": "財布を盗まれました",
+"mark": "My wallet was stolen"
 },
 {
 "ja": "交番に届けを出したいです。",
@@ -7109,7 +7708,8 @@
 "ja": "パスポートをなくしました。",
 "reading": "パスポートをなくしました。",
 "en": "I lost my passport.",
-"part": "パスポートをなくしました"
+"part": "パスポートをなくしました",
+"mark": "I lost my passport"
 },
 {
 "ja": "どこで落としたかわかりません。",
@@ -7138,7 +7738,8 @@
 "ja": "警察を呼んでください。",
 "reading": "けいさつをよんでください。",
 "en": "Please call the police.",
-"part": "警察を呼んでください"
+"part": "警察を呼んでください",
+"mark": "Please call the police"
 },
 {
 "ja": "事故がありました。",
@@ -7167,19 +7768,22 @@
 "ja": "火事だ！逃げろ！",
 "reading": "かじだ！にげろ！",
 "en": "Fire! Run!",
-"part": "火事だ"
+"part": "火事だ",
+"mark": "Fire"
 },
 {
 "ja": "火事です。住所は〜です。",
 "reading": "かじです。じゅうしょは〜です。",
 "en": "There's a fire. The address is ~.",
-"part": "火事です"
+"part": "火事です",
+"mark": "There's a fire"
 },
 {
 "ja": "A：火事だ！\nB：非常口はどこ？",
 "reading": "A：かじだ！\nB：ひじょうぐちはどこ？",
 "en": "A: Fire!\nB: Where's the emergency exit?",
-"part": "火事だ"
+"part": "火事だ",
+"mark": "Fire"
 }
 ]
 },
@@ -7198,19 +7802,22 @@
 "ja": "危ない！車が来る！",
 "reading": "あぶない！くるまがくる！",
 "en": "Watch out! A car's coming!",
-"part": "危ない"
+"part": "危ない",
+"mark": "Watch out"
 },
 {
 "ja": "走ると危ないですよ。",
 "reading": "はしるとあぶないですよ。",
 "en": "It's dangerous to run.",
-"part": "危ない"
+"part": "危ない",
+"mark": "It's dangerous"
 },
 {
 "ja": "A：危ない！\nB：ありがとう、助かった。",
 "reading": "A：あぶない！\nB：ありがとう、たすかった。",
 "en": "A: Watch out!\nB: Thanks, you saved me.",
-"part": "危ない"
+"part": "危ない",
+"mark": "Watch out"
 }
 ]
 },
@@ -7229,7 +7836,8 @@
 "ja": "海外旅行保険に入っています。",
 "reading": "かいがいりょこうほけんにはいっています。",
 "en": "I have overseas travel insurance.",
-"part": "海外旅行保険に入っています"
+"part": "海外旅行保険に入っています",
+"mark": "I have overseas travel insurance"
 },
 {
 "ja": "保険証は持っていません。",
@@ -7258,19 +7866,22 @@
 "ja": "持病があるので、薬を飲んでいます。",
 "reading": "じびょうがあるので、くすりをのんでいます。",
 "en": "I have a chronic condition, so I take medicine.",
-"part": "持病がある"
+"part": "持病がある",
+"mark": "I have a chronic condition"
 },
 {
 "ja": "喘息の持病があります。",
 "reading": "ぜんそくのじびょうがあります。",
 "en": "I have chronic asthma.",
-"part": "持病があります"
+"part": "持病があります",
+"mark": "I have chronic"
 },
 {
 "ja": "A：何か持病はありますか。\nB：高血圧があります。",
 "reading": "A：なにかじびょうはありますか。\nB：こうけつあつがあります。",
 "en": "A: Do you have any chronic conditions?\nB: High blood pressure.",
-"part": "持病はありますか"
+"part": "持病はありますか",
+"mark": "Do you have any chronic conditions"
 }
 ]
 },
@@ -7289,19 +7900,22 @@
 "ja": "はい、わかりました。",
 "reading": "はい、わかりました。",
 "en": "Yes, I understand.",
-"part": "わかりました"
+"part": "わかりました",
+"mark": "I understand"
 },
 {
 "ja": "A「明日は九時です。」B「わかりました。」",
 "reading": "A「あしたはくじです。」B「わかりました。」",
 "en": "A: It's at nine tomorrow. B: Got it.",
-"part": "わかりました"
+"part": "わかりました",
+"mark": "Got it"
 },
 {
 "ja": "説明を聞いて、やっとわかりました。",
 "reading": "せつめいをきいて、やっとわかりました。",
 "en": "After hearing the explanation, I finally understood.",
-"part": "わかりました"
+"part": "わかりました",
+"mark": "I|understood"
 }
 ]
 },
@@ -7320,19 +7934,22 @@
 "ja": "すみません、わかりません。",
 "reading": "すみません、わかりません。",
 "en": "Sorry, I don't understand.",
-"part": "わかりません"
+"part": "わかりません",
+"mark": "I don't understand"
 },
 {
 "ja": "A「これは何ですか。」B「ちょっとわかりません。」",
 "reading": "A「これはなんですか。」B「ちょっとわかりません。」",
 "en": "A: What is this? B: I'm not sure.",
-"part": "わかりません"
+"part": "わかりません",
+"mark": "I'm not sure"
 },
 {
 "ja": "漢字の意味がよくわかりません。",
 "reading": "かんじのいみがよくわかりません。",
 "en": "I don't really understand the meaning of the kanji.",
-"part": "わかりません"
+"part": "わかりません",
+"mark": "I don't|understand"
 }
 ]
 },
@@ -7351,19 +7968,22 @@
 "ja": "すみません、もう一度お願いします。",
 "reading": "すみません、もういちどおねがいします。",
 "en": "Sorry, one more time, please.",
-"part": "もう一度お願いします"
+"part": "もう一度お願いします",
+"mark": "one more time, please"
 },
 {
 "ja": "A「駅は右です。」B「もう一度お願いします。」",
 "reading": "A「えきはみぎです。」B「もういちどおねがいします。」",
 "en": "A: The station is on the right. B: One more time, please.",
-"part": "もう一度お願いします"
+"part": "もう一度お願いします",
+"mark": "One more time, please"
 },
 {
 "ja": "もう一度言ってください。",
 "reading": "もういちどいってください。",
 "en": "Please say it once more.",
-"part": "もう一度言ってください"
+"part": "もう一度言ってください",
+"mark": "Please say it once more"
 }
 ]
 },
@@ -7382,19 +8002,22 @@
 "ja": "すみません、ゆっくり話してください。",
 "reading": "すみません、ゆっくりはなしてください。",
 "en": "Excuse me, please speak slowly.",
-"part": "ゆっくり話してください"
+"part": "ゆっくり話してください",
+"mark": "please speak slowly"
 },
 {
 "ja": "A「早すぎますか。」B「はい、ゆっくりお願いします。」",
 "reading": "A「はやすぎますか。」B「はい、ゆっくりおねがいします。」",
 "en": "A: Too fast? B: Yes, slowly please.",
-"part": "ゆっくりお願いします"
+"part": "ゆっくりお願いします",
+"mark": "slowly please"
 },
 {
 "ja": "もう少しゆっくり話してください。",
 "reading": "もうすこしゆっくりはなしてください。",
 "en": "Please speak a little more slowly.",
-"part": "ゆっくり話してください"
+"part": "ゆっくり話してください",
+"mark": "Please speak|more slowly"
 }
 ]
 },
@@ -7413,7 +8036,8 @@
 "ja": "日本語が少しわかります。",
 "reading": "にほんごがすこしわかります。",
 "en": "I understand a little Japanese.",
-"part": "日本語が少しわかります"
+"part": "日本語が少しわかります",
+"mark": "I understand a little Japanese"
 },
 {
 "ja": "A「日本語わかりますか。」B「少しだけ。」",
@@ -7424,7 +8048,8 @@
 "ja": "読むのは少しわかりますが、話すのは難しいです。",
 "reading": "よむのはすこしわかりますが、はなすのはむずかしいです。",
 "en": "I understand some reading, but speaking is hard.",
-"part": "少しわかります"
+"part": "少しわかります",
+"mark": "I understand some"
 }
 ]
 },
@@ -7443,19 +8068,22 @@
 "ja": "これはどういう意味ですか。",
 "reading": "これはどういういみですか。",
 "en": "What does this mean?",
-"part": "どういう意味ですか"
+"part": "どういう意味ですか",
+"mark": "What does this mean"
 },
 {
 "ja": "A「お疲れ様です。」B「それはどういう意味ですか。」",
 "reading": "A「おつかれさまです。」B「それはどういういみですか。」",
 "en": "A: Otsukaresama desu. B: What does that mean?",
-"part": "どういう意味ですか"
+"part": "どういう意味ですか",
+"mark": "What does that mean"
 },
 {
 "ja": "「もったいない」はどういう意味ですか。",
 "reading": "「もったいない」はどういういみですか。",
 "en": "What does 'mottainai' mean?",
-"part": "どういう意味ですか"
+"part": "どういう意味ですか",
+"mark": "What does|mean"
 }
 ]
 },
@@ -7474,19 +8102,22 @@
 "ja": "これは日本語で何と言いますか。",
 "reading": "これはにほんごでなんといいますか。",
 "en": "What do you call this in Japanese?",
-"part": "日本語で何と言いますか"
+"part": "日本語で何と言いますか",
+"mark": "What do you call this in Japanese"
 },
 {
 "ja": "A「『thank you』は日本語で何と言いますか。」B「ありがとうです。」",
 "reading": "A「『サンキュー』はにほんごでなんといいますか。」B「ありがとうです。」",
 "en": "A: How do you say 'thank you' in Japanese? B: Arigatou.",
-"part": "日本語で何と言いますか"
+"part": "日本語で何と言いますか",
+"mark": "How do you say|in Japanese"
 },
 {
 "ja": "英語で何と言いますか。",
 "reading": "えいごでなんといいますか。",
 "en": "How do you say it in English?",
-"part": "何と言いますか"
+"part": "何と言いますか",
+"mark": "How do you say it"
 }
 ]
 },
@@ -7505,19 +8136,22 @@
 "ja": "すみません、聞き取れませんでした。",
 "reading": "すみません、ききとれませんでした。",
 "en": "Sorry, I couldn't catch that.",
-"part": "聞き取れませんでした"
+"part": "聞き取れませんでした",
+"mark": "I couldn't catch that"
 },
 {
 "ja": "A「三番線です。」B「聞き取れませんでした。もう一度お願いします。」",
 "reading": "A「さんばんせんです。」B「ききとれませんでした。もういちどおねがいします。」",
 "en": "A: It's platform three. B: I couldn't catch that. One more time, please.",
-"part": "聞き取れませんでした"
+"part": "聞き取れませんでした",
+"mark": "I couldn't catch that"
 },
 {
 "ja": "電話だと聞き取れないことがあります。",
 "reading": "でんわだとききとれないことがあります。",
 "en": "On the phone I sometimes can't catch things.",
-"part": "聞き取れない"
+"part": "聞き取れない",
+"mark": "I|can't catch things"
 }
 ]
 },
@@ -7536,19 +8170,22 @@
 "ja": "この書類について説明してもらえますか。",
 "reading": "このしょるいについてせつめいしてもらえますか。",
 "en": "Could you explain this document to me?",
-"part": "説明してもらえますか"
+"part": "説明してもらえますか",
+"mark": "Could you explain"
 },
 {
 "ja": "A「ここがわかりません。」B「説明してもらえますか。」",
 "reading": "A「ここがわかりません。」B「せつめいしてもらえますか。」",
 "en": "A: I don't get this part. B: Could you explain it?",
-"part": "説明してもらえますか"
+"part": "説明してもらえますか",
+"mark": "Could you explain it"
 },
 {
 "ja": "使い方を説明してもらえませんか。",
 "reading": "つかいかたをせつめいしてもらえませんか。",
 "en": "Could you explain how to use it?",
-"part": "説明してもらえませんか"
+"part": "説明してもらえませんか",
+"mark": "Could you explain"
 }
 ]
 },
@@ -7567,19 +8204,22 @@
 "ja": "簡単に言うと、明日は休みです。",
 "reading": "かんたんにいうと、あしたはやすみです。",
 "en": "Put simply, tomorrow is a day off.",
-"part": "簡単に言うと"
+"part": "簡単に言うと",
+"mark": "Put simply"
 },
 {
 "ja": "A「難しいですね。」B「簡単に言うと、お金が足りないんです。」",
 "reading": "A「むずかしいですね。」B「かんたんにいうと、おかねがたりないんです。」",
 "en": "A: It's complicated. B: Put simply, we don't have enough money.",
-"part": "簡単に言うと"
+"part": "簡単に言うと",
+"mark": "Put simply"
 },
 {
 "ja": "簡単に言うと、どういうことですか。",
 "reading": "かんたんにいうと、どういうことですか。",
 "en": "Put simply, what does it mean?",
-"part": "簡単に言うと"
+"part": "簡単に言うと",
+"mark": "Put simply"
 }
 ]
 },
@@ -7598,19 +8238,22 @@
 "ja": "つまり、来週に変更ということですね。",
 "reading": "つまり、らいしゅうにへんこうということですね。",
 "en": "So the change is for next week, right?",
-"part": "つまり、来週に変更ということですね"
+"part": "つまり、来週に変更ということですね",
+"mark": "So the change is for next week, right"
 },
 {
 "ja": "A「木曜は無理です。」B「つまり、金曜ならいいということですね。」",
 "reading": "A「もくようはむりです。」B「つまり、きんようならいいということですね。」",
 "en": "A: Thursday is impossible. B: So Friday is fine, is that right?",
-"part": "つまり、金曜ならいいということですね"
+"part": "つまり、金曜ならいいということですね",
+"mark": "So Friday is fine, is that right"
 },
 {
 "ja": "つまり、反対ってこと？",
 "reading": "つまり、はんたいってこと？",
 "en": "So you're against it?",
-"part": "つまり、反対ってこと"
+"part": "つまり、反対ってこと",
+"mark": "So you're against it"
 }
 ]
 },
@@ -7629,19 +8272,22 @@
 "ja": "例えば、どんな料理が好きですか。",
 "reading": "たとえば、どんなりょうりがすきですか。",
 "en": "For example, what kind of food do you like?",
-"part": "例えば"
+"part": "例えば",
+"mark": "For example"
 },
 {
 "ja": "A「いろいろあります。」B「例えば？」",
 "reading": "A「いろいろあります。」B「たとえば？」",
 "en": "A: There are many. B: Such as?",
-"part": "例えば"
+"part": "例えば",
+"mark": "Such as"
 },
 {
 "ja": "果物、例えばりんごやみかんを食べます。",
 "reading": "くだもの、たとえばりんごやみかんをたべます。",
 "en": "I eat fruit, for example apples and mandarins.",
-"part": "例えば"
+"part": "例えば",
+"mark": "for example"
 }
 ]
 },
@@ -7660,19 +8306,22 @@
 "ja": "私の言いたいこと、伝わりましたか。",
 "reading": "わたしのいいたいこと、つたわりましたか。",
 "en": "Did what I wanted to say get across?",
-"part": "伝わりましたか"
+"part": "伝わりましたか",
+"mark": "Did|get across"
 },
 {
 "ja": "A「以上です。伝わりましたか。」B「はい、よくわかりました。」",
 "reading": "A「いじょうです。つたわりましたか。」B「はい、よくわかりました。」",
 "en": "A: That's all. Did it get across? B: Yes, I understood well.",
-"part": "伝わりましたか"
+"part": "伝わりましたか",
+"mark": "Did it get across"
 },
 {
 "ja": "気持ちが伝わってうれしいです。",
 "reading": "きもちがつたわってうれしいです。",
 "en": "I'm happy my feelings got across.",
-"part": "伝わって"
+"part": "伝わって",
+"mark": "got across"
 }
 ]
 },
@@ -7691,19 +8340,22 @@
 "ja": "誤解させてしまってすみません。",
 "reading": "ごかいさせてしまってすみません。",
 "en": "Sorry for the misunderstanding.",
-"part": "誤解させてしまってすみません"
+"part": "誤解させてしまってすみません",
+"mark": "Sorry for the misunderstanding"
 },
 {
 "ja": "A「怒っているんですか。」B「いいえ、誤解させてしまってすみません。」",
 "reading": "A「おこっているんですか。」B「いいえ、ごかいさせてしまってすみません。」",
 "en": "A: Are you angry? B: No, sorry I gave that impression.",
-"part": "誤解させてしまってすみません"
+"part": "誤解させてしまってすみません",
+"mark": "sorry I gave that impression"
 },
 {
 "ja": "言い方が悪くて誤解させました。",
 "reading": "いいかたがわるくてごかいさせました。",
 "en": "I phrased it badly and caused a misunderstanding.",
-"part": "誤解させました"
+"part": "誤解させました",
+"mark": "caused a misunderstanding"
 }
 ]
 },
@@ -7722,19 +8374,22 @@
 "ja": "そういう意味じゃないよ。",
 "reading": "そういういみじゃないよ。",
 "en": "That's not what I meant.",
-"part": "そういう意味じゃないよ"
+"part": "そういう意味じゃないよ",
+"mark": "That's not what I meant"
 },
 {
 "ja": "A「私が嫌いなの？」B「そういう意味じゃないよ。」",
 "reading": "A「わたしがきらいなの？」B「そういういみじゃないよ。」",
 "en": "A: Do you dislike me? B: That's not what I meant.",
-"part": "そういう意味じゃないよ"
+"part": "そういう意味じゃないよ",
+"mark": "That's not what I meant"
 },
 {
 "ja": "悪い意味じゃないんだ。",
 "reading": "わるいいみじゃないんだ。",
 "en": "I don't mean it in a bad way.",
-"part": "意味じゃない"
+"part": "意味じゃない",
+"mark": "I don't mean it"
 }
 ]
 },
@@ -7753,19 +8408,22 @@
 "ja": "おっしゃる意味がよくわかりません。",
 "reading": "おっしゃるいみがよくわかりません。",
 "en": "I don't quite follow what you mean.",
-"part": "おっしゃる意味がよくわかりません"
+"part": "おっしゃる意味がよくわかりません",
+"mark": "I don't quite follow what you mean"
 },
 {
 "ja": "A「例のあれです。」B「おっしゃる意味がよくわかりません。」",
 "reading": "A「れいのあれです。」B「おっしゃるいみがよくわかりません。」",
 "en": "A: It's that thing. B: I don't quite follow.",
-"part": "おっしゃる意味がよくわかりません"
+"part": "おっしゃる意味がよくわかりません",
+"mark": "I don't quite follow"
 },
 {
 "ja": "恐れ入りますが、おっしゃる意味がわかりかねます。",
 "reading": "おそれいりますが、おっしゃるいみがわかりかねます。",
 "en": "Excuse me, but I cannot grasp your meaning.",
-"part": "おっしゃる意味がわかりかねます"
+"part": "おっしゃる意味がわかりかねます",
+"mark": "I cannot grasp your meaning"
 }
 ]
 },
@@ -7784,19 +8442,22 @@
 "ja": "要するに、時間がないということです。",
 "reading": "ようするに、じかんがないということです。",
 "en": "In short, there is no time.",
-"part": "要するに"
+"part": "要するに",
+"mark": "In short"
 },
 {
 "ja": "A「長くなりましたが…」B「要するに、断るんですね。」",
 "reading": "A「ながくなりましたが…」B「ようするに、ことわるんですね。」",
 "en": "A: It got long, but... B: In short, you're refusing.",
-"part": "要するに"
+"part": "要するに",
+"mark": "In short"
 },
 {
 "ja": "要するに、私が悪かったんです。",
 "reading": "ようするに、わたしがわるかったんです。",
 "en": "In short, it was my fault.",
-"part": "要するに"
+"part": "要するに",
+"mark": "In short"
 }
 ]
 },
@@ -7815,19 +8476,22 @@
 "ja": "その説明はピンときません。",
 "reading": "そのせつめいはピンときません。",
 "en": "That explanation doesn't click with me.",
-"part": "ピンときません"
+"part": "ピンときません",
+"mark": "doesn't click with me"
 },
 {
 "ja": "A「わかりましたか。」B「正直、ピンときません。」",
 "reading": "A「わかりましたか。」B「しょうじき、ピンときません。」",
 "en": "A: Do you get it? B: Honestly, it doesn't click.",
-"part": "ピンときません"
+"part": "ピンときません",
+"mark": "it doesn't click"
 },
 {
 "ja": "名前を聞いてもピンとこなかった。",
 "reading": "なまえをきいてもピンとこなかった。",
 "en": "Even hearing the name, nothing came to me.",
-"part": "ピンとこなかった"
+"part": "ピンとこなかった",
+"mark": "nothing came to me"
 }
 ]
 },
@@ -7846,19 +8510,22 @@
 "ja": "あの人とは話が通じない。",
 "reading": "あのひととははなしがつうじない。",
 "en": "I can't get through to that person.",
-"part": "話が通じない"
+"part": "話が通じない",
+"mark": "I can't get through"
 },
 {
 "ja": "A「どうでしたか。」B「全然話が通じませんでした。」",
 "reading": "A「どうでしたか。」B「ぜんぜんはなしがつうじませんでした。」",
 "en": "A: How was it? B: We couldn't communicate at all.",
-"part": "話が通じませんでした"
+"part": "話が通じませんでした",
+"mark": "We couldn't communicate"
 },
 {
 "ja": "日本語でなら話が通じます。",
 "reading": "にほんごでならはなしがつうじます。",
 "en": "In Japanese we can understand each other.",
-"part": "話が通じます"
+"part": "話が通じます",
+"mark": "we can understand each other"
 }
 ]
 },
@@ -7877,19 +8544,22 @@
 "ja": "その説明には腑に落ちない点がある。",
 "reading": "そのせつめいにはふにおちないてんがある。",
 "en": "There are points in that explanation I can't accept.",
-"part": "腑に落ちない"
+"part": "腑に落ちない",
+"mark": "I can't accept"
 },
 {
 "ja": "A「納得しましたか。」B「正直、腑に落ちません。」",
 "reading": "A「なっとくしましたか。」B「しょうじき、ふにおちません。」",
 "en": "A: Are you convinced? B: Honestly, it doesn't sit right.",
-"part": "腑に落ちません"
+"part": "腑に落ちません",
+"mark": "it doesn't sit right"
 },
 {
 "ja": "説明を聞いて、やっと腑に落ちた。",
 "reading": "せつめいをきいて、やっとふにおちた。",
 "en": "After the explanation, it finally made sense.",
-"part": "腑に落ちた"
+"part": "腑に落ちた",
+"mark": "it finally made sense"
 }
 ]
 },
@@ -7908,19 +8578,22 @@
 "ja": "えーと、どこでしたっけ。",
 "reading": "えーと、どこでしたっけ。",
 "en": "Um, where was it again?",
-"part": "えーと"
+"part": "えーと",
+"mark": "Um"
 },
 {
 "ja": "A「何が食べたい？」B「えーと、ラーメン。」",
 "reading": "A「なにがたべたい？」B「えーと、ラーメン。」",
 "en": "A: What do you want to eat? B: Um, ramen.",
-"part": "えーと"
+"part": "えーと",
+"mark": "Um"
 },
 {
 "ja": "えーと、名前は何でしたか。",
 "reading": "えーと、なまえはなんでしたか。",
 "en": "Um, what was the name?",
-"part": "えーと"
+"part": "えーと",
+"mark": "Um"
 }
 ]
 },
@@ -7939,19 +8612,22 @@
 "ja": "あのう、すみません。",
 "reading": "あのう、すみません。",
 "en": "Um, excuse me.",
-"part": "あのう"
+"part": "あのう",
+"mark": "Um"
 },
 {
 "ja": "A「あのう、駅はどこですか。」B「あちらです。」",
 "reading": "A「あのう、えきはどこですか。」B「あちらです。」",
 "en": "A: Excuse me, where is the station? B: Over there.",
-"part": "あのう"
+"part": "あのう",
+"mark": "Excuse me"
 },
 {
 "ja": "あのう、ちょっといいですか。",
 "reading": "あのう、ちょっといいですか。",
 "en": "Um, do you have a moment?",
-"part": "あのう"
+"part": "あのう",
+"mark": "Um"
 }
 ]
 },
@@ -7970,19 +8646,22 @@
 "ja": "ちょっと待ってください。",
 "reading": "ちょっとまってください。",
 "en": "Please wait a moment.",
-"part": "ちょっと待ってください"
+"part": "ちょっと待ってください",
+"mark": "Please wait a moment"
 },
 {
 "ja": "A「答えは？」B「ちょっと待ってください。」",
 "reading": "A「こたえは？」B「ちょっとまってください。」",
 "en": "A: The answer? B: Please wait a moment.",
-"part": "ちょっと待ってください"
+"part": "ちょっと待ってください",
+"mark": "Please wait a moment"
 },
 {
 "ja": "ちょっと待ってね、すぐ行くから。",
 "reading": "ちょっとまってね、すぐいくから。",
 "en": "Wait a sec, I'm coming right away.",
-"part": "ちょっと待って"
+"part": "ちょっと待って",
+"mark": "Wait a sec"
 }
 ]
 },
@@ -8001,19 +8680,22 @@
 "ja": "そうなんですか。知りませんでした。",
 "reading": "そうなんですか。しりませんでした。",
 "en": "Oh really? I didn't know.",
-"part": "そうなんですか"
+"part": "そうなんですか",
+"mark": "Oh really"
 },
 {
 "ja": "A「来月、引っ越します。」B「そうなんですか。」",
 "reading": "A「らいげつ、ひっこします。」B「そうなんですか。」",
 "en": "A: I'm moving next month. B: Oh, really?",
-"part": "そうなんですか"
+"part": "そうなんですか",
+"mark": "Oh, really"
 },
 {
 "ja": "へえ、そうなんだ。",
 "reading": "へえ、そうなんだ。",
 "en": "Oh, I see.",
-"part": "そうなんだ"
+"part": "そうなんだ",
+"mark": "Oh, I see"
 }
 ]
 },
@@ -8032,19 +8714,22 @@
 "ja": "あれ、名前、何だっけ。",
 "reading": "あれ、なまえ、なんだっけ。",
 "en": "Huh, what was the name again?",
-"part": "何だっけ"
+"part": "何だっけ",
+"mark": "what was the name again"
 },
 {
 "ja": "A「あの映画の題名、何だっけ。」B「えーと…」",
 "reading": "A「あのえいがのだいめい、なんだっけ。」B「えーと…」",
 "en": "A: What was that movie's title? B: Um...",
-"part": "何だっけ"
+"part": "何だっけ",
+"mark": "What was"
 },
 {
 "ja": "今日は何曜日だっけ。",
 "reading": "きょうはなんようびだっけ。",
 "en": "What day is it today again?",
-"part": "何曜日だっけ"
+"part": "何曜日だっけ",
+"mark": "What day is it|again"
 }
 ]
 },
@@ -8063,19 +8748,22 @@
 "ja": "ちょっと考えさせてください。",
 "reading": "ちょっとかんがえさせてください。",
 "en": "Please let me think about it.",
-"part": "ちょっと考えさせてください"
+"part": "ちょっと考えさせてください",
+"mark": "Please let me think about it"
 },
 {
 "ja": "A「いかがですか。」B「ちょっと考えさせてください。」",
 "reading": "A「いかがですか。」B「ちょっとかんがえさせてください。」",
 "en": "A: What do you think? B: Let me think about it.",
-"part": "ちょっと考えさせてください"
+"part": "ちょっと考えさせてください",
+"mark": "Let me think about it"
 },
 {
 "ja": "少し考えさせてもらえますか。",
 "reading": "すこしかんがえさせてもらえますか。",
 "en": "May I have some time to think?",
-"part": "少し考えさせてもらえますか"
+"part": "少し考えさせてもらえますか",
+"mark": "May I have some time to think"
 }
 ]
 },
@@ -8094,19 +8782,22 @@
 "ja": "実は、お願いがあるんです。",
 "reading": "じつは、おねがいがあるんです。",
 "en": "Actually, I have a favor to ask.",
-"part": "実は"
+"part": "実は",
+"mark": "Actually"
 },
 {
 "ja": "A「どうしたの？」B「実は、仕事をやめるんだ。」",
 "reading": "A「どうしたの？」B「じつは、しごとをやめるんだ。」",
 "en": "A: What's up? B: Actually, I'm quitting my job.",
-"part": "実は"
+"part": "実は",
+"mark": "Actually"
 },
 {
 "ja": "実は、日本は初めてなんです。",
 "reading": "じつは、にほんははじめてなんです。",
 "en": "Actually, it's my first time in Japan.",
-"part": "実は"
+"part": "実は",
+"mark": "Actually"
 }
 ]
 },
@@ -8125,19 +8816,22 @@
 "ja": "まあ、悪くないですね。",
 "reading": "まあ、わるくないですね。",
 "en": "Well, it's not bad.",
-"part": "まあ"
+"part": "まあ",
+"mark": "Well"
 },
 {
 "ja": "A「おいしい？」B「まあまあかな。」",
 "reading": "A「おいしい？」B「まあまあかな。」",
 "en": "A: Is it tasty? B: It's so-so.",
-"part": "まあ"
+"part": "まあ",
+"mark": "so-so"
 },
 {
 "ja": "まあ、いいか。",
 "reading": "まあ、いいか。",
 "en": "Well, I guess it's fine.",
-"part": "まあ"
+"part": "まあ",
+"mark": "Well"
 }
 ]
 },
@@ -8156,19 +8850,22 @@
 "ja": "なんというか、不思議な感じです。",
 "reading": "なんというか、ふしぎなかんじです。",
 "en": "How to put it, it feels strange.",
-"part": "なんというか"
+"part": "なんというか",
+"mark": "How to put it"
 },
 {
 "ja": "A「どんな人？」B「なんていうか、優しい人。」",
 "reading": "A「どんなひと？」B「なんていうか、やさしいひと。」",
 "en": "A: What kind of person? B: How shall I say... kind.",
-"part": "なんていうか"
+"part": "なんていうか",
+"mark": "How shall I say"
 },
 {
 "ja": "なんというか、言葉になりません。",
 "reading": "なんというか、ことばになりません。",
 "en": "How to put it, I'm lost for words.",
-"part": "なんというか"
+"part": "なんというか",
+"mark": "How to put it"
 }
 ]
 },
@@ -8187,19 +8884,22 @@
 "ja": "好き、というか、尊敬してる。",
 "reading": "すき、というか、そんけいしてる。",
 "en": "I like him, or rather, I respect him.",
-"part": "というか"
+"part": "というか",
+"mark": "or rather"
 },
 {
 "ja": "A「怒ってる？」B「というか、悲しい。」",
 "reading": "A「おこってる？」B「というか、かなしい。」",
 "en": "A: Are you angry? B: Or rather, sad.",
-"part": "というか"
+"part": "というか",
+"mark": "Or rather"
 },
 {
 "ja": "忙しいというか、疲れた。",
 "reading": "いそがしいというか、つかれた。",
 "en": "Busy, or rather, tired.",
-"part": "というか"
+"part": "というか",
+"mark": "or rather"
 }
 ]
 },
@@ -8218,19 +8918,22 @@
 "ja": "やっぱり、そうでしたか。",
 "reading": "やっぱり、そうでしたか。",
 "en": "As I thought.",
-"part": "やっぱり"
+"part": "やっぱり",
+"mark": "As I thought"
 },
 {
 "ja": "A「何にする？」B「やっぱりラーメンにする。」",
 "reading": "A「なににする？」B「やっぱりラーメンにする。」",
 "en": "A: What will you have? B: On second thought, ramen.",
-"part": "やっぱり"
+"part": "やっぱり",
+"mark": "On second thought"
 },
 {
 "ja": "やっぱり行くのをやめます。",
 "reading": "やっぱりいくのをやめます。",
 "en": "I'll skip going after all.",
-"part": "やっぱり"
+"part": "やっぱり",
+"mark": "after all"
 }
 ]
 },
@@ -8249,19 +8952,22 @@
 "ja": "なんて言えばいいんだろう。",
 "reading": "なんていえばいいんだろう。",
 "en": "What should I say...",
-"part": "なんて言えばいいんだろう"
+"part": "なんて言えばいいんだろう",
+"mark": "What should I say"
 },
 {
 "ja": "A「どうだった？」B「なんて言えばいいんだろう…すごかった。」",
 "reading": "A「どうだった？」B「なんていえばいいんだろう…すごかった。」",
 "en": "A: How was it? B: How do I put it... amazing.",
-"part": "なんて言えばいいんだろう"
+"part": "なんて言えばいいんだろう",
+"mark": "How do I put it"
 },
 {
 "ja": "うまく言えないけど、なんて言えばいいか。",
 "reading": "うまくいえないけど、なんていえばいいか。",
 "en": "I can't put it well, but how to say it.",
-"part": "なんて言えばいい"
+"part": "なんて言えばいい",
+"mark": "how to say it"
 }
 ]
 },
@@ -8280,19 +8986,22 @@
 "ja": "言いにくいんですが、お金を貸してください。",
 "reading": "いいにくいんですが、おかねをかしてください。",
 "en": "It's hard to say, but please lend me money.",
-"part": "言いにくいんですが"
+"part": "言いにくいんですが",
+"mark": "It's hard to say, but"
 },
 {
 "ja": "A「どうしました？」B「言いにくいんですが、間違えました。」",
 "reading": "A「どうしました？」B「いいにくいんですが、まちがえました。」",
 "en": "A: What's wrong? B: Hard to say, but I made a mistake.",
-"part": "言いにくいんですが"
+"part": "言いにくいんですが",
+"mark": "Hard to say, but"
 },
 {
 "ja": "言いにくいんですが、少しうるさいです。",
 "reading": "いいにくいんですが、すこしうるさいです。",
 "en": "It's awkward to say, but it's a bit noisy.",
-"part": "言いにくいんですが"
+"part": "言いにくいんですが",
+"mark": "It's awkward to say, but"
 }
 ]
 },
@@ -8311,19 +9020,22 @@
 "ja": "ところで、明日の予定は？",
 "reading": "ところで、あしたのよていは？",
 "en": "By the way, what's the plan for tomorrow?",
-"part": "ところで"
+"part": "ところで",
+"mark": "By the way"
 },
 {
 "ja": "A「いい天気ですね。」B「ええ。ところで、お仕事は？」",
 "reading": "A「いいてんきですね。」B「ええ。ところで、おしごとは？」",
 "en": "A: Nice weather. B: Yes. By the way, what do you do?",
-"part": "ところで"
+"part": "ところで",
+"mark": "By the way"
 },
 {
 "ja": "ところで、昨日の話ですが…",
 "reading": "ところで、きのうのはなしですが…",
 "en": "By the way, about yesterday's talk...",
-"part": "ところで"
+"part": "ところで",
+"mark": "By the way"
 }
 ]
 },
@@ -8342,19 +9054,22 @@
 "ja": "話は変わりますが、来週の会議は？",
 "reading": "はなしはかわりますが、らいしゅうのかいぎは？",
 "en": "On another note, what about next week's meeting?",
-"part": "話は変わりますが"
+"part": "話は変わりますが",
+"mark": "On another note"
 },
 {
 "ja": "A「以上です。」B「話は変わりますが、一つ質問が。」",
 "reading": "A「いじょうです。」B「はなしはかわりますが、ひとつしつもんが。」",
 "en": "A: That's all. B: On another note, one question.",
-"part": "話は変わりますが"
+"part": "話は変わりますが",
+"mark": "On another note"
 },
 {
 "ja": "話は変わるけど、元気？",
 "reading": "はなしはかわるけど、げんき？",
 "en": "Changing the subject, how are you?",
-"part": "話は変わるけど"
+"part": "話は変わるけど",
+"mark": "Changing the subject"
 }
 ]
 },
@@ -8373,19 +9088,22 @@
 "ja": "そういえば、田中さんは？",
 "reading": "そういえば、たなかさんは？",
 "en": "Come to think of it, where's Tanaka?",
-"part": "そういえば"
+"part": "そういえば",
+"mark": "Come to think of it"
 },
 {
 "ja": "A「昨日雨でしたね。」B「そういえば、傘忘れた。」",
 "reading": "A「きのうあめでしたね。」B「そういえば、かさわすれた。」",
 "en": "A: It rained yesterday. B: Come to think of it, I forgot my umbrella.",
-"part": "そういえば"
+"part": "そういえば",
+"mark": "Come to think of it"
 },
 {
 "ja": "そういえば、宿題は？",
 "reading": "そういえば、しゅくだいは？",
 "en": "Which reminds me, the homework?",
-"part": "そういえば"
+"part": "そういえば",
+"mark": "Which reminds me"
 }
 ]
 },
@@ -8404,19 +9122,22 @@
 "ja": "それはそうと、会議の件ですが。",
 "reading": "それはそうと、かいぎのけんですが。",
 "en": "That aside, about the meeting.",
-"part": "それはそうと"
+"part": "それはそうと",
+"mark": "That aside"
 },
 {
 "ja": "A「大変でしたね。」B「ええ。それはそうと、お願いが。」",
 "reading": "A「たいへんでしたね。」B「ええ。それはそうと、おねがいが。」",
 "en": "A: That was tough. B: Yes. Anyway, a favor.",
-"part": "それはそうと"
+"part": "それはそうと",
+"mark": "Anyway"
 },
 {
 "ja": "それはそうと、お元気ですか。",
 "reading": "それはそうと、おげんきですか。",
 "en": "Anyway, how are you?",
-"part": "それはそうと"
+"part": "それはそうと",
+"mark": "Anyway"
 }
 ]
 },
@@ -8435,19 +9156,22 @@
 "ja": "質問に言葉に詰まった。",
 "reading": "しつもんにことばにつまった。",
 "en": "I was lost for words at the question.",
-"part": "言葉に詰まった"
+"part": "言葉に詰まった",
+"mark": "I was lost for words"
 },
 {
 "ja": "A「どうして泣いてるの？」B「言葉に詰まってしまって。」",
 "reading": "A「どうしてないてるの？」B「ことばにつまってしまって。」",
 "en": "A: Why are you crying? B: I got choked up.",
-"part": "言葉に詰まってしまって"
+"part": "言葉に詰まってしまって",
+"mark": "I got choked up"
 },
 {
 "ja": "彼は一瞬言葉に詰まった。",
 "reading": "かれはいっしゅんことばにつまった。",
 "en": "He was speechless for a moment.",
-"part": "言葉に詰まった"
+"part": "言葉に詰まった",
+"mark": "He was speechless"
 }
 ]
 },
@@ -8466,19 +9190,22 @@
 "ja": "忙しい。とはいえ、行きたい。",
 "reading": "いそがしい。とはいえ、いきたい。",
 "en": "I'm busy. Even so, I want to go.",
-"part": "とはいえ"
+"part": "とはいえ",
+"mark": "Even so"
 },
 {
 "ja": "A「安いですね。」B「とはいえ、質は悪いです。」",
 "reading": "A「やすいですね。」B「とはいえ、しつはわるいです。」",
 "en": "A: It's cheap. B: That said, quality is bad.",
-"part": "とはいえ"
+"part": "とはいえ",
+"mark": "That said"
 },
 {
 "ja": "とはいえ、無理はしないで。",
 "reading": "とはいえ、むりはしないで。",
 "en": "That said, don't push yourself.",
-"part": "とはいえ"
+"part": "とはいえ",
+"mark": "That said"
 }
 ]
 },
@@ -8497,19 +9224,22 @@
 "ja": "つかぬことをお伺いしますが、お名前は？",
 "reading": "つかぬことをおうかがいしますが、おなまえは？",
 "en": "Sorry to ask suddenly, but your name?",
-"part": "つかぬことをお伺いしますが"
+"part": "つかぬことをお伺いしますが",
+"mark": "Sorry to ask suddenly, but"
 },
 {
 "ja": "A「はい？」B「つかぬことをお伺いしますが、ここは何階ですか。」",
 "reading": "A「はい？」B「つかぬことをおうかがいしますが、ここはなんがいですか。」",
 "en": "A: Yes? B: Excuse the sudden question, what floor is this?",
-"part": "つかぬことをお伺いしますが"
+"part": "つかぬことをお伺いしますが",
+"mark": "Excuse the sudden question"
 },
 {
 "ja": "つかぬことをお伺いしますが、ご結婚は？",
 "reading": "つかぬことをおうかがいしますが、ごけっこんは？",
 "en": "Pardon the abrupt question, are you married?",
-"part": "つかぬことをお伺いしますが"
+"part": "つかぬことをお伺いしますが",
+"mark": "Pardon the abrupt question"
 }
 ]
 },
@@ -8528,19 +9258,22 @@
 "ja": "ご迷惑をおかけして、申し訳ございません。",
 "reading": "ごめいわくをおかけして、もうしわけございません。",
 "en": "I'm very sorry for the trouble.",
-"part": "申し訳ございません"
+"part": "申し訳ございません",
+"mark": "I'm very sorry"
 },
 {
 "ja": "A：商品が届いていません。\nB：申し訳ございません。すぐ確認します。",
 "reading": "A：しょうひんがとどいていません。\nB：もうしわけございません。すぐかくにんします。",
 "en": "A: My item hasn't arrived.\nB: I'm very sorry. I'll check at once.",
-"part": "申し訳ございません"
+"part": "申し訳ございません",
+"mark": "I'm very sorry"
 },
 {
 "ja": "お待たせして申し訳ございません。",
 "reading": "おまたせしてもうしわけございません。",
 "en": "Sorry to have kept you waiting.",
-"part": "申し訳ございません"
+"part": "申し訳ございません",
+"mark": "Sorry"
 }
 ]
 },
@@ -8559,19 +9292,22 @@
 "ja": "かしこまりました。少々お待ちください。",
 "reading": "かしこまりました。しょうしょうおまちください。",
 "en": "Certainly. Please wait a moment.",
-"part": "かしこまりました"
+"part": "かしこまりました",
+"mark": "Certainly"
 },
 {
 "ja": "A：コーヒーをお願いします。\nB：かしこまりました。",
 "reading": "A：コーヒーをおねがいします。\nB：かしこまりました。",
 "en": "A: Coffee, please.\nB: Certainly.",
-"part": "かしこまりました"
+"part": "かしこまりました",
+"mark": "Certainly"
 },
 {
 "ja": "はい、かしこまりました。",
 "reading": "はい、かしこまりました。",
 "en": "Yes, understood.",
-"part": "かしこまりました"
+"part": "かしこまりました",
+"mark": "understood"
 }
 ]
 },
@@ -8590,19 +9326,22 @@
 "ja": "少々お待ちください。",
 "reading": "しょうしょうおまちください。",
 "en": "Please wait a moment.",
-"part": "少々お待ちください"
+"part": "少々お待ちください",
+"mark": "Please wait a moment"
 },
 {
 "ja": "A：山田さんをお願いします。\nB：少々お待ちください。",
 "reading": "A：やまださんをおねがいします。\nB：しょうしょうおまちください。",
 "en": "A: May I speak to Mr. Yamada?\nB: One moment, please.",
-"part": "少々お待ちください"
+"part": "少々お待ちください",
+"mark": "One moment, please"
 },
 {
 "ja": "ただいま確認しますので、少々お待ちください。",
 "reading": "ただいまかくにんしますので、しょうしょうおまちください。",
 "en": "I'm checking now, so please wait a moment.",
-"part": "少々お待ちください"
+"part": "少々お待ちください",
+"mark": "please wait a moment"
 }
 ]
 },
@@ -8621,7 +9360,8 @@
 "ja": "添付の資料のご確認をお願いします。",
 "reading": "てんぷのしりょうのごかくにんをおねがいします。",
 "en": "Please check the attached document.",
-"part": "ご確認をお願いします"
+"part": "ご確認をお願いします",
+"mark": "Please check"
 },
 {
 "ja": "A：見積もりを送りました。\nB：確認します。",
@@ -8650,19 +9390,22 @@
 "ja": "お手数をおかけしますが、よろしくお願いします。",
 "reading": "おてすうをおかけしますが、よろしくおねがいします。",
 "en": "Sorry for the trouble, but please do it.",
-"part": "お手数をおかけします"
+"part": "お手数をおかけします",
+"mark": "Sorry for the trouble"
 },
 {
 "ja": "お手数ですが、こちらにご記入ください。",
 "reading": "おてすうですが、こちらにごきにゅうください。",
 "en": "Sorry for the bother, please fill this in.",
-"part": "お手数ですが"
+"part": "お手数ですが",
+"mark": "Sorry for the bother"
 },
 {
 "ja": "A：書類を再提出してください。\nB：お手数をおかけしました。",
 "reading": "A：しょるいをさいていしゅつしてください。\nB：おてすうをおかけしました。",
 "en": "A: Please resubmit the papers.\nB: Sorry for the trouble.",
-"part": "お手数をおかけしました"
+"part": "お手数をおかけしました",
+"mark": "Sorry for the trouble"
 }
 ]
 },
@@ -8681,19 +9424,22 @@
 "ja": "承知いたしました。",
 "reading": "しょうちいたしました。",
 "en": "Understood.",
-"part": "承知いたしました"
+"part": "承知いたしました",
+"mark": "Understood"
 },
 {
 "ja": "A：明日までにお願いします。\nB：承知いたしました。",
 "reading": "A：あしたまでにおねがいします。\nB：しょうちいたしました。",
 "en": "A: By tomorrow, please.\nB: Understood.",
-"part": "承知いたしました"
+"part": "承知いたしました",
+"mark": "Understood"
 },
 {
 "ja": "ご連絡、承知いたしました。",
 "reading": "ごれんらく、しょうちいたしました。",
 "en": "I received your message.",
-"part": "承知いたしました"
+"part": "承知いたしました",
+"mark": "I received"
 }
 ]
 },
@@ -8712,19 +9458,22 @@
 "ja": "失礼いたします。",
 "reading": "しつれいいたします。",
 "en": "Excuse me (entering or leaving).",
-"part": "失礼いたします"
+"part": "失礼いたします",
+"mark": "Excuse me"
 },
 {
 "ja": "A：では、よろしくお願いします。\nB：失礼いたします。",
 "reading": "A：では、よろしくおねがいします。\nB：しつれいいたします。",
 "en": "A: Then I'm counting on you.\nB: Goodbye.",
-"part": "失礼いたします"
+"part": "失礼いたします",
+"mark": "Goodbye"
 },
 {
 "ja": "それでは、失礼いたします。",
 "reading": "それでは、しつれいいたします。",
 "en": "Well then, I'll take my leave.",
-"part": "失礼いたします"
+"part": "失礼いたします",
+"mark": "I'll take my leave"
 }
 ]
 },
@@ -8743,19 +9492,22 @@
 "ja": "ご無沙汰しております。お元気ですか。",
 "reading": "ごぶさたしております。おげんきですか。",
 "en": "It's been a while. How are you?",
-"part": "ご無沙汰しております"
+"part": "ご無沙汰しております",
+"mark": "It's been a while"
 },
 {
 "ja": "A：ご無沙汰しております。\nB：こちらこそ。お変わりありませんか。",
 "reading": "A：ごぶさたしております。\nB：こちらこそ。おかわりありませんか。",
 "en": "A: It's been a long time.\nB: Likewise. Are you well?",
-"part": "ご無沙汰しております"
+"part": "ご無沙汰しております",
+"mark": "It's been a long time"
 },
 {
 "ja": "長らくご無沙汰しており、申し訳ありません。",
 "reading": "ながらくごぶさたしており、もうしわけありません。",
 "en": "I'm sorry for being out of touch so long.",
-"part": "ご無沙汰しており"
+"part": "ご無沙汰しており",
+"mark": "being out of touch so long"
 }
 ]
 },
@@ -8774,19 +9526,22 @@
 "ja": "取り急ぎ、ご報告まで。",
 "reading": "とりいそぎ、ごほうこくまで。",
 "en": "Just a quick report for now.",
-"part": "取り急ぎ、ご報告まで"
+"part": "取り急ぎ、ご報告まで",
+"mark": "Just a quick report for now"
 },
 {
 "ja": "取り急ぎご連絡いたします。",
 "reading": "とりいそぎごれんらくいたします。",
 "en": "I'm contacting you quickly.",
-"part": "取り急ぎご連絡いたします"
+"part": "取り急ぎご連絡いたします",
+"mark": "I'm contacting you quickly"
 },
 {
 "ja": "A：結果は？\nB：取り急ぎ、メールで報告します。",
 "reading": "A：けっかは？\nB：とりいそぎ、メールでほうこくします。",
 "en": "A: The result?\nB: I'll send a quick email report.",
-"part": "取り急ぎ、メールで報告します"
+"part": "取り急ぎ、メールで報告します",
+"mark": "I'll send a quick email report"
 }
 ]
 },
@@ -8805,19 +9560,22 @@
 "ja": "何卒よろしくお願いいたします。",
 "reading": "なにとぞよろしくおねがいいたします。",
 "en": "I sincerely ask for your cooperation.",
-"part": "何卒よろしくお願いいたします"
+"part": "何卒よろしくお願いいたします",
+"mark": "I sincerely ask for your cooperation"
 },
 {
 "ja": "ご検討のほど、何卒よろしくお願いいたします。",
 "reading": "ごけんとうのほど、なにとぞよろしくおねがいいたします。",
 "en": "Please kindly consider it.",
-"part": "何卒よろしくお願いいたします"
+"part": "何卒よろしくお願いいたします",
+"mark": "Please kindly"
 },
 {
 "ja": "A：ご協力をお願いします。\nB：何卒よろしくお願いいたします。",
 "reading": "A：ごきょうりょくをおねがいします。\nB：なにとぞよろしくおねがいいたします。",
 "en": "A: Your cooperation, please.\nB: I sincerely ask for it.",
-"part": "何卒よろしくお願いいたします"
+"part": "何卒よろしくお願いいたします",
+"mark": "I sincerely ask for it"
 }
 ]
 },
@@ -8836,19 +9594,22 @@
 "ja": "山田は席を外しております。",
 "reading": "やまだはせきをはずしております。",
 "en": "Yamada is away from his desk.",
-"part": "席を外しております"
+"part": "席を外しております",
+"mark": "is away from his desk"
 },
 {
 "ja": "A：田中さんはいますか。\nB：ただいま席を外しております。",
 "reading": "A：たなかさんはいますか。\nB：ただいませきをはずしております。",
 "en": "A: Is Ms. Tanaka there?\nB: She's away from her desk now.",
-"part": "席を外しております"
+"part": "席を外しております",
+"mark": "She's away from her desk"
 },
 {
 "ja": "席を外しますので、少々お待ちください。",
 "reading": "せきをはずしますので、しょうしょうおまちください。",
 "en": "I'll step away, please wait a moment.",
-"part": "席を外します"
+"part": "席を外します",
+"mark": "I'll step away"
 }
 ]
 },
@@ -8867,13 +9628,15 @@
 "ja": "先生、質問があります。",
 "reading": "せんせい、しつもんがあります。",
 "en": "Teacher, I have a question.",
-"part": "先生、質問があります"
+"part": "先生、質問があります",
+"mark": "Teacher, I have a question"
 },
 {
 "ja": "A：質問はありますか。\nB：はい、あります。",
 "reading": "A：しつもんはありますか。\nB：はい、あります。",
 "en": "A: Any questions?\nB: Yes, I have one.",
-"part": "質問はありますか"
+"part": "質問はありますか",
+"mark": "Any questions"
 },
 {
 "ja": "すみません、もう一度お願いします。",
@@ -8897,19 +9660,22 @@
 "ja": "遅くなってすみません。",
 "reading": "おそくなってすみません。",
 "en": "Sorry I'm late.",
-"part": "遅くなってすみません"
+"part": "遅くなってすみません",
+"mark": "Sorry I'm late"
 },
 {
 "ja": "A：遅くなってすみません。\nB：大丈夫ですよ。",
 "reading": "A：おそくなってすみません。\nB：だいじょうぶですよ。",
 "en": "A: Sorry I'm late.\nB: It's okay.",
-"part": "遅くなってすみません"
+"part": "遅くなってすみません",
+"mark": "Sorry I'm late"
 },
 {
 "ja": "電車が遅れて、遅くなりました。",
 "reading": "でんしゃがおくれて、おそくなりました。",
 "en": "The train was delayed, so I'm late.",
-"part": "遅くなりました"
+"part": "遅くなりました",
+"mark": "I'm late"
 }
 ]
 },
@@ -8928,19 +9694,22 @@
 "ja": "お忙しいところすみません、少しいいですか。",
 "reading": "おいそがしいところすみません、すこしいいですか。",
 "en": "Sorry to bother you, do you have a moment?",
-"part": "お忙しいところすみません"
+"part": "お忙しいところすみません",
+"mark": "Sorry to bother you"
 },
 {
 "ja": "A：お忙しいところすみません。\nB：どうしましたか。",
 "reading": "A：おいそがしいところすみません。\nB：どうしましたか。",
 "en": "A: Sorry to interrupt.\nB: What is it?",
-"part": "お忙しいところすみません"
+"part": "お忙しいところすみません",
+"mark": "Sorry to interrupt"
 },
 {
 "ja": "お忙しいところ恐れ入ります。",
 "reading": "おいそがしいところおそれいります。",
 "en": "I apologise for disturbing you.",
-"part": "お忙しいところ恐れ入ります"
+"part": "お忙しいところ恐れ入ります",
+"mark": "I apologise for disturbing you"
 }
 ]
 },
@@ -8959,19 +9728,22 @@
 "ja": "前向きに検討させていただきます。",
 "reading": "まえむきにけんとうさせていただきます。",
 "en": "We'll consider it positively.",
-"part": "検討させていただきます"
+"part": "検討させていただきます",
+"mark": "We'll consider it"
 },
 {
 "ja": "A：この案はいかがですか。\nB：検討させていただきます。",
 "reading": "A：このあんはいかがですか。\nB：けんとうさせていただきます。",
 "en": "A: How about this plan?\nB: We'll consider it.",
-"part": "検討させていただきます"
+"part": "検討させていただきます",
+"mark": "We'll consider it"
 },
 {
 "ja": "社内で検討させていただきます。",
 "reading": "しゃないでけんとうさせていただきます。",
 "en": "We will discuss it internally.",
-"part": "検討させていただきます"
+"part": "検討させていただきます",
+"mark": "We will discuss it"
 }
 ]
 },
@@ -8990,19 +9762,22 @@
 "ja": "恐縮ですが、ご署名をお願いできますか。",
 "reading": "きょうしゅくですが、ごしょめいをおねがいできますか。",
 "en": "Sorry to trouble you, could you sign?",
-"part": "恐縮ですが"
+"part": "恐縮ですが",
+"mark": "Sorry to trouble you"
 },
 {
 "ja": "大変恐縮ですが、本日は欠席いたします。",
 "reading": "たいへんきょうしゅくですが、ほんじつはけっせきいたします。",
 "en": "I regret to say I will be absent today.",
-"part": "恐縮ですが"
+"part": "恐縮ですが",
+"mark": "I regret to say"
 },
 {
 "ja": "A：お褒めいただき…\nB：恐縮です。",
 "reading": "A：おほめいただき…\nB：きょうしゅくです。",
 "en": "A: Thank you for the praise…\nB: I'm honoured.",
-"part": "恐縮です"
+"part": "恐縮です",
+"mark": "I'm honoured"
 }
 ]
 },
@@ -9021,19 +9796,22 @@
 "ja": "先輩の話、勉強になります。",
 "reading": "せんぱいのはなし、べんきょうになります。",
 "en": "Your story is educational, senior.",
-"part": "勉強になります"
+"part": "勉強になります",
+"mark": "is educational"
 },
 {
 "ja": "A：こうやると早いよ。\nB：勉強になります。",
 "reading": "A：こうやるとはやいよ。\nB：べんきょうになります。",
 "en": "A: This way is faster.\nB: I learned something.",
-"part": "勉強になります"
+"part": "勉強になります",
+"mark": "I learned something"
 },
 {
 "ja": "今日の会議はとても勉強になりました。",
 "reading": "きょうのかいぎはとてもべんきょうになりました。",
 "en": "Today's meeting taught me a lot.",
-"part": "勉強になりました"
+"part": "勉強になりました",
+"mark": "taught me a lot"
 }
 ]
 },
@@ -9052,19 +9830,22 @@
 "ja": "もしもし、田中です。",
 "reading": "もしもし、たなかです。",
 "en": "Hello, this is Tanaka.",
-"part": "もしもし"
+"part": "もしもし",
+"mark": "Hello"
 },
 {
 "ja": "A：もしもし。\nB：もしもし、聞こえますか。",
 "reading": "A：もしもし。\nB：もしもし、きこえますか。",
 "en": "A: Hello.\nB: Hello, can you hear me?",
-"part": "もしもし"
+"part": "もしもし",
+"mark": "Hello|Hello#2"
 },
 {
 "ja": "もしもし、今いい？",
 "reading": "もしもし、いまいい？",
 "en": "Hello, got a minute?",
-"part": "もしもし"
+"part": "もしもし",
+"mark": "Hello"
 }
 ]
 },
@@ -9083,19 +9864,22 @@
 "ja": "今、電話大丈夫ですか。",
 "reading": "いま、でんわだいじょうぶですか。",
 "en": "Is now a good time to talk?",
-"part": "今、電話大丈夫ですか"
+"part": "今、電話大丈夫ですか",
+"mark": "Is now a good time to talk"
 },
 {
 "ja": "A：今、大丈夫？\nB：うん、いいよ。",
 "reading": "A：いま、だいじょうぶ？\nB：うん、いいよ。",
 "en": "A: Can you talk now?\nB: Yes.",
-"part": "今、大丈夫"
+"part": "今、大丈夫",
+"mark": "Can you talk now"
 },
 {
 "ja": "お時間、今よろしいでしょうか。",
 "reading": "おじかん、いまよろしいでしょうか。",
 "en": "Do you have time now?",
-"part": "今よろしいでしょうか"
+"part": "今よろしいでしょうか",
+"mark": "Do you have time now"
 }
 ]
 },
@@ -9114,19 +9898,22 @@
 "ja": "後でかけ直します。",
 "reading": "あとでかけなおします。",
 "en": "I'll call back later.",
-"part": "後でかけ直します"
+"part": "後でかけ直します",
+"mark": "I'll call back later"
 },
 {
 "ja": "A：今運転中なんだ。\nB：じゃあ、後でかけ直すね。",
 "reading": "A：いまうんてんちゅうなんだ。\nB：じゃあ、あとでかけなおすね。",
 "en": "A: I'm driving now.\nB: Then I'll call back.",
-"part": "後でかけ直す"
+"part": "後でかけ直す",
+"mark": "I'll call back"
 },
 {
 "ja": "すみません、後でかけ直します。",
 "reading": "すみません、あとでかけなおします。",
 "en": "Sorry, I'll call you back.",
-"part": "後でかけ直します"
+"part": "後でかけ直します",
+"mark": "I'll call you back"
 }
 ]
 },
@@ -9145,7 +9932,8 @@
 "ja": "すみません、よく聞こえません。",
 "reading": "すみません、よくきこえません。",
 "en": "Sorry, I can't hear well.",
-"part": "よく聞こえません"
+"part": "よく聞こえません",
+"mark": "I can't hear well"
 },
 {
 "ja": "A：もしもし？\nB：声が遠いです。",
@@ -9174,19 +9962,22 @@
 "ja": "折り返しお電話します。",
 "reading": "おりかえしおでんわします。",
 "en": "I'll call back.",
-"part": "折り返しお電話します"
+"part": "折り返しお電話します",
+"mark": "I'll call back"
 },
 {
 "ja": "A：山田は外出中です。\nB：では、折り返しお願いします。",
 "reading": "A：やまだはがいしゅつちゅうです。\nB：では、おりかえしおねがいします。",
 "en": "A: Yamada is out.\nB: Please have him call back.",
-"part": "折り返しお願いします"
+"part": "折り返しお願いします",
+"mark": "Please have him call back"
 },
 {
 "ja": "お電話をいただき、折り返しご連絡しました。",
 "reading": "おでんわをいただき、おりかえしごれんらくしました。",
 "en": "I'm returning your call.",
-"part": "折り返しご連絡しました"
+"part": "折り返しご連絡しました",
+"mark": "I'm returning your call"
 }
 ]
 },
@@ -9205,19 +9996,22 @@
 "ja": "既読スルーしないでよ。",
 "reading": "きどくスルーしないでよ。",
 "en": "Don't just leave me on read.",
-"part": "既読スルー"
+"part": "既読スルー",
+"mark": "leave me on read"
 },
 {
 "ja": "A：返事ない…\nB：既読スルーされたの？",
 "reading": "A：へんじない…\nB：きどくスルーされたの？",
 "en": "A: No reply...\nB: Did they ignore it?",
-"part": "既読スルー"
+"part": "既読スルー",
+"mark": "ignore it"
 },
 {
 "ja": "忙しくて既読スルーしちゃった。",
 "reading": "いそがしくてきどくスルーしちゃった。",
 "en": "I was busy and left it on read.",
-"part": "既読スルー"
+"part": "既読スルー",
+"mark": "left it on read"
 }
 ]
 },
@@ -9236,19 +10030,22 @@
 "ja": "了解！",
 "reading": "りょうかい！",
 "en": "Got it!",
-"part": "了解"
+"part": "了解",
+"mark": "Got it"
 },
 {
 "ja": "A：6時に集合ね。\nB：了解です。",
 "reading": "A：6じにしゅうごうね。\nB：りょうかいです。",
 "en": "A: Meet at six.\nB: Got it.",
-"part": "了解"
+"part": "了解",
+"mark": "Got it"
 },
 {
 "ja": "了解、すぐ行く。",
 "reading": "りょうかい、すぐいく。",
 "en": "Okay, I'll go soon.",
-"part": "了解"
+"part": "了解",
+"mark": "Okay"
 }
 ]
 },
@@ -9267,13 +10064,15 @@
 "ja": "今どこ？",
 "reading": "いまどこ？",
 "en": "Where are you now?",
-"part": "今どこ"
+"part": "今どこ",
+"mark": "Where are you now"
 },
 {
 "ja": "A：今どこ？\nB：駅の前だよ。",
 "reading": "A：いまどこ？\nB：えきのまえだよ。",
 "en": "A: Where are you?\nB: In front of the station.",
-"part": "今どこ"
+"part": "今どこ",
+"mark": "Where are you"
 },
 {
 "ja": "もうすぐ着くよ。",
@@ -9297,19 +10096,22 @@
 "ja": "着いたよ。",
 "reading": "ついたよ。",
 "en": "I've arrived.",
-"part": "着いたよ"
+"part": "着いたよ",
+"mark": "I've arrived"
 },
 {
 "ja": "A：どこにいる？\nB：改札の前に着いたよ。",
 "reading": "A：どこにいる？\nB：かいさつのまえについたよ。",
 "en": "A: Where are you?\nB: I'm at the ticket gate.",
-"part": "着いたよ"
+"part": "着いたよ",
+"mark": "I'm at"
 },
 {
 "ja": "今、駅に着きました。",
 "reading": "いま、えきにつきました。",
 "en": "I just arrived at the station.",
-"part": "着きました"
+"part": "着きました",
+"mark": "I just arrived"
 }
 ]
 },
@@ -9328,19 +10130,22 @@
 "ja": "返信が遅くなってごめん。",
 "reading": "へんしんがおそくなってごめん。",
 "en": "Sorry for the late reply.",
-"part": "返信が遅くなってごめん"
+"part": "返信が遅くなってごめん",
+"mark": "Sorry for the late reply"
 },
 {
 "ja": "A：返事遅くなってごめんね。\nB：大丈夫だよ。",
 "reading": "A：へんじおそくなってごめんね。\nB：だいじょうぶだよ。",
 "en": "A: Sorry for the late reply.\nB: It's fine.",
-"part": "返事遅くなってごめん"
+"part": "返事遅くなってごめん",
+"mark": "Sorry for the late reply"
 },
 {
 "ja": "ご返信が遅くなり、申し訳ありません。",
 "reading": "ごへんしんがおそくなり、もうしわけありません。",
 "en": "I apologise for the late reply.",
-"part": "ご返信が遅くなり、申し訳ありません"
+"part": "ご返信が遅くなり、申し訳ありません",
+"mark": "I apologise for the late reply"
 }
 ]
 },
@@ -9359,19 +10164,22 @@
 "ja": "今日は暑いですね。",
 "reading": "きょうはあついですね。",
 "en": "It's hot today.",
-"part": "今日は暑いですね"
+"part": "今日は暑いですね",
+"mark": "It's hot today"
 },
 {
 "ja": "A：今日は暑いですね。\nB：本当ですね。",
 "reading": "A：きょうはあついですね。\nB：ほんとうですね。",
 "en": "A: It's hot.\nB: It really is.",
-"part": "今日は暑いですね"
+"part": "今日は暑いですね",
+"mark": "It's hot"
 },
 {
 "ja": "毎日暑いですね。",
 "reading": "まいにちあついですね。",
 "en": "It's hot every day.",
-"part": "暑いですね"
+"part": "暑いですね",
+"mark": "It's hot"
 }
 ]
 },
@@ -9390,19 +10198,22 @@
 "ja": "今日は蒸し暑いですね。",
 "reading": "きょうはむしあついですね。",
 "en": "It's muggy today.",
-"part": "蒸し暑いですね"
+"part": "蒸し暑いですね",
+"mark": "It's muggy"
 },
 {
 "ja": "A：蒸し暑いね。\nB：早く涼しくなってほしい。",
 "reading": "A：むしあついね。\nB：はやくすずしくなってほしい。",
 "en": "A: It's muggy.\nB: I want it to cool soon.",
-"part": "蒸し暑いね"
+"part": "蒸し暑いね",
+"mark": "It's muggy"
 },
 {
 "ja": "梅雨は蒸し暑いです。",
 "reading": "つゆはむしあついです。",
 "en": "The rainy season is muggy.",
-"part": "蒸し暑いです"
+"part": "蒸し暑いです",
+"mark": "muggy"
 }
 ]
 },
@@ -9421,19 +10232,22 @@
 "ja": "雨が降りそうだね。",
 "reading": "あめがふりそうだね。",
 "en": "It looks like rain.",
-"part": "雨が降りそう"
+"part": "雨が降りそう",
+"mark": "It looks like rain"
 },
 {
 "ja": "A：傘、持っていく？\nB：降りそうだから持っていく。",
 "reading": "A：かさ、もっていく？\nB：ふりそうだからもっていく。",
 "en": "A: Taking an umbrella?\nB: Yes, it looks like rain.",
-"part": "降りそう"
+"part": "降りそう",
+"mark": "it looks like rain"
 },
 {
 "ja": "今にも降りそうです。",
 "reading": "いまにもふりそうです。",
 "en": "It could rain any moment.",
-"part": "降りそうです"
+"part": "降りそうです",
+"mark": "It could rain"
 }
 ]
 },
@@ -9452,13 +10266,15 @@
 "ja": "寒くなってきましたね。",
 "reading": "さむくなってきましたね。",
 "en": "It's getting cold.",
-"part": "寒くなってきましたね"
+"part": "寒くなってきましたね",
+"mark": "It's getting cold"
 },
 {
 "ja": "A：寒くなってきましたね。\nB：風邪に気をつけてください。",
 "reading": "A：さむくなってきましたね。\nB：かぜにきをつけてください。",
 "en": "A: It's getting cold.\nB: Take care of colds.",
-"part": "寒くなってきましたね"
+"part": "寒くなってきましたね",
+"mark": "It's getting cold"
 },
 {
 "ja": "だんだん涼しくなってきました。",
@@ -9482,19 +10298,22 @@
 "ja": "あ、もうこんな時間だ。",
 "reading": "あ、もうこんなじかんだ。",
 "en": "Oh, look at the time.",
-"part": "もうこんな時間"
+"part": "もうこんな時間",
+"mark": "look at the time"
 },
 {
 "ja": "A：もうこんな時間だね。\nB：そろそろ帰ろう。",
 "reading": "A：もうこんなじかんだね。\nB：そろそろかえろう。",
 "en": "A: It's late.\nB: Let's go home.",
-"part": "もうこんな時間"
+"part": "もうこんな時間",
+"mark": "It's late"
 },
 {
 "ja": "もうこんな時間ですか。",
 "reading": "もうこんなじかんですか。",
 "en": "Is it that late already?",
-"part": "もうこんな時間"
+"part": "もうこんな時間",
+"mark": "Is it that late already"
 }
 ]
 },
@@ -9513,13 +10332,15 @@
 "ja": "何時にする？",
 "reading": "なんじにする？",
 "en": "What time?",
-"part": "何時にする"
+"part": "何時にする",
+"mark": "What time"
 },
 {
 "ja": "A：何時にする？\nB：7時はどう？",
 "reading": "A：なんじにする？\nB：7じはどう？",
 "en": "A: What time?\nB: How about seven?",
-"part": "何時にする"
+"part": "何時にする",
+"mark": "What time"
 },
 {
 "ja": "何時でもいいよ。",
@@ -9543,19 +10364,22 @@
 "ja": "電車に間に合わない！",
 "reading": "でんしゃにまにあわない！",
 "en": "I'll miss the train!",
-"part": "間に合わない"
+"part": "間に合わない",
+"mark": "I'll miss"
 },
 {
 "ja": "A：間に合う？\nB：ぎりぎり間に合うよ。",
 "reading": "A：まにあう？\nB：ぎりぎりまにあうよ。",
 "en": "A: Will you make it?\nB: Just barely.",
-"part": "間に合う"
+"part": "間に合う",
+"mark": "Will you make it"
 },
 {
 "ja": "約束に間に合いました。",
 "reading": "やくそくにまにあいました。",
 "en": "I made it in time.",
-"part": "間に合いました"
+"part": "間に合いました",
+"mark": "I made it in time"
 }
 ]
 },
@@ -9574,19 +10398,22 @@
 "ja": "すみません、5分遅れます。",
 "reading": "すみません、ごふんおくれます。",
 "en": "Sorry, I'll be five minutes late.",
-"part": "5分遅れます"
+"part": "5分遅れます",
+"mark": "I'll be five minutes late"
 },
 {
 "ja": "A：今どこ？\nB：10分遅れそう。",
 "reading": "A：いまどこ？\nB：じゅっぷんおくれそう。",
 "en": "A: Where are you?\nB: I'll be ten minutes late.",
-"part": "10分遅れそう"
+"part": "10分遅れそう",
+"mark": "I'll be ten minutes late"
 },
 {
 "ja": "遅れるときは連絡してください。",
 "reading": "おくれるときはれんらくしてください。",
 "en": "Please contact me if you're late.",
-"part": "遅れる"
+"part": "遅れる",
+"mark": "you're late"
 }
 ]
 },
@@ -9605,19 +10432,22 @@
 "ja": "時間通りに来てください。",
 "reading": "じかんどおりにきてください。",
 "en": "Please come on time.",
-"part": "時間通りに"
+"part": "時間通りに",
+"mark": "on time"
 },
 {
 "ja": "A：電車は？\nB：時間通りに着きました。",
 "reading": "A：でんしゃは？\nB：じかんどおりにつきました。",
 "en": "A: The train?\nB: It arrived on time.",
-"part": "時間通りに"
+"part": "時間通りに",
+"mark": "on time"
 },
 {
 "ja": "時間通りに始まりました。",
 "reading": "じかんどおりにはじまりました。",
 "en": "It started on time.",
-"part": "時間通りに"
+"part": "時間通りに",
+"mark": "on time"
 }
 ]
 },
@@ -9636,13 +10466,15 @@
 "ja": "梅雨入りしましたね。",
 "reading": "つゆいりしましたね。",
 "en": "The rainy season has begun.",
-"part": "梅雨入りしましたね"
+"part": "梅雨入りしましたね",
+"mark": "The rainy season has begun"
 },
 {
 "ja": "A：梅雨入りしたって。\nB：じめじめするね。",
 "reading": "A：つゆいりしたって。\nB：じめじめするね。",
 "en": "A: They say it started.\nB: It's damp.",
-"part": "梅雨入りした"
+"part": "梅雨入りした",
+"mark": "it started"
 },
 {
 "ja": "梅雨明けが待ち遠しいです。",
@@ -9666,19 +10498,22 @@
 "ja": "日に日に暖かくなってきましたね。",
 "reading": "ひにひにあたたかくなってきましたね。",
 "en": "It's getting warmer each day.",
-"part": "日に日に暖かくなってきましたね"
+"part": "日に日に暖かくなってきましたね",
+"mark": "It's getting warmer each day"
 },
 {
 "ja": "A：日に日に寒くなりますね。\nB：お体に気をつけて。",
 "reading": "A：ひにひにさむくなりますね。\nB：おからだにきをつけて。",
 "en": "A: It gets colder daily.\nB: Take care.",
-"part": "日に日に寒くなりますね"
+"part": "日に日に寒くなりますね",
+"mark": "It gets colder daily"
 },
 {
 "ja": "日に日に春らしくなります。",
 "reading": "ひにひにはるらしくなります。",
 "en": "It's more like spring daily.",
-"part": "日に日に春らしくなります"
+"part": "日に日に春らしくなります",
+"mark": "It's more like spring daily"
 }
 ]
 },
@@ -9697,19 +10532,22 @@
 "ja": "外はどしゃ降りですね。",
 "reading": "そとはどしゃぶりですね。",
 "en": "It's pouring.",
-"part": "どしゃ降りですね"
+"part": "どしゃ降りですね",
+"mark": "It's pouring"
 },
 {
 "ja": "A：どしゃ降りだね。\nB：傘が役に立たない。",
 "reading": "A：どしゃぶりだね。\nB：かさがやくにたたない。",
 "en": "A: It's pouring.\nB: An umbrella's useless.",
-"part": "どしゃ降りだね"
+"part": "どしゃ降りだね",
+"mark": "It's pouring"
 },
 {
 "ja": "どしゃ降りの中を歩いた。",
 "reading": "どしゃぶりのなかをあるいた。",
 "en": "I walked in heavy rain.",
-"part": "どしゃ降り"
+"part": "どしゃ降り",
+"mark": "heavy rain"
 }
 ]
 },
@@ -9728,19 +10566,22 @@
 "ja": "ごめん、寝落ちしちゃった。",
 "reading": "ごめん、ねおちしちゃった。",
 "en": "Sorry, I fell asleep.",
-"part": "寝落ちしちゃった"
+"part": "寝落ちしちゃった",
+"mark": "I fell asleep"
 },
 {
 "ja": "A：返事なかったね。\nB：寝落ちしてた。",
 "reading": "A：へんじなかったね。\nB：ねおちしてた。",
 "en": "A: No reply.\nB: I fell asleep.",
-"part": "寝落ちしてた"
+"part": "寝落ちしてた",
+"mark": "I fell asleep"
 },
 {
 "ja": "ゲームをしながら寝落ちした。",
 "reading": "ゲームをしながらねおちした。",
 "en": "I fell asleep while gaming.",
-"part": "寝落ちした"
+"part": "寝落ちした",
+"mark": "I fell asleep"
 }
 ]
 }

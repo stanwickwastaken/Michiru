@@ -195,6 +195,7 @@ fun SettingsScreen(
     fun confirmReviewLimit() {
         val requested = pendingReviewLimit ?: return
         reviewPrefs.edit().putInt("review_limit", requested).apply()
+        com.example.michi.ui.tutorial.ReviewLimitTip.changed(context)
         pendingReviewLimit = null
         reviewLimitText = requested.toString()
         wordRepository.refreshReviewClock()
@@ -273,7 +274,7 @@ fun SettingsScreen(
     }
     DisposableEffect(context) {
         onDispose {
-            engineHolder[0]?.stop()
+            com.example.michi.data.repository.stopMichiTts(engineHolder[0])
             engineHolder[0]?.shutdown()
             demoTts = null
         }
@@ -652,7 +653,8 @@ fun SettingsScreen(
                 @Composable
                 fun roleRow(role: String, label: String, options: List<Pair<String, String>>, describe: Boolean = false) {
                     // Unknown speakers keep the narration voice until another one is chosen.
-                    val fallback = if (role == "unknown" && options.any { it.second == selectedVoice }) selectedVoice else options.firstOrNull()?.second
+                    val fallback = com.example.michi.data.repository.defaultDialogueVoice(role, options.map { it.second }, selectedVoice)
+                        ?: options.firstOrNull()?.second
                     var chosen by remember(role) { mutableStateOf(ttsPrefs.getString("voice_$role", "") ?: "") }
                     Text(label, color = AppColors.TextSecondary, fontSize = 13.sp)
                     options.chunked(2).forEach { rowOptions ->

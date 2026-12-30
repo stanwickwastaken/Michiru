@@ -78,7 +78,7 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
         engine = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) engine?.let { runCatching { configureMichiTts(context, it) }; tts = it }
         }
-        onDispose { engine?.stop(); engine?.shutdown(); tts = null }
+        onDispose { com.example.michi.data.repository.stopMichiTts(engine); engine?.shutdown(); tts = null }
     }
     // Dialogue lines carry "A:" / "B:" labels that must not be read aloud.
     fun speak(text: String) {
@@ -104,7 +104,7 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
         queue = last.queue; pick = last.pick; shown = false; step++
     }
 
-    androidx.activity.compose.BackHandler(enabled = shown) { undo() }
+    androidx.activity.compose.BackHandler(enabled = lesson != null && (history.isNotEmpty() || shown)) { undo() }
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         SubScreenHeader(if (due) "Expression review" else "Expression cram", onBack) {
             if (history.isNotEmpty() || (shown && lesson != null)) UndoAnswerButton(::undo)
@@ -149,13 +149,13 @@ fun ExpressionReviewScreen(mode: String, ids: List<String>, onBack: () -> Unit, 
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 LessonText(example.ja, furigana, 18f, reading = example.reading, translate = false)
-                                Text(example.en, fontSize = 14.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(top = 4.dp))
+                                androidx.compose.foundation.layout.Box(Modifier.padding(top = 4.dp)) { MarkedEnglish(example.ja, example.part, example.en, 14f) { example.marks } }
                             }
                             androidx.compose.material3.IconButton(onClick = { speak(example.ja) }) {
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play example"), tint = AppColors.Accent)
                             }
                         }
-                        }) { Text(example.en, fontSize = 16.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(start = 44.dp)) }
+                        }) { androidx.compose.foundation.layout.Box(Modifier.padding(start = 44.dp)) { MarkedEnglish(example.ja, example.part, example.en, 16f) { example.marks } } }
                     }
                 }
                 if (shown && example != null) {

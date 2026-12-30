@@ -385,14 +385,8 @@ class StoryRepository(private val context: Context) {
                     else -> null
                 }
             }
-            val normalizedSteps = parsedSteps.toMutableList()
-            if (!baseWord.isNullOrBlank() && normalizedSteps.none { it.form == baseWord }) {
-                normalizedSteps.add(0, SentenceConjugationStep(baseWord, null, null))
-            }
-            if (!surfaceForm.isNullOrBlank() && normalizedSteps.none { it.form == surfaceForm }) {
-                normalizedSteps.add(SentenceConjugationStep(surfaceForm, null, null))
-            }
-            val steps = normalizedSteps
+            val steps = shownConjugationSteps(parsedSteps)
+            if (steps.isEmpty()) continue
             conjugations += SentenceConjugationDetail(
                 surfaceForm = surfaceForm,
                 baseWord = baseWord,
@@ -753,6 +747,13 @@ data class SentenceConjugationStep(
     val meaning: String?,
     val explanation: String?
 )
+
+/**
+ * The steps worth showing: those with a meaning. The others only repeat a step in another spelling (ねむれなかった after
+ * 眠れなかった), and the word as written in the sentence is already the title above the steps.
+ */
+internal fun shownConjugationSteps(steps: List<SentenceConjugationStep>): List<SentenceConjugationStep> =
+    steps.filter { !it.form.isNullOrBlank() && !it.meaning.isNullOrBlank() }
 
 data class SentenceConjugationDetail(
     val surfaceForm: String?,

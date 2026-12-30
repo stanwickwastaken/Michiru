@@ -72,16 +72,7 @@ fun LearnLevelScreen(
 
     val tipPrefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("michi_learn", android.content.Context.MODE_PRIVATE)
     var showRemoveTip by remember { mutableStateOf(false) }
-    if (showRemoveTip) {
-        // It opens in the middle of quick taps: only its button closes it, and only after a second, so it is not dismissed unread.
-        var closable by remember { mutableStateOf(false) }
-        androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(1_000); closable = true }
-        AlertDialog(
-            onDismissRequest = { },
-            text = { Text("Remember: in Vocab, you can hold a level box (N5–N1) to remove all the unreviewed words you added.") },
-            confirmButton = { TextButton(onClick = { showRemoveTip = false }, enabled = closable) { Text("Got it") } }
-        )
-    }
+    if (showRemoveTip) com.example.michi.ui.tutorial.RemoveWordsTipCard { showRemoveTip = false }
 
     val listState =
         rememberLazyListState()

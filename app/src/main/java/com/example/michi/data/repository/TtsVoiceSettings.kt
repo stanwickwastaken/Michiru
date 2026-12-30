@@ -205,23 +205,6 @@ internal fun installMichiRouter(tts: TextToSpeech) {
     })
 }
 
-/** A character's own voice mask: a pitch factor and (sometimes) an audio effect. Never changes speed. */
-internal class CharacterVoice(val pitch: Float, val effect: String?)
-
-/**
- * The mask is drawn from a seed made of the book's title and the speaker's name (FNV-1a), so the same
- * character always sounds the same, whatever the order of the library or the part being read.
- */
-internal fun characterVoice(book: String, speaker: String): CharacterVoice {
-    var h = 2166136261L.toInt()
-    for (c in "$book|$speaker") h = (h xor c.code) * 16777619
-    val r = java.util.Random(h.toLong())
-    val pitch = 0.70f + r.nextFloat() * 0.75f
-    val effect = when (r.nextInt(8)) { 0, 1 -> "muffled"; 2 -> "wobble"; 3 -> "radio"; else -> null }
-    return CharacterVoice(pitch, effect)
-}
-
-/** Speaks with real audio degradation for Lo-Fi, while retaining normal TTS for other styles. */
 /** How a sentence should sound: the speaker's gender (male / female / unknown) and mood (happy, sad, excited…). */
 class SpeechColor(val gender: String?, val tone: String?, val speaker: String? = null, val book: String? = null)
 
@@ -229,37 +212,38 @@ class SpeechColor(val gender: String?, val tone: String?, val speaker: String? =
  * Settings-driven variations on top of the chosen voice: a different voice and pitch for male, female and
  * unknown speakers in dialogue, and expressive pitch/speed from the mood and the ？／！ marks.
  */
-private fun applySpeechExpression(context: Context, tts: TextToSpeech, text: String, color: SpeechColor?): String? {
+private fun applySpeechExpression(context: Context, tts: TextToSpeech, text: String, color: SpeechColor?): VoiceMask {
+    val plain = VoiceMask()
     val prefs = context.getSharedPreferences("michi_tts", Context.MODE_PRIVATE)
     val style = prefs.getString("style", "default") ?: "default"
-    if (style == "french") return null
+    if (style == "french") return plain
     val dialogueVoices = prefs.getBoolean("dialogue_voices", false)
     val expressive = prefs.getBoolean("expressive", true)
     val characterEffects = prefs.getBoolean("character_effects", false)
-    if (!dialogueVoices && !expressive && !characterEffects) return null
-    var effect: String? = null
+    if (!dialogueVoices && !expressive && !characterEffects) return plain
+    var mask = plain
     var pitch = when (style) { "cute" -> 1.35f; "old" -> 0.78f; else -> 1.0f }
-    val baseRate = when (style) { "cute" -> 1.05f; "old" -> 0.80f; else -> 1.0f } *
+    var rate = when (style) { "cute" -> 1.05f; "old" -> 0.80f; else -> 1.0f } *
         prefs.getFloat("speech_speed", 1.0f).coerceIn(0.25f, 2.0f)
-    var rate = baseRate
+    val speaks = color?.gender != null || !color?.speaker.isNullOrBlank()
+    val rank = if (speaks) VoiceCast.rank(context, color?.book, color?.speaker, color?.gender) else 0
+    var ownVoices = false
     if (dialogueVoices && color?.gender != null) {
-        val role = when (color.gender.lowercase()) { "male" -> "male"; "female" -> "female"; else -> "unknown" }
+        val role = VoiceCast.role(color.gender)
         val set = dialogueVoiceSet(tts)
-        val chosen = prefs.getString("voice_$role", null)?.takeIf { it.isNotBlank() }
-            ?: when (role) { "male" -> set.male.firstOrNull()?.name; "female" -> set.female.firstOrNull()?.name; else -> null }
-        val applied = chosen?.let { name ->
-            runCatching {
-                val (voice, factor) = resolveMichiVoice(tts, name)
-                voice?.also { tts.voice = it; pitch = (if (style == "cute") 1.35f else if (style == "old") 0.78f else 1.0f) * factor }
-            }.getOrNull()
-        }
+        val narrator = runCatching { tts.voice?.name }.getOrNull()
+        val names = when (role) { "male" -> set.male; "female" -> set.female; else -> set.female + set.male }.map { it.name }
+        val lead = prefs.getString("voice_$role", null)?.takeIf { it.isNotBlank() } ?: defaultDialogueVoice(role, names, narrator)
+        val name = VoiceCast.voiceFor(rank, lead, names)
+        val applied = name?.let { runCatching { resolveMichiVoice(tts, it).first?.also { voice -> tts.voice = voice } }.getOrNull() }
+        ownVoices = applied != null && role != "unknown"
         // With a real male/female voice no pitch trick is needed; otherwise shift the pitch a little.
         if (applied == null) pitch *= when (role) { "male" -> 0.84f; "female" -> 1.14f; else -> 1.0f }
+        if (!characterEffects) pitch *= VoiceCast.plainPitch(if (names.size > 1) rank else rank + 1)
     }
     if (characterEffects && !color?.speaker.isNullOrBlank() && !color?.book.isNullOrBlank()) {
-        val voice = characterVoice(color!!.book!!, color.speaker!!)
-        pitch *= voice.pitch
-        effect = voice.effect
+        mask = VoiceCast.mask(rank, color?.speaker, color?.gender, ownVoices)
+        pitch *= mask.pitch
     }
     if (expressive) {
         when (color?.tone?.lowercase()) {
@@ -273,11 +257,16 @@ private fun applySpeechExpression(context: Context, tts: TextToSpeech, text: Str
         }
     }
     runCatching {
-        tts.setPitch(pitch.coerceIn(0.5f, 2.0f))
-        tts.setSpeechRate(rate.coerceIn(0.25f, 2.0f))
+        // The player speeds the sound up (or slows it down) by the speaker's size, which moves the pitch and the pace with it.
+        tts.setPitch((pitch / mask.size).coerceIn(0.5f, 2.0f))
+        tts.setSpeechRate((rate / mask.size).coerceIn(0.25f, 2.0f))
     }
-    return effect
+    return mask
 }
+
+/** The voice of a role nobody chose: one that is not the narrator's when there is another. Unknown speakers keep the narrator's. */
+fun defaultDialogueVoice(role: String, names: List<String>, narrator: String?): String? =
+    if (role == "unknown") narrator?.takeIf { it in names } else names.firstOrNull { it != narrator } ?: names.firstOrNull()
 
 /** The style of the chosen voice: "lofi" and "french" change how text is spoken; everything else speaks plainly. */
 fun michiVoiceStyle(context: Context): String? = context.getSharedPreferences("michi_tts", Context.MODE_PRIVATE).getString("style", null)
@@ -293,21 +282,29 @@ fun michiTextToSpeak(context: Context, tts: TextToSpeech, text: String): String 
 fun safeSpeakMichiTts(tts: TextToSpeech?, text: String, utteranceId: String? = null, context: Context? = null, color: SpeechColor? = null, quick: Boolean = false, ownPlayback: Boolean = false): Boolean {
     if (tts == null || text.isBlank()) return false
     return runCatching {
-        var effect: String? = null
-        if (context != null && !quick) { configureMichiTts(context, tts); effect = applySpeechExpression(context, tts, text, color) }
+        var mask = VoiceMask()
+        if (context != null && !quick) { configureMichiTts(context, tts); mask = applySpeechExpression(context, tts, text, color) }
         val selectedStyle = context?.getSharedPreferences("michi_tts", Context.MODE_PRIVATE)?.getString("style", null)
         val isFrench = selectedStyle == "french" || runCatching { tts.voice?.locale?.language == "fr" }.getOrDefault(false)
         val speakText = if (isFrench && containsJapanese(text)) transliterateForFrench(text) else text
         if (speakText.isBlank()) return@runCatching false
         val id = utteranceId ?: "michi-tts-${text.hashCode()}"
         if (selectedStyle == "lofi") {
-            LowResolutionTts.synthesizeAndPlay(tts, speakText, context, id, effect, true)
-        } else if ((effect != null || ownPlayback) && context != null) {
-            LowResolutionTts.synthesizeAndPlay(tts, speakText, context, id, effect, false)
+            LowResolutionTts.synthesizeAndPlay(tts, speakText, context, id, mask, true)
+        } else if ((mask.effect != null || mask.size != 1f || ownPlayback) && context != null) {
+            LowResolutionTts.synthesizeAndPlay(tts, speakText, context, id, mask, false)
         } else {
+            LowResolutionTts.cancel(tts)
             tts.speak(speakText, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
         }
     }.getOrDefault(false)
+}
+
+/** Silences [tts] at once, also when the app plays its speech itself (reading cursor, Lo-Fi, character voices): the engine alone knows nothing of it. */
+fun stopMichiTts(tts: TextToSpeech?) {
+    if (tts == null) return
+    LowResolutionTts.cancel(tts)
+    runCatching { tts.stop() }
 }
 
 /** Downsamples to 11.025 kHz, quantizes to roughly 5-bit resolution, and adds mild saturation. */
@@ -315,22 +312,24 @@ private object LowResolutionTts {
     private const val OUTPUT_RATE = 11025
     private val generation = AtomicInteger(0)
     @Volatile private var activeTrack: AudioTrack? = null
+    @Volatile private var owner: java.lang.ref.WeakReference<TextToSpeech>? = null   // whose speech is prepared or played
 
-    private class Pending(val output: File, val ticket: Int, val text: String, val originalId: String, val effect: String?, val lofi: Boolean)
+    private class Pending(val output: File, val ticket: Int, val text: String, val originalId: String, val mask: VoiceMask, val lofi: Boolean)
     private class Processed(val pcm: ByteArray, val rate: Int)
     private val pending = java.util.concurrent.ConcurrentHashMap<String, Pending>()
 
     fun owns(synthId: String?): Boolean = synthId != null && pending.containsKey(synthId)
 
-    fun synthesizeAndPlay(tts: TextToSpeech, text: String, context: Context?, id: String, effect: String? = null, lofi: Boolean = true): Boolean {
+    fun synthesizeAndPlay(tts: TextToSpeech, text: String, context: Context?, id: String, mask: VoiceMask, lofi: Boolean): Boolean {
         val appContext = context?.applicationContext ?: return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
         val ticket = generation.incrementAndGet()
         stopPlayback()
+        owner = java.lang.ref.WeakReference(tts)
         val output = File(appContext.cacheDir, "michi_lofi_$ticket.wav")
         val synthId = "${id}_lofi_$ticket"
         return try {
             installMichiRouter(tts)   // keeps the screen's own listener informed (start / done)
-            pending[synthId] = Pending(output, ticket, text, id, effect, lofi)
+            pending[synthId] = Pending(output, ticket, text, id, mask, lofi)
             tts.stop()
             val result = tts.synthesizeToFile(text, Bundle(), output, synthId)
             if (result != TextToSpeech.SUCCESS) {
@@ -345,6 +344,13 @@ private object LowResolutionTts {
         }
     }
 
+    /** Stops what is prepared or played for [tts]; another screen's speech goes on. */
+    fun cancel(tts: TextToSpeech) {
+        if (owner?.get() !== tts) return
+        generation.incrementAndGet()
+        stopPlayback()
+    }
+
     /** The engine finished writing the WAV: degrade it, play it, and tell the screen when it is over. */
     fun synthesized(tts: TextToSpeech, synthId: String) {
         val job = pending.remove(synthId) ?: return
@@ -352,7 +358,7 @@ private object LowResolutionTts {
         Thread {
             val app = michiAppListener(tts)
             try {
-                val processed = processWav(job.output.readBytes(), job.effect, job.lofi)
+                val processed = processWav(job.output.readBytes(), job.mask, job.lofi)
                 if (processed == null || processed.pcm.isEmpty() || job.ticket != generation.get()) {
                     if (processed == null && job.ticket == generation.get()) tts.speak(job.text, TextToSpeech.QUEUE_FLUSH, null, job.originalId)
                     return@Thread
@@ -377,7 +383,7 @@ private object LowResolutionTts {
         if (job.ticket == generation.get()) tts.speak(job.text, TextToSpeech.QUEUE_FLUSH, null, job.originalId)
     }
 
-    private fun processWav(bytes: ByteArray, effect: String?, lofi: Boolean): Processed? {
+    private fun processWav(bytes: ByteArray, mask: VoiceMask, lofi: Boolean): Processed? {
         if (bytes.size < 44 || String(bytes, 0, 4, Charsets.US_ASCII) != "RIFF" || String(bytes, 8, 4, Charsets.US_ASCII) != "WAVE") return null
         val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         var offset = 12
@@ -412,6 +418,7 @@ private object LowResolutionTts {
             for (channel in 0 until channels) sum += buffer.getShort(dataOffset + (frame * channels + channel) * 2).toInt()
             source[frame] = (sum / channels).toShort()
         }
+        val effect = mask.effect
         val outRate = if (lofi) OUTPUT_RATE else sampleRate
         val outputFrames = max(1, (frameCount.toLong() * outRate / sampleRate).toInt())
         val result = ByteBuffer.allocate(outputFrames * 2).order(ByteOrder.LITTLE_ENDIAN)
@@ -437,6 +444,8 @@ private object LowResolutionTts {
             when (effect) {
                 "muffled" -> { low += lowA * (sample - low); sample = low * 1.3f }
                 "wobble" -> sample *= (0.72f + 0.28f * kotlin.math.sin(2.0 * Math.PI * 6.0 * i / outRate).toFloat())
+                // An old voice trembles a little.
+                "aged" -> sample *= (0.86f + 0.14f * kotlin.math.sin(2.0 * Math.PI * 5.2 * i / outRate).toFloat())
                 "radio" -> {
                     high += highA * (sample - high)
                     val band = sample - high
@@ -446,7 +455,7 @@ private object LowResolutionTts {
             }
             result.putShort((sample.coerceIn(-1f, 1f) * 32767f).toInt().toShort())
         }
-        return Processed(result.array(), outRate)
+        return Processed(result.array(), (outRate * mask.size).toInt())
     }
 
     /** Plays the audio; true when it ran to its end (false if it was replaced or failed). */

@@ -183,7 +183,7 @@ fun GrammarLessonScreen(
         engine = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) engine?.let { runCatching { configureMichiTts(context, it) }; tts = it }
         }
-        onDispose { engine?.stop(); engine?.shutdown(); tts = null }
+        onDispose { com.example.michi.data.repository.stopMichiTts(engine); engine?.shutdown(); tts = null }
     }
     fun speak(text: String) { safeSpeakMichiTts(tts, text, "grammar-${text.hashCode()}", context) }
 

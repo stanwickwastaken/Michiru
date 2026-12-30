@@ -90,32 +90,45 @@ private fun TestedEnglish(example: GrammarExample) = GrammarEnglish(example, 15f
 @Composable
 internal fun GrammarEnglish(example: GrammarExample, fontSize: Float, textAlign: TextAlign? = null) {
     val context = LocalContext.current
-    MarkedEnglish(example.en, fontSize, textAlign) { GrammarEnglishMarks.of(context, example) }
+    MarkedEnglish(example.ja, example.target, example.en, fontSize, textAlign) { GrammarEnglishMarks.of(context, example) }
 }
 
-/** [en] with [parts] of it coloured; a translation into another language is shown plain. */
+/**
+ * [en], or its bundled translation, with the part that stands for [target] in [ja] coloured: [parts] in English, the marks made for
+ * the five languages whose lessons are translated by hand otherwise. A translation made on the phone is shown plain.
+ */
 @Composable
-internal fun MarkedEnglish(en: String, fontSize: Float, textAlign: TextAlign? = null, parts: () -> List<String>) {
-    val english = com.example.michi.translate.TranslationService.targetCode == "en"
+internal fun MarkedEnglish(ja: String, target: String, en: String, fontSize: Float, textAlign: TextAlign? = null, parts: () -> List<String>) {
+    val code = com.example.michi.translate.TranslationService.targetCode
     // Read off the screen's thread: the first time, a whole file of marks is loaded.
-    val marked by produceState(emptyList<String>(), en, english) {
-        value = if (english) withContext(Dispatchers.Default) { parts() } else emptyList()
+    val marked by produceState<Pair<String, List<String>>?>(null, ja, target, en, code) {
+        value = withContext(Dispatchers.Default) {
+            if (code == "en") en to parts()
+            else com.example.michi.translate.LessonText.lookup(en)?.let { it to com.example.michi.translate.LessonText.marksOf(ja, target) }
+        }
     }
-    if (marked.isEmpty()) {
+    val (shown, coloured) = marked?.takeIf { it.second.isNotEmpty() } ?: run {
         Text(en, color = AppColors.TextSecondary, fontSize = fontSize.sp, textAlign = textAlign)
         return
     }
     androidx.compose.material3.Text(
         buildAnnotatedString {
-            append(en)
-            marked.forEach { part ->
-                // A whole word where there is one ("a" in "a cat", not the one inside "cat").
-                val at = Regex("(?<![A-Za-z])" + Regex.escape(part) + "(?![A-Za-z])").find(en)?.range?.first ?: en.indexOf(part)
-                if (at >= 0) addStyle(SpanStyle(color = AppColors.StudiedPart, fontWeight = FontWeight.Bold), at, at + part.length)
-            }
+            append(shown)
+            coloured.forEach { spec -> markedRange(shown, spec)?.let { addStyle(SpanStyle(color = AppColors.StudiedPart, fontWeight = FontWeight.Bold), it.first, it.last + 1) } }
         },
         color = AppColors.TextSecondary, fontSize = fontSize.sp, textAlign = textAlign
     )
+}
+
+/** Where [spec] stands in [text]: "Hello#2" is the second "Hello". Whole words first ("a" in "a cat", not the one inside "cat"). */
+internal fun markedRange(text: String, spec: String): IntRange? {
+    val part = spec.substringBefore('#')
+    val nth = (spec.substringAfter('#', "1").toIntOrNull() ?: 1) - 1
+    if (part.isEmpty()) return null
+    // Languages written without spaces have no words to look for.
+    if (part.any { it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff' }) return Regex.fromLiteral(part).findAll(text).elementAtOrNull(nth)?.range
+    val whole = Regex("(?<![\\p{L}\\p{M}])" + Regex.escape(part) + "(?![\\p{L}\\p{M}])").findAll(text).elementAtOrNull(nth)
+    return (whole ?: Regex.fromLiteral(part).findAll(text).elementAtOrNull(nth))?.range
 }
 
 /** assets/grammar_english.json: "sentence|tested part" to the parts of its translation, separated by |. */
@@ -159,7 +172,7 @@ internal fun GrammarPractice(
         answered = false
         attempt++
     }
-    androidx.activity.compose.BackHandler(enabled = answered) { back() }
+    androidx.activity.compose.BackHandler(enabled = example != null && (answered || index > 0)) { back() }
 
     // The right/wrong glow covers the whole page under the app bar, the lesson's header included.
     com.example.michi.ui.components.ScreenGlow {

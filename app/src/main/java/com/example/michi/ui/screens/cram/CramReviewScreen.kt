@@ -183,19 +183,19 @@ fun CramReviewScreen(
         if (loop) {
             if (exampleLoopRequest?.second == utteranceId) {
                 exampleLoopRequest = null
-                ttsEngine?.stop()
+                com.example.michi.data.repository.stopMichiTts(ttsEngine)
                 activeExampleId = null
             } else {
                 exampleLoopRequest = text to utteranceId
-                ttsEngine?.stop()
+                com.example.michi.data.repository.stopMichiTts(ttsEngine)
             }
         } else if (exampleLoopRequest?.second == utteranceId || activeExampleId == utteranceId) {
             exampleLoopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             activeExampleId = null
         } else {
             exampleLoopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             activeExampleId = utteranceId
             if (!safeSpeakMichiTts(ttsEngine, text, utteranceId, context)) activeExampleId = null
         }
@@ -225,7 +225,7 @@ fun CramReviewScreen(
         }
 
         onDispose {
-            engine?.stop()
+            com.example.michi.data.repository.stopMichiTts(engine)
             engine?.shutdown()
             ttsEngine = null
         }
@@ -313,9 +313,8 @@ fun CramReviewScreen(
         completed = queue.isEmpty()
     }
 
-    BackHandler(enabled = answerShown && !answerAtOnce) {
-        answerShown = false
-    }
+    // The phone's back button does what the arrow of this page does; it leaves only where there is nothing to go back to.
+    BackHandler(enabled = !completed && currentWord != null && (history.isNotEmpty() || (answerShown && !answerAtOnce))) { undoLastAction() }
 
     Column(
         modifier = Modifier

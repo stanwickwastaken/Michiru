@@ -193,7 +193,7 @@ private fun GrammarReviewSession(
         engine = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) engine?.let { runCatching { configureMichiTts(context, it) }; tts = it }
         }
-        onDispose { engine?.stop(); engine?.shutdown(); tts = null }
+        onDispose { com.example.michi.data.repository.stopMichiTts(engine); engine?.shutdown(); tts = null }
     }
     val point = queue.firstOrNull()?.let { repository.byId(it) }
     var history by rememberSaveable(ids) { mutableStateOf(ArrayList<ReviewStep>()) }
@@ -216,7 +216,7 @@ private fun GrammarReviewSession(
     val prefs = remember { context.getSharedPreferences("michi_grammar", android.content.Context.MODE_PRIVATE) }
     var furigana by remember { mutableStateOf(prefs.getBoolean("lesson_furigana", false)) }
     fun speak(text: String) = safeSpeakMichiTts(tts, text, "grammar-review-${text.hashCode()}", context)
-    androidx.activity.compose.BackHandler(enabled = shown && point?.examples?.isNotEmpty() == true) { undo() }
+    androidx.activity.compose.BackHandler(enabled = point != null && (history.isNotEmpty() || (shown && point.examples.isNotEmpty()))) { undo() }
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         SubScreenHeader(if (mode == "due") "Grammar review" else "Grammar cram", onBack) {
             if (history.isNotEmpty() || (shown && point != null && point.examples.isNotEmpty())) UndoAnswerButton(::undo)

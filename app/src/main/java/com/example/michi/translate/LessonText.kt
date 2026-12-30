@@ -36,6 +36,23 @@ object LessonText {
         return t[fnv1a64(text.trim())]
     }
 
+    @Volatile private var marks: Pair<String, JSONObject>? = null
+
+    /**
+     * What stands, in the bundled translation of a lesson sentence, for the studied part [target] of [ja]
+     * (assets/lesson_marks/<code>.json, made with tools/lesson_marks). Empty where nothing does, or for another language.
+     */
+    fun marksOf(ja: String, target: String): List<String> {
+        val code = TranslationService.targetCode
+        if (code !in languages || !::appContext.isInitialized) return emptyList()
+        val table = marks?.takeIf { it.first == code }?.second ?: synchronized(lock) {
+            marks?.takeIf { it.first == code }?.second ?: runCatching {
+                JSONObject(appContext.assets.open("lesson_marks/$code.json").bufferedReader().use { it.readText() })
+            }.getOrDefault(JSONObject()).also { marks = code to it }
+        }
+        return table.optString(java.lang.Long.toHexString(fnv1a64("$ja|$target")).padStart(16, '0')).split('|').filter { it.isNotEmpty() }
+    }
+
     private fun tableFor(code: String): Map<Long, String>? {
         table?.let { if (it.first == code) return it.second }
         synchronized(lock) {

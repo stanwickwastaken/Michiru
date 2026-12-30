@@ -1,17 +1,12 @@
 package com.example.michi.ui.tutorial
 
 import android.content.Context
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.example.michi.translate.Text
-import kotlinx.coroutines.delay
 
 /**
  * Tells once, ever, that a sentence can be held to see its analysis: to someone who has opened more than [AFTER] pages with
@@ -50,14 +45,5 @@ fun SentencePage(key: Any?) {
     LaunchedEffect(key) { SentenceTip.pageShown(context) }
 }
 
-/** Same look and delay as the tip about unreviewed words (Learn): only its button closes it, and only after a second. */
 @Composable
-internal fun SentenceTipDialog() {
-    var closable by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(1_000); closable = true }
-    AlertDialog(
-        onDismissRequest = { },
-        text = { Text("Remember: you can hold a sentence to see its analysis, with every word and how the sentence is built.") },
-        confirmButton = { TextButton(onClick = SentenceTip::close, enabled = closable) { Text("Got it") } }
-    )
-}
+internal fun SentenceTipDialog() = SentenceTipCard(SentenceTip::close)

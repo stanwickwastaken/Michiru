@@ -140,7 +140,7 @@ fun ExpressionLessonScreen(repository: ExpressionRepository, lessonId: String, o
         engine = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) engine?.let { runCatching { configureMichiTts(context, it) }; tts = it }
         }
-        onDispose { engine?.stop(); engine?.shutdown(); tts = null }
+        onDispose { com.example.michi.data.repository.stopMichiTts(engine); engine?.shutdown(); tts = null }
     }
     // Dialogue lines carry "A:" / "B:" labels that must not be read aloud.
     fun speak(text: String) {
@@ -208,13 +208,13 @@ fun ExpressionLessonScreen(repository: ExpressionRepository, lessonId: String, o
                     Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             LessonText(ex.ja, furigana, 18f, reading = ex.reading)
-                            Text(ex.en, fontSize = 14.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(top = 4.dp))
+                            androidx.compose.foundation.layout.Box(Modifier.padding(top = 4.dp)) { MarkedEnglish(ex.ja, ex.part, ex.en, 14f) { ex.marks } }
                         }
                         IconButton(onClick = { speak(ex.ja) }) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, com.example.michi.translate.UiText.of("Play example"), tint = AppColors.Accent)
                         }
                     }
-                    }) { Text(ex.en, fontSize = 14.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(start = 44.dp)) }
+                    }) { androidx.compose.foundation.layout.Box(Modifier.padding(start = 44.dp)) { MarkedEnglish(ex.ja, ex.part, ex.en, 14f) { ex.marks } } }
                 }
             }
             com.example.michi.ui.tutorial.SentencePage(lessonId)

@@ -124,6 +124,7 @@ fun DashboardScreen(
     val lastDue = remember { if (duePrefs.contains("reviews_due")) duePrefs.getInt("reviews_due", 0) else null }
     androidx.compose.runtime.LaunchedEffect(data.reviewsDue, dictionaryReady) {
         if (dictionaryReady) duePrefs.edit().putInt("reviews_due", data.reviewsDue).apply()
+        if (dictionaryReady) com.example.michi.ui.tutorial.ReviewLimitTip.menuShown(context, data.reviewsDue)
     }
 
     Scaffold(

@@ -92,7 +92,7 @@ fun EntryInformationDialog(
                 voice = it
             }
         }
-        onDispose { engine?.stop(); engine?.shutdown(); voice = null }
+        onDispose { com.example.michi.data.repository.stopMichiTts(engine); engine?.shutdown(); voice = null }
     }
     @androidx.compose.runtime.Composable
     fun ReadingLine(label: String, reading: String) {
@@ -218,14 +218,7 @@ fun EntryInformationDialog(
                                                   color = com.example.michi.ui.theme.AppColors.TextSecondary,
                                                   fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp)
                                               )
-                                              // A shorter hold than the system default (0.5 s).
-                                              val base = androidx.compose.ui.platform.LocalViewConfiguration.current
-                                              val quick = androidx.compose.runtime.remember(base) {
-                                                  object : androidx.compose.ui.platform.ViewConfiguration by base {
-                                                      override val longPressTimeoutMillis: Long get() = 250L
-                                                  }
-                                              }
-                                              androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides quick) {
+                                              com.example.michi.ui.components.QuickHold {
                                                   examples.forEach { example ->
                                                       Column(
                                                           modifier = Modifier

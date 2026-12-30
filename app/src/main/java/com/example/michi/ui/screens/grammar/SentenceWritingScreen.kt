@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import com.example.michi.translate.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -239,7 +240,9 @@ fun SentenceWritingScreen(wordRepository: WordRepository, practice: SentencePrac
 /** A kept sentence with its score; [onMyList] puts one of the added sentences in "My list" too, or takes it out. */
 @Composable
 private fun SentenceRow(s: SavedSentence, onClick: () -> Unit, onMyList: (() -> Unit)?, onEdit: (() -> Unit)?, onRemove: () -> Unit) {
-    MichiCard(Modifier.fillMaxWidth().clickable(onClick = onClick), padding = 12.dp) {
+    // Green when the last try was right, red when it was not.
+    val color = when (s.lastGood) { true -> Color(0x332E9E5B); false -> Color(0x33D14B4B); null -> AppColors.CardBackground }
+    MichiCard(Modifier.fillMaxWidth().clickable(onClick = onClick), padding = 12.dp, color = color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(s.en, fontSize = 15.sp, color = AppColors.TextPrimary)
@@ -306,7 +309,7 @@ internal fun WritingSession(
         engine = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) engine?.let { runCatching { configureMichiTts(context, it) }; tts = it }
         }
-        onDispose { engine?.stop(); engine?.shutdown(); tts = null }
+        onDispose { com.example.michi.data.repository.stopMichiTts(engine); engine?.shutdown(); tts = null }
     }
     val prefs = remember { context.getSharedPreferences("michi_sentence_practice", android.content.Context.MODE_PRIVATE) }
     var furigana by remember { mutableStateOf(prefs.getBoolean("write_furigana", false)) }
@@ -315,10 +318,18 @@ internal fun WritingSession(
     fun backToQuestion() {
         before.remove(index)?.let(practice::restoreScore)
         checked = false
-        tts?.stop()
+        com.example.michi.data.repository.stopMichiTts(tts)
     }
     // Back returns from the answer to its question, then leaves the practice for the menu of the sentences.
-    BackHandler { if (checked) backToQuestion() else onExit() }
+    fun previous() {
+        if (checked) backToQuestion()
+        else {
+            index--
+            before.remove(index)?.let(practice::restoreScore)
+        }
+    }
+    // The phone's back button does what the arrow of this page does, and leaves from the first question.
+    BackHandler { if (index > 0 || checked) previous() else onExit() }
     val wordings by produceState<List<Wording>?>(null, index) {
         value = null
         value = withContext(Dispatchers.Default) { AlternateWordings.of(sentence.ja) }
@@ -335,13 +346,20 @@ internal fun WritingSession(
     var analysisOpen by remember(index) { mutableStateOf<com.example.michi.data.repository.ReadingSentence?>(null) }
     // A sentence of the bank lists its accepted wordings; the others get rule-based ones.
     val fromBank = sentence.element.isNotEmpty()
-    val accepted by produceState(false, checked, wordings) {
+    // Null until the answer has been judged.
+    val verdict by produceState<Boolean?>(null, index, checked, wordings) {
+        value = null
         val alternatives = wordings
-        value = checked && alternatives != null &&
-            withContext(Dispatchers.Default) {
-                if (fromBank || judge != null) (listOf(sentence.ja) + sentence.accept).any { AlternateWordings.accepts(typed.text, it, emptyList()) }
-                else AlternateWordings.accepts(typed.text, sentence.ja, alternatives)
-            }
+        if (checked && alternatives != null) value = withContext(Dispatchers.Default) {
+            if (fromBank || judge != null) (listOf(sentence.ja) + sentence.accept).any { AlternateWordings.accepts(typed.text, it, emptyList()) }
+            else AlternateWordings.accepts(typed.text, sentence.ja, alternatives)
+        }
+    }
+    val accepted = verdict == true
+    // A try counts once it is judged, for a sentence that is kept.
+    LaunchedEffect(verdict) {
+        val good = verdict ?: return@LaunchedEffect
+        if (index !in before) practice.find(sentence.ja)?.let { before[index] = it; practice.record(sentence.ja, good) }
     }
     val exact = accepted && AnswerCheck.clean(typed.text) == AnswerCheck.clean(sentence.ja)
     // The same sentence, polite for a casual one and the reverse.
@@ -378,6 +396,18 @@ internal fun WritingSession(
         )
     }
 
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    // "Check", or Enter on the keyboard: the answer shows and the keyboard goes away.
+    fun check() {
+        if (checked || wordings == null) return
+        focusManager.clearFocus()
+        keyboard?.hide()
+        checked = true
+        if (com.example.michi.data.repository.readsAnswersAloud(context)) safeSpeakMichiTts(tts, sentence.ja, "write-${sentence.ja.hashCode()}", context)
+        WritingSentenceBank.practised(context, sentence.element)
+    }
+
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         SubScreenHeader(if (judge == null) "Write sentences" else "Write a story", onExit) {
             FuriganaButton(furigana) { furigana = !furigana; prefs.edit().putBoolean("write_furigana", furigana).apply() }
@@ -385,13 +415,7 @@ internal fun WritingSession(
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (judge == null) Text("${index + 1}/${sentences.size}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
             else StoryScore(judge.score)
-            if (index > 0 || checked) UndoAnswerButton {
-                if (checked) backToQuestion()
-                else {
-                    index--
-                    before.remove(index)?.let(practice::restoreScore)
-                }
-            }
+            if (index > 0 || checked) UndoAnswerButton(::previous)
             Spacer(Modifier.weight(1f))
             PillButton("How to type kana", Icons.Default.Keyboard, { guide = true })
         }
@@ -407,13 +431,16 @@ internal fun WritingSession(
                     value = typed,
                     onValueChange = { v ->
                         if (checked) return@OutlinedTextField
+                        // Keyboards that write a line break instead of sending their Enter action.
+                        if (v.text.count { it == '\n' } > typed.text.count { it == '\n' }) { check(); return@OutlinedTextField }
                         typed = if (liveKana) liveKanaInput(typed, v, noSpaces = true) else withoutSpaces(v)
                     },
                     modifier = Modifier.fillMaxWidth().outline(),
                     enabled = !checked,
                     shape = shape, colors = colors(), interactionSource = source,
                     placeholder = { Text(if (liveKana) "Type romaji — it turns into kana" else "Your sentence", color = AppColors.TextSecondary) },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { check() }),
                     textStyle = androidx.compose.ui.text.TextStyle(fontFamily = com.example.michi.ui.theme.JapaneseFont.family, fontSize = 20.sp, color = AppColors.TextPrimary),
                     minLines = 2
                 )
@@ -433,12 +460,7 @@ internal fun WritingSession(
                 PillButton("Show vocabulary clues", Icons.Default.Lightbulb, { cluesShown = true }, Modifier.fillMaxWidth())
             }
             if (!checked) {
-                Button(onClick = {
-                    checked = true
-                    if (com.example.michi.data.repository.readsAnswersAloud(context)) safeSpeakMichiTts(tts, sentence.ja, "write-${sentence.ja.hashCode()}", context)
-                    WritingSentenceBank.practised(context, sentence.element)
-                    practice.find(sentence.ja)?.let { before[index] = it; practice.record(sentence.ja, accepted) }
-                },
+                Button(onClick = ::check,
                     enabled = wordings != null,
                     modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.Header, contentColor = Color.White)) {
@@ -448,7 +470,7 @@ internal fun WritingSession(
             if (checked) {
                 MichiCard(Modifier.fillMaxWidth(), color = if (accepted) Color(0x332E9E5B) else AppColors.CardBackground) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (accepted) "Perfectly right" else "The sentence",
+                        Text(if (accepted) "Correct answer" else "The sentence",
                             fontSize = 13.sp, color = if (accepted) Color(0xFF2E9E5B) else AppColors.TextSecondary,
                             fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         // Same switch as in stories and reviews: the blue / green word colours.

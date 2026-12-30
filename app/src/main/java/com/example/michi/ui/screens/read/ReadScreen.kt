@@ -769,7 +769,7 @@ private fun StoryReaderScreen(
         // Reading the whole story switches voice with the speaker when dialogue voices are on.
         val dialogueVoices = context.getSharedPreferences("michi_tts", Context.MODE_PRIVATE).getBoolean("dialogue_voices", false)
         if (sequence != null) {
-            sequence = null; loopRequest = null; ttsEngine?.stop()
+            sequence = null; loopRequest = null; com.example.michi.data.repository.stopMichiTts(ttsEngine)
             playingUtteranceId = null; storyReadPlaying = false
             return
         }
@@ -778,7 +778,7 @@ private fun StoryReaderScreen(
         // A voice refuses more than about 4,000 characters at once: a long text is read sentence by sentence too.
         if ((dialogueVoices || characterEffects || cursorOn || text.length > 3_500) && utteranceId == "story-all-${story.id}") {
             loopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             sequenceBase = utteranceId
             playingUtteranceId = utteranceId
             storyReadPlaying = true
@@ -795,19 +795,19 @@ private fun StoryReaderScreen(
         // A normal tap on its control must stop the loop rather than start a one-off utterance.
         if (loopRequest?.second == utteranceId) {
             loopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             playingUtteranceId = null
             storyReadPlaying = false
             return
         }
         if (playingUtteranceId == utteranceId) {
             loopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             playingUtteranceId = null
             storyReadPlaying = false
         } else {
             loopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             playingUtteranceId = utteranceId
             storyReadPlaying = utteranceId == "story-all-${story.id}" || utteranceId == "story-range-${story.id}"
             val started = speakStory(text, utteranceId, speechColors[utteranceId])
@@ -849,7 +849,7 @@ private fun StoryReaderScreen(
         }) }
         ttsEngine = engine
         onDispose {
-            engine?.stop()
+            com.example.michi.data.repository.stopMichiTts(engine)
             storyReadPlaying = false
             engine?.shutdown()
             ttsEngine = null
@@ -1200,7 +1200,7 @@ private fun StoryReaderScreen(
                         if (parts != null && sequence == null && playingUtteranceId != sentence.id && loopRequest?.second != sentence.id) {
                             // One sentence, several voices (quote and narration): read its parts one after the other.
                             loopRequest = null
-                            ttsEngine?.stop()
+                            com.example.michi.data.repository.stopMichiTts(ttsEngine)
                             sequenceBase = sentence.id
                             playingUtteranceId = sentence.id
                             storyReadPlaying = false
@@ -1388,7 +1388,7 @@ private fun StoryReaderScreen(
                             rangeSelectionEnd = null
                             storySettingsPrefs.edit().remove("tts_range_${story.id}").apply()
                             loopRequest = null
-                            ttsEngine?.stop()
+                            com.example.michi.data.repository.stopMichiTts(ttsEngine)
                             playingUtteranceId = null
                             storyReadPlaying = false
                             selectedWord = null
@@ -1530,10 +1530,10 @@ private fun StoryReaderScreen(
                             val titleAnnotatedText = remember(story.id, highlightJlpt, words, selectedWord) {
                                 buildTitleAnnotatedString(story, highlightJlpt, wordRepository, selectedWord, onDark = readerTheme.titleInk() != null, selection = readerTheme.titleSelectionColor())
                             }
-                            Text(
+                            Box(Modifier.weight(1f)) { com.example.michi.ui.components.QuickHold { Text(
                                 text = titleAnnotatedText,
                                 fontSize = 24.sp, lineHeight = 32.sp, color = readerTheme.titleInk() ?: AppColors.Ink,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                                     .onGloballyPositioned { titleTextOriginInRoot = it.positionInRoot() }
                                     .pointerInput(story.id, titleAnnotatedText, titleTextLayout, selectedWord) {
                                         detectTapGestures(
@@ -1590,6 +1590,9 @@ private fun StoryReaderScreen(
                                                     popupOffsetPx = (titleTextOriginInRoot.y - storyBoxOriginInRoot.y).toInt() +
                                                         bounds.bottom.toInt() + with(density) { 8.dp.roundToPx() }
                                                     selectedWord = SelectedStoryWord(titleSentence, annotation, tag.start, tag.end)
+                                                    if (storySettingsPrefs.getBoolean("auto_read_entries", false)) {
+                                                        safeSpeakMichiTts(ttsEngine, com.example.michi.data.repository.SpokenForm.of(annotation), "story-entry-${titleSentence.id}", context)
+                                                    }
                                                 }
                                                 selectedMeaning = null
                                                 showTitleMeaning = false
@@ -1599,7 +1602,7 @@ private fun StoryReaderScreen(
                                     .background(if (showTitleMeaning) readerTheme.titleSelectionColor() else Color.Transparent)
                                     .drawBehind { cursorTick; drawReadingCursor(cursorAnim, 1) },
                                 onTextLayout = { titleTextLayout = it }
-                            )
+                            ) } }
                             Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
                                 StoryInlineControl(kind = "meaning", onClick = {
                                     selectedWord = null; selectedMeaning = null
@@ -1666,7 +1669,7 @@ private fun StoryReaderScreen(
                             )
                         }
                         DisposableEffect(Unit) { onDispose { com.example.michi.ui.tutorial.Tutorials.targets.remove("reader.sentence") } }
-                        Text(
+                        com.example.michi.ui.components.QuickHold { Text(
                             text = targetText,
                             inlineContent = inlineContent,
                             modifier = Modifier
@@ -1809,7 +1812,7 @@ private fun StoryReaderScreen(
                                 textLayoutSnapshot = targetText.text
                             },
                             style = TextStyle(color = AppColors.Ink, fontSize = storyFontSize.sp, lineHeight = (storyFontSize * 54f / 23f).sp, fontFamily = com.example.michi.ui.theme.JapaneseFont.family)
-                        )
+                        ) }
                         if (showKana) {
                             val layout = textLayout
                             if (layout != null) {
@@ -2250,7 +2253,8 @@ private fun buildTitleAnnotatedString(
     val tokens = story.titleAnnotations.withIndex()
         .filter { (_, annotation) ->
             annotation.start >= 0 && annotation.end > annotation.start &&
-                annotation.end <= title.length && title.substring(annotation.start, annotation.end) == annotation.surface
+                annotation.end <= title.length && title.substring(annotation.start, annotation.end) == annotation.surface &&
+                annotation.surface.any(Char::isLetterOrDigit)   // spaces, brackets and other marks are not words to tap
         }
         .sortedBy { it.value.start }
     var cursor = 0

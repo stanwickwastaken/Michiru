@@ -293,10 +293,6 @@ fun ReviewScreen(
             }
     var sentenceAnalysisOpen by remember(currentWord?.id) { mutableStateOf(false) }
 
-    BackHandler(enabled = answerShown) {
-        answerShown = false
-    }
-
     var ttsEngine by remember {
         mutableStateOf<TextToSpeech?>(null)
     }
@@ -323,19 +319,19 @@ fun ReviewScreen(
         if (loop) {
             if (exampleLoopRequest?.second == utteranceId) {
                 exampleLoopRequest = null
-                ttsEngine?.stop()
+                com.example.michi.data.repository.stopMichiTts(ttsEngine)
                 activeExampleId = null
             } else {
                 exampleLoopRequest = text to utteranceId
-                ttsEngine?.stop()
+                com.example.michi.data.repository.stopMichiTts(ttsEngine)
             }
         } else if (exampleLoopRequest?.second == utteranceId || activeExampleId == utteranceId) {
             exampleLoopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             activeExampleId = null
         } else {
             exampleLoopRequest = null
-            ttsEngine?.stop()
+            com.example.michi.data.repository.stopMichiTts(ttsEngine)
             activeExampleId = utteranceId
             if (!safeSpeakMichiTts(ttsEngine, text, utteranceId, context)) activeExampleId = null
         }
@@ -369,7 +365,7 @@ fun ReviewScreen(
             }
 
         onDispose {
-            engine?.stop()
+            com.example.michi.data.repository.stopMichiTts(engine)
             engine?.shutdown()
             ttsEngine = null
         }
@@ -534,6 +530,9 @@ fun ReviewScreen(
         currentIndex = previous.currentIndex
         answerShown = false
     }
+
+    // The phone's back button does what the arrow of this page does; it leaves only where there is nothing to go back to.
+    BackHandler(enabled = currentWord != null && (answerShown || history.isNotEmpty())) { undoLastAction() }
 
     Column(
         modifier = Modifier
@@ -1048,6 +1047,8 @@ internal fun ReviewExampleSentenceItem(
                     color = AppColors.TextSecondary
                 )
             }
+            // A shorter hold than the system's.
+            Box(Modifier.weight(1f)) { com.example.michi.ui.components.QuickHold {
             ReviewJapaneseSentence(
                 sentence = sentence,
                 analysisSentence = analysisSentence,
@@ -1056,7 +1057,7 @@ internal fun ReviewExampleSentenceItem(
                 highlightReviewVocabulary = highlightReviewVocabulary,
                 wordRepository = wordRepository,
                 selectedAnnotation = selectedAnnotation,
-                modifier = Modifier.weight(1f).fillMaxWidth().then(if (firstExample) Modifier.tutorialTarget("review.example") else Modifier),
+                modifier = Modifier.fillMaxWidth().then(if (firstExample) Modifier.tutorialTarget("review.example") else Modifier),
                 onElementClick = { annotation, glyphBottomPx ->
                     // Selecting another annotation replaces the current card in one tap.
                     selectedAnnotation = if (selectedAnnotation == annotation) null else annotation
@@ -1069,6 +1070,7 @@ internal fun ReviewExampleSentenceItem(
                 },
                 onSentenceLongPress = onSentenceLongPress
             )
+            } }
             Text(
                 text = "あ",
                 modifier = Modifier

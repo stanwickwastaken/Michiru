@@ -118,13 +118,13 @@ fun AppTopBar(
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            // A tap toggles the music at once; only a 0.1 s hold opens its menu (nothing when it is already open).
+                            // A tap toggles the music at once; only a 0.2 s hold opens its menu (nothing when it is already open).
                             // A double tap has no meaning of its own.
                             .pointerInput(Unit) {
                                 awaitEachGesture {
                                     awaitFirstDown()
                                     val inMenu = AmbientMusicController.menuOpen
-                                    val released = withTimeoutOrNull(100L) { waitForUpOrCancellation() }
+                                    val released = withTimeoutOrNull(HOLD_MILLIS) { waitForUpOrCancellation() }
                                     when {
                                         released == null -> {
                                             // A hold opens the menu (nothing happens when it is already open).

@@ -378,7 +378,7 @@ internal fun GrammarLessonPage(
 
 @Composable
 private fun SentenceTypical(typical: TypicalExample, furigana: Boolean, speak: (String) -> Unit) {
-    val english = @Composable { MarkedEnglish(typical.en, 14f) { listOf(typical.boldEn).filter { it.isNotBlank() } } }
+    val english = @Composable { MarkedEnglish(typical.ja, typical.boldJa, typical.en, 14f) { listOf(typical.boldEn).filter { it.isNotBlank() } } }
     AnalysedSentence(typical.ja, typical.en, typical.boldJa, furigana, Modifier.padding(bottom = 6.dp), speak, plain = { Row(Modifier.fillMaxWidth().clickable { speak(typical.ja) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             LessonText(marked(typical.ja, typical.boldJa), furigana, 19f)

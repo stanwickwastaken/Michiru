@@ -72,6 +72,7 @@ fun TutorialOverlay() {
         // Looked for once the welcome is answered, and not over a tutorial.
         if (Tutorials.welcomeDone && Tutorials.welcomeStep == 0 && Tutorials.active == null && WhatsNew.pending.isEmpty()) com.example.michi.update.UpdateFeature.Popup()
         if (SentenceTip.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) SentenceTipDialog()
+        else if (ReviewLimitTip.pending && Tutorials.active == null && Tutorials.welcomeStep == 0) ReviewLimitTipDialog()
         HoldHint.entries.forEach { HoldBubble(it, origin) }
     }
 }

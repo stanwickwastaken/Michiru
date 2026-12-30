@@ -18,13 +18,14 @@ data class SavedSentence(
 class SentencePracticeRepository(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("michi_sentence_practice", Context.MODE_PRIVATE)
 
+    // "last", written before 1.5, always said that the try had failed: it is not read any more.
     private fun all(): List<SavedSentence> {
         val array = runCatching { JSONArray(prefs.getString("saved", "[]")) }.getOrDefault(JSONArray())
         return List(array.length()) { i ->
             val o = array.getJSONObject(i)
             val vocab = o.optJSONArray("vocab") ?: JSONArray()
             SavedSentence(o.getString("ja"), o.optString("en"), o.optString("target"), o.optInt("seen"), o.optInt("good"),
-                if (o.has("last")) o.optBoolean("last") else null, o.optBoolean("added") || o.optBoolean("analysis"),
+                if (o.has("lastTry")) o.optBoolean("lastTry") else null, o.optBoolean("added") || o.optBoolean("analysis"),
                 o.optBoolean("mine", !o.optBoolean("added")),
                 // Saved before this was noted: the user's own have no element and came from nowhere else.
                 written = o.optBoolean("written", o.optString("target").isEmpty() && !o.optBoolean("added") && !o.optBoolean("analysis")),
@@ -43,7 +44,7 @@ class SentencePracticeRepository(context: Context) {
         list.forEach {
             array.put(JSONObject().put("ja", it.ja).put("en", it.en).put("target", it.target).put("seen", it.seen).put("good", it.good)
                 .also { o ->
-                    it.lastGood?.let { v -> o.put("last", v) }
+                    it.lastGood?.let { v -> o.put("lastTry", v) }
                     if (it.inAdded) o.put("added", true)
                     o.put("mine", it.mine)
                     o.put("written", it.written)
