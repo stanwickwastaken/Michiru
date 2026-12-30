@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 the author of Michiru (ko-fi.com/stanwickpadidly). Additional terms (GPLv3 section 7): app/src/main/assets/licenses/NOTICE.txt
 # Makes the key that signs Michiru for the Play Store. Run it once, in a terminal: it asks for a password (typing shows nothing).
 # KEEP A COPY of the .jks file and the password somewhere safe.
 set -e

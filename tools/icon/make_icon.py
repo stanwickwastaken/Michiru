@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 the author of Michiru (ko-fi.com/stanwickpadidly). Additional terms (GPLv3 section 7): app/src/main/assets/licenses/NOTICE.txt
 """Michiru launcher icon: a moonlit path at night. One shape spec -> Android vectors,
 legacy PNG/WebP icons and a preview. Usage: python3 -I make_icon.py <res_dir> <preview_dir>"""
 import math, os, sys

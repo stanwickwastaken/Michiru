@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 the author of Michiru (ko-fi.com/stanwickpadidly). Additional terms (GPLv3 section 7): app/src/main/assets/licenses/NOTICE.txt
 # Builds libmichi_stretch.so (speed and pitch of the music player) for every processor type into jniLibs.
 # Needs the Android NDK: set ANDROID_NDK, or install it in ~/Android/Sdk/ndk.
 set -e
