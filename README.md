@@ -19,7 +19,7 @@ An Android app to learn Japanese: vocabulary and kanji reviews, kana practice, g
 
 <picture>
 <source media="(max-width: 767px)" srcset="docs/screenshots/row2_2.webp">
-<img src="docs/screenshots/row2_4.webp" width="100%" alt="Sentence analysis, word meaning in a story, grammar lesson and look-alike kanji">
+<img src="docs/screenshots/row2_4.webp" width="100%" alt="Word meaning in a story, sentence analysis, grammar lesson and look-alike kanji">
 </picture>
 
 <picture>
