@@ -14,17 +14,22 @@ An Android app to learn Japanese: vocabulary and kanji reviews, kana practice, g
 
 <picture>
 <source media="(max-width: 767px)" srcset="docs/screenshots/row1_2.webp">
-<img src="docs/screenshots/row1_4.webp" width="100%" alt="Main menu, kana practice, vocabulary levels and vocabulary review">
+<img src="docs/screenshots/row1_4.webp" width="100%" alt="Main menu, kana selection, vocabulary levels and vocabulary review">
 </picture>
 
 <picture>
 <source media="(max-width: 767px)" srcset="docs/screenshots/row2_2.webp">
-<img src="docs/screenshots/row2_4.webp" width="100%" alt="Grammar lesson, sentence writing, story library and word meaning in a story">
+<img src="docs/screenshots/row2_4.webp" width="100%" alt="Sentence analysis, word meaning in a story, grammar lesson and look-alike kanji">
 </picture>
 
 <picture>
 <source media="(max-width: 767px)" srcset="docs/screenshots/row3_2.webp">
-<img src="docs/screenshots/row3_4.webp" width="100%" alt="Similar kanji, cram, statistics and music track editor">
+<img src="docs/screenshots/row3_4.webp" width="100%" alt="Grammar practice, expression, sentence writing and story writing">
+</picture>
+
+<picture>
+<source media="(max-width: 767px)" srcset="docs/screenshots/row4_2.webp">
+<img src="docs/screenshots/row4_4.webp" width="100%" alt="Story library, cram, statistics and music track editor">
 </picture>
 
 ## Build
